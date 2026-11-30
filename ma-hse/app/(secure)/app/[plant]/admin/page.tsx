@@ -283,7 +283,7 @@ export default async function AdminPage({
       </section>
 
       {canImportHistoricalSafetyKpis ? (
-        <SafetyKpiHistoryImporter allowReplace={actorRole === RoleCode.N0_ADMIN || actorRole === RoleCode.N1_CORPORATE} />
+        <SafetyKpiHistoryImporter allowReplace={actorRole === RoleCode.N0_ADMIN || actorRole === RoleCode.N1_CORPORATE} locale={uiLocale} />
       ) : null}
 
       <RepeatabilityAlertEditor

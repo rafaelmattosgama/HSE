@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getServerAuthSession } from "@/lib/auth/session";
 import { fail } from "@/lib/api";
+import { isMaintenanceActive } from "@/lib/backup/maintenance";
 import { hasPlantAccess } from "@/lib/rbac/evaluator";
 import { isManagedModuleRole, MODULE_REQUEST_PATH_HEADER } from "@/lib/role-modules";
 import { isRoleModuleRequestAllowed } from "@/lib/services/role-module-service";
@@ -11,6 +12,10 @@ export async function requireAuth() {
   const session = await getServerAuthSession();
   if (!session?.user) {
     return { error: fail("UNAUTHORIZED", "Authentication required", 401) as NextResponse };
+  }
+
+  if (await isMaintenanceActive()) {
+    return { error: fail("MAINTENANCE", "Manutenção em curso. Tente novamente dentro de alguns minutos.", 503) as NextResponse };
   }
 
   return { session };

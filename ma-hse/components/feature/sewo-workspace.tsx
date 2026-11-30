@@ -5,6 +5,9 @@ import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreateSewoQuick } from "@/components/feature/create-sewo-quick";
+import { MachineTranslationPanel } from "@/components/feature/machine-translation-panel";
+import { ActionSuggestionsPanel } from "@/components/feature/action-suggestions-panel";
+import type { MachineTranslationItem } from "@/lib/services/machine-translation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { parseApiResponse } from "@/lib/client-api";
 import type { RootCauseGroup, SewoUi } from "@/lib/sewo-ui";
@@ -127,6 +130,9 @@ export function SewoWorkspace({
   ui,
   rootCauseGroups,
   canDeleteSewo,
+  machineTranslation = [],
+  uiLocale = "pt",
+  canUseActionSuggestions = false,
 }: {
   plant: string;
   initialSelectedSewoId?: string | null;
@@ -144,6 +150,9 @@ export function SewoWorkspace({
   ui: SewoUi;
   rootCauseGroups: RootCauseGroup[];
   canDeleteSewo: boolean;
+  machineTranslation?: MachineTranslationItem[];
+  uiLocale?: string;
+  canUseActionSuggestions?: boolean;
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(sewoRows);
@@ -310,6 +319,10 @@ export function SewoWorkspace({
               </div>
             </div>
           </div>
+          {selectedSewo.id === initialSelectedSewoId ? <MachineTranslationPanel items={machineTranslation} locale={uiLocale} /> : null}
+          {canUseActionSuggestions ? (
+            <ActionSuggestionsPanel plantCode={plant} target={{ sewoId: selectedSewo.id }} owners={actionOwners} locale={uiLocale} />
+          ) : null}
           <CreateSewoQuick
             initialSewo={selectedSewo.formData}
             causeCatalogVersionId={causeCatalogVersionId}

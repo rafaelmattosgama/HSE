@@ -478,13 +478,17 @@ Logs usam logger estruturado com `pino`.
 
 ## 17. Backups
 
-Antes de atualizacoes importantes:
+O N0 cria e repõe backups em **Definições → Backup**:
 
-1. Fazer backup SQL da base de dados.
-2. Preservar volume/armazenamento de anexos.
-3. Confirmar que o backup pode ser restaurado.
+1. **Criar backup:** defina uma palavra-passe (mínimo 12 caracteres) e clique em "Criar backup". Quando terminar, descarregue o ficheiro `.mxbk` (fica disponível 24 horas). Guarde a palavra-passe: sem ela o backup não pode ser reposto.
+2. **Repor backup:** carregue o ficheiro, indique a palavra-passe do backup e confira o resumo. Confirme com a sua palavra-passe de login e escreva `REPOR`. Todos os dados atuais são substituídos.
+3. Antes de cada reposição é feito automaticamente um backup do estado atual, que pode ser descarregado na mesma página.
+4. Durante a reposição a plataforma fica em manutenção. No fim, todos os utilizadores voltam a fazer login.
+5. Se a reposição falhar depois da troca da base de dados, todos saem da sessão: o N0 entra de novo, vê o erro na página de backup e volta a carregar o ficheiro.
+6. Um backup de produção pode ser reposto em local. Nesse caso o envio de emails fica desligado (o N0 pode voltá-lo a ligar na página de backup) e os dados pessoais e clínicos ficam no computador local: use apenas num computador cifrado.
+7. Uma reposição em produção mantém o envio de emails ligado.
 
-Exemplo de backup em producao esta documentado em `DEPLOY.md`.
+Requisitos técnicos e recuo manual: ver `DEPLOY.md`, secção "Backup e reposição pela página do N0".
 
 ## 18. Testes e Validacao
 

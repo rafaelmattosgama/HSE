@@ -120,7 +120,7 @@ const roleConfigs: Record<RoleCode, RoleOnboardingConfig> = {
         id: "system-settings",
         element: '[data-onboarding="system-settings"]',
         title: "Configuração global",
-        description: "Administre as definições globais do MA HSE e selecione a fábrica a configurar.",
+        description: "Administre as definições globais do MAx Safety e selecione a fábrica a configurar.",
         route: "/app/settings",
       },
       {

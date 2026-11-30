@@ -111,8 +111,9 @@ export default async function CommunicationsPage({
         unsafeConditionType: true,
         nearMissType: true,
       },
+      // No row cap: filtering, search and export run client-side over this list,
+      // so a cap hides older communications from every filter.
       orderBy: { eventDatetime: "desc" },
-      take: 200,
     }),
     prisma.area.findMany({
       where: { plantId: { in: plantRows.map((row) => row.id) }, isActive: true },

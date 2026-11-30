@@ -7,12 +7,35 @@ import { getLocalizedSewoUi } from "@/lib/services/sewo-ui-localization";
 import { localizeMasterDataRows } from "@/lib/services/master-data-translation-service";
 import { ensureDefaultShifts } from "@/lib/services/shift-service";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
+import { buildMachineTranslation } from "@/lib/services/machine-translation";
 import { formatLocalizedCommunicationType, formatLocalizedSewoStatus } from "@/lib/sewo-ui";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/options";
+import { canUseActionSuggestions } from "@/lib/action-suggestion-access";
 
 function monthLabel(date: Date, locale = "en-US") {
   return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(date);
+}
+
+// Free-text fields of the open S-EWO, translated into the viewer's language (read-only view).
+async function buildSewoMachineTranslation(
+  record: { howText: string; whichText: string | null; immediateCorrectiveActionText: string; templateData: unknown } | undefined,
+  ui: Awaited<ReturnType<typeof getLocalizedSewoUi>>["ui"],
+  locale: string,
+) {
+  if (!record) return [];
+  const templateData = asRecord(record.templateData);
+  const fiveWhys = Array.isArray(templateData.fiveWhys) ? templateData.fiveWhys.map(asRecord) : [];
+  return buildMachineTranslation(locale, [
+    { label: ui.howDidTheAccidentHappen, text: record.howText },
+    { label: ui.whichOperation, text: record.whichText },
+    { label: ui.immediateCorrectiveActionPlan, text: record.immediateCorrectiveActionText },
+    { label: ui.analysisText, text: getRecordString(templateData, "analysisText") },
+    ...fiveWhys.flatMap((row, index) => [
+      { label: `${ui.whyLabel} ${index + 1}`, text: getRecordString(row, "why") },
+      { label: `${ui.answerLabel} ${index + 1}`, text: getRecordString(row, "answer") },
+    ]),
+  ]);
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -44,6 +67,7 @@ export default async function SewoPage({
       || entry.role === RoleCode.N1_CORPORATE
       || (entry.plantCode === plant && entry.role === RoleCode.N3_SAFETY),
   ));
+  const canUseSuggestions = Boolean(session?.user && canUseActionSuggestions(session.user.plantRoles, plant));
   await ensureDefaultShifts(plantRow.id);
 
   const [sewoRecords, catalogVersions, communications, areas, workstations, shifts, workers, bodyParts, injuryTypes, actionOwners] = await prisma.$transaction([
@@ -105,7 +129,6 @@ export default async function SewoPage({
       orderBy: {
         analysisDate: "desc",
       },
-      take: 100,
     }),
     prisma.sEWOCauseCatalogVersion.findMany({
       orderBy: {
@@ -126,7 +149,6 @@ export default async function SewoPage({
       orderBy: {
         eventDatetime: "desc",
       },
-      take: 200,
       include: {
         targetEmployee: true,
         area: true,
@@ -186,6 +208,11 @@ export default async function SewoPage({
   const localizedWorkstationById = new Map(localizedWorkstations.map((workstation) => [workstation.id, workstation.name]));
 
   const currentCatalog = catalogVersions[0];
+  const machineTranslation = await buildSewoMachineTranslation(
+    sewoRecords.find((record) => record.id === currentSearchParams.sewoId),
+    ui,
+    uiLocale,
+  );
 
   return (
     <SewoWorkspace
@@ -360,6 +387,9 @@ export default async function SewoPage({
       ui={ui}
       rootCauseGroups={rootCauseGroups}
       canDeleteSewo={canDeleteSewo}
+      machineTranslation={machineTranslation}
+      canUseActionSuggestions={canUseSuggestions}
+      uiLocale={uiLocale}
     />
   );
 }

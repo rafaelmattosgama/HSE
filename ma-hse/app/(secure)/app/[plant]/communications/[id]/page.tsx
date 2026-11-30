@@ -22,6 +22,11 @@ import { getLocalizedSewoUi } from "@/lib/services/sewo-ui-localization";
 import { ensureDefaultUnsafeActTypes } from "@/lib/services/unsafe-act-type-service";
 import { ensureDefaultUnsafeConditionTypes } from "@/lib/services/unsafe-condition-type-service";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
+import { buildMachineTranslation } from "@/lib/services/machine-translation";
+import { MachineTranslationPanel } from "@/components/feature/machine-translation-panel";
+import { ActionSuggestionsPanel } from "@/components/feature/action-suggestions-panel";
+import { canUseActionSuggestions } from "@/lib/action-suggestion-access";
+import { LINKABLE_COMMUNICATION_STATUSES } from "@/lib/communication-status";
 
 const EDIT_ROLES: RoleCode[] = [RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY];
 const VALID_COMMUNICATION_STATUSES: CommunicationStatus[] = [
@@ -205,6 +210,10 @@ export default async function CommunicationDetailPage({
     (communication.status === CommunicationStatus.SUBMITTED || communication.status === CommunicationStatus.PENDING_VALIDATION),
   );
   const typeLabel = communicationUi.communicationTypeLabels[communication.type] ?? communication.type;
+  const machineTranslation = await buildMachineTranslation(uiLocale, [
+    { label: communicationUi.createCommunicationQuick.description, text: communication.description },
+    { label: communicationUi.detailEditor.suggestedAction, text: communication.suggestedAction },
+  ]);
   const statusLabel = communicationUi.communicationStatusLabels[communication.status] ?? communication.status;
   const communicationCode = communication.codigoCompleto ?? communication.codigoAbreviado ?? "Requires code update";
   const backHref = currentSearchParams.from === "validation" ? `/app/${plant}/validation` : `/app/${plant}/communications`;
@@ -213,12 +222,17 @@ export default async function CommunicationDetailPage({
       ? communicationUi.detailPage.backToValidation
       : communicationUi.detailPage.backToCommunications;
 
+  const showSuggestions = Boolean(session?.user && canUseActionSuggestions(session.user.plantRoles, plant))
+    && (LINKABLE_COMMUNICATION_STATUSES as readonly string[]).includes(communication.status);
+
   return (
     <div className="space-y-5">
       <header data-onboarding="communication-detail" className="rounded-2xl bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-bold text-slate-900">{typeLabel}</h1>
         <p className="mt-2 text-sm font-semibold text-slate-600">{communicationCode}</p>
       </header>
+
+      <MachineTranslationPanel items={machineTranslation} locale={uiLocale} />
 
       <CommunicationDetailEditor
         plant={plant}
@@ -277,6 +291,15 @@ export default async function CommunicationDetailPage({
         createActionLabels={communicationUi.createActionQuick}
         bodyZonePickerLabels={sewoUi.bodyZonePicker}
       />
+
+      {showSuggestions ? (
+        <ActionSuggestionsPanel
+          plantCode={plant}
+          target={{ communicationId: communication.id }}
+          owners={plantUsers.map((entry) => ({ id: entry.userId, name: entry.user.name }))}
+          locale={uiLocale}
+        />
+      ) : null}
 
       {canValidate ? (
         <section data-onboarding="communication-validate" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

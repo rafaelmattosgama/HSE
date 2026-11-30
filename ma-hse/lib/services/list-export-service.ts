@@ -21,7 +21,7 @@ function pdfBufferFromDocument(doc: PdfDocument) {
 
 async function buildWorkbook<T extends Record<string, string>>(sheetName: string, columns: ExportColumn<T>[], rows: T[]) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "MA-HSE";
+  workbook.creator = "MAx Safety";
   workbook.created = new Date();
   const sheet = workbook.addWorksheet(sheetName);
   sheet.columns = columns.map((column) => ({

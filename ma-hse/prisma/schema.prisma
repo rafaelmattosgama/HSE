@@ -73,6 +73,7 @@ model Plant {
   workerAuthorizations               WorkerAuthorization[]
   workerCompetenceStates             WorkerCompetenceState[]
   workstations                       Workstation[]
+  actionSuggestions                  ActionSuggestion[]
 }
 
 model User {
@@ -1370,6 +1371,7 @@ model Communication {
   sewoAutoCreationSuppression      SewoAutoCreationSuppression?
   safetyCommunicationNotifications SafetyCommunicationNotification[]
   smatAudits                       SmatAudit[]
+  actionSuggestions                ActionSuggestion[]
 
   @@index([plantId, status, eventDatetime])
   @@index([tipo, codigoFabrica, ano, numeroSequencial])
@@ -1447,6 +1449,7 @@ model Action {
   competenceLinks          CompetenceActionLink[]
   fireEquipmentLinks       FireEquipmentActionLink[]
   incidentKnowledgeActions IncidentKnowledgeAction[]
+  suggestion               ActionSuggestion?
 
   @@unique([plantId, sequenceNumber])
   @@index([plantId, status, dueDate])
@@ -1851,6 +1854,7 @@ model SEWO {
   attachments                   SEWOAttachment[]
   causeSelections               SEWOCauseSelection[]
   incidentKnowledgeDocument     IncidentKnowledgeDocument?
+  actionSuggestions             ActionSuggestion[]
 
   @@index([tipo, codigoFabrica, ano, numeroSequencial])
   @@index([plantId, deletedAt])
@@ -2616,4 +2620,69 @@ enum ReportType {
 enum ReportScope {
   PLANT
   CORPORATE
+}
+
+enum ActionSuggestionTrigger {
+  MANUAL
+  AGENT
+  SEWO_CREATED
+  COMMUNICATION_VALIDATED
+  GROUP_PATTERN
+}
+
+enum ActionSuggestionStatus {
+  PENDING
+  ACCEPTED
+  EDITED
+  REJECTED
+  EXPIRED
+}
+
+model ActionSuggestion {
+  id               String                   @id @default(uuid())
+  plantId          String
+  sewoId           String?
+  communicationId  String?
+  trigger          ActionSuggestionTrigger
+  title            String
+  description      String                   @db.Text
+  category         ActionCategory
+  rationale        String                   @db.Text
+  score            Float
+  status           ActionSuggestionStatus   @default(PENDING)
+  decisionReason   String?                  @db.Text
+  decidedByUserId  String?
+  decidedAt        DateTime?
+  createdActionId  String?                  @unique
+  generatorVersion String
+  modelId          String?
+  createdAt        DateTime                 @default(now())
+  plant            Plant                    @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  sewo             SEWO?                    @relation(fields: [sewoId], references: [id], onDelete: Cascade)
+  communication    Communication?           @relation(fields: [communicationId], references: [id], onDelete: Cascade)
+  createdAction    Action?                  @relation(fields: [createdActionId], references: [id], onDelete: SetNull)
+  sources          ActionSuggestionSource[]
+
+  @@index([plantId, status, createdAt])
+  @@index([sewoId, status])
+  @@index([communicationId, status])
+}
+
+model ActionSuggestionSource {
+  id                        String           @id @default(uuid())
+  suggestionId              String
+  // No foreign keys into the knowledge base: the S-EWO sync rewrites its rows,
+  // so ids and a text snapshot are kept instead.
+  incidentKnowledgeRecordId String?
+  incidentKnowledgeActionId String?
+  sourcePlantId             String
+  sourcePlantName           String
+  sourceCode                String?
+  measureText               String           @db.Text
+  similarity                Float
+  matchedCauseCode          String?
+  suggestion                ActionSuggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+
+  @@index([suggestionId])
+  @@index([incidentKnowledgeActionId])
 }

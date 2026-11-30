@@ -154,7 +154,7 @@ export const CompetenceExportService = {
   ) {
     const copy = getCompetenceExportCopy(options.locale);
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "MA-HSE";
+    workbook.creator = "MAx Safety";
     workbook.created = new Date();
     const sheet = workbook.addWorksheet(copy.sheet);
     sheet.columns = columns.map((column) => ({

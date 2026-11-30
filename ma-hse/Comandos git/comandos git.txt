@@ -17,7 +17,7 @@ Teste final
 
 cd C:\HSE\ma-hse
 docker compose up -d
-npm run dev:all
+3.0.2
 
 
 cd C:\HSE\ma-hse

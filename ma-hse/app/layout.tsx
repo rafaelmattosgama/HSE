@@ -19,7 +19,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MA HSE",
+  title: "MAx Safety",
   description: "EHS multi-plant management MVP",
 };
 

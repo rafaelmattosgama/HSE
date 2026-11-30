@@ -25,6 +25,8 @@ ENV NODE_ENV=production
 ENV APP_ENV=${APP_ENV}
 ENV DEPLOY_VERSION=${DEPLOY_VERSION}
 ENV NEXT_TELEMETRY_DISABLED=1
+# pg_dump / pg_restore / psql for the N0 backup page (major version must match the server: 16).
+RUN apk add --no-cache postgresql16-client
 COPY --from=builder --chown=node:node /app/.next ./.next
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules

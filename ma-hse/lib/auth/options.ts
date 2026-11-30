@@ -12,6 +12,7 @@ import {
   recordFailedCredentialsLogin,
   resetCredentialsLoginLimit,
 } from "@/lib/auth/hardening";
+import { getSessionsValidAfter } from "@/lib/backup/platform-flags";
 import { env } from "@/lib/env";
 import { sendVerificationEmailViaGateway } from "@/lib/auth/verification-email";
 import { logger } from "@/lib/logger";
@@ -121,12 +122,25 @@ export const authOptions: NextAuthOptions = {
         token.mustChangePassword = user.mustChangePassword;
       }
 
+      // After a restore every session issued before the cut-off is dropped.
+      // authTime is set once at sign-in; iat is refreshed on every re-encode, so it cannot be trusted alone.
+      if (user) {
+        token.authTime = Math.floor(Date.now() / 1000);
+      } else {
+        const issuedAt = token.authTime ?? token.iat;
+        const validAfter = typeof issuedAt === "number" ? await getSessionsValidAfter() : null;
+        if (validAfter !== null && typeof issuedAt === "number" && issuedAt * 1000 < validAfter) {
+          return {};
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {
       const userId = token.sub;
       if (!userId) {
-        return session;
+        // No subject (e.g. invalidated after a restore): no user, so guards send people to login.
+        return { expires: session.expires } as unknown as typeof session;
       }
 
         if (session.user) {

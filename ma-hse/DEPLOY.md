@@ -634,6 +634,40 @@ docker compose --env-file .env.production -f docker-compose.prod.yml exec -T pos
   < backups/backup.sql
 ```
 
+## Backup e reposição pela página do N0
+
+A página **Definições → Backup** (só N0) cria um ficheiro `.mxbk` cifrado com a base de dados e os anexos, e repõe a plataforma a partir desse ficheiro.
+
+Requisitos no servidor:
+
+- A imagem da aplicação inclui `postgresql16-client` (Dockerfile). O worker é que corre o backup e a reposição: tem de estar a correr.
+- O bucket `S3_BACKUP_BUCKET` (por defeito `ehs-backups`) é criado pelo `minio-init`.
+- **Permissões na base de dados:** o utilizador do `DATABASE_URL` tem de ser dono da base de dados e ter `CREATEDB` (ou ser superutilizador). A reposição cria `<db>_restore`, renomeia bases de dados, termina ligações e apaga com `WITH (FORCE)` (PostgreSQL 13 ou superior). O nome da base de dados só pode conter `[A-Za-z0-9_]`. Se o utilizador não for superutilizador, tem também de poder criar a extensão `vector` (pgvector): o dump reposto em `<db>_restore` executa `CREATE EXTENSION vector`; sem essa permissão a reposição falha na fase "A repor a base de dados" (antes da troca, sem perda de dados).
+- **Modo docker:** com `BACKUP_PG_DOCKER_CONTAINER` definido, `pg_dump`, `pg_restore` e `psql` correm com `docker exec` dentro desse contentor, pelo socket local de confiança.
+- **Espaço em disco em `BACKUP_TMP_DIR`** (por defeito a pasta temporária do sistema, no contentor do worker): no backup cabe o dump mais o ficheiro cifrado (cerca de 2× o tamanho do backup). Na reposição coexistem o ficheiro carregado, o conteúdo extraído e o backup automático do estado atual (conte com cerca de 3× o tamanho do backup).
+- **Espaço em disco no volume do Postgres** (à parte de `BACKUP_TMP_DIR`): durante a reposição coexistem a base ativa, a `<db>_prev` da reposição anterior e a nova `<db>_restore`. Conte com cerca de 3× o tamanho da base de dados. A `<db>_prev` antiga só é apagada imediatamente antes da troca; depois da troca ficam 2× (base ativa + nova `<db>_prev`).
+- **Nginx (se existir):** o bloco `location ^~ /api/admin/backup/` de `deploy/nginx/maxsafety-security.conf` (partes de 8 MB, downloads longos).
+
+Depois de uma reposição:
+
+- A base anterior fica como `<db>_prev`, sem ligações permitidas, até à reposição seguinte. Recuo manual (com a aplicação e o worker parados, ligado com `psql` à base `postgres`; exemplo para a base `ehs`):
+
+  ```sql
+  ALTER DATABASE ehs RENAME TO ehs_failed;
+  ALTER DATABASE ehs_prev RENAME TO ehs;
+  ALTER DATABASE ehs WITH ALLOW_CONNECTIONS true;
+  ```
+
+  Sem o último comando a base recuperada continua a recusar ligações. Os anexos não voltam atrás com este recuo (o backup automático feito antes da reposição, na página de backup, repõe base e anexos). Depois de confirmar, apague `ehs_failed` (`DROP DATABASE ehs_failed WITH (FORCE);`).
+- Se a reposição falhar depois da troca da base de dados, todos os utilizadores ficam sem sessão. O N0 entra de novo, a página de backup mostra o erro (durante 24 horas) e o N0 volta a carregar o ficheiro.
+- Se o worker continuar preso numa reposição, a manutenção deixa de ser renovada 3 horas depois do início e termina, no máximo, 2 horas mais tarde (validade da marca no Redis).
+- Se o backup vier de outra instalação, com fábricas diferentes, volte a registar os agendamentos com `docker compose --env-file .env.production -f docker-compose.prod.yml --profile tasks run --rm scheduler`.
+- Fora de produção, o envio de emails fica desligado após a reposição até o N0 o voltar a ligar na página de backup.
+- Em produção, a reposição mantém o envio de emails ligado: as notificações e lembretes da base reposta voltam a ser enviados normalmente.
+- `S3_BACKUP_BUCKET` tem de ser diferente de `S3_BUCKET` (a aplicação não arranca se forem iguais): a reposição apaga do bucket de anexos tudo o que não está no backup.
+
+Em local (`npm run dev:all`), defina `BACKUP_PG_DOCKER_CONTAINER=ehs-postgres` no `.env`: as ferramentas do PostgreSQL correm dentro do contentor.
+
 ## Validacao Tecnica Feita Localmente
 
 Antes de atualizar este guia, foi validado localmente:

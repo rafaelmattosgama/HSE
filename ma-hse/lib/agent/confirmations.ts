@@ -6,10 +6,18 @@ import { hasAgentPermission, summarizeForAgentLog } from "@/lib/agent/permission
 import { prisma } from "@/lib/prisma";
 import {
   closeActionConfirmationPayloadInput,
+  createActionConfirmationPayloadInput,
   executeCloseActionConfirmation,
+  executeCreateActionConfirmation,
+  executeUpdateActionFieldsConfirmation,
   executeUpdateActionPriorityConfirmation,
+  updateActionFieldsConfirmationPayloadInput,
   updateActionPriorityConfirmationPayloadInput,
 } from "@/lib/agent/tools/action-confirmation-executors";
+import {
+  createCommunicationConfirmationPayloadInput,
+  executeCreateCommunicationConfirmation,
+} from "@/lib/agent/tools/communication-confirmation-executors";
 
 const CONFIRMATION_TTL_MS = 10 * 60 * 1000;
 
@@ -194,6 +202,11 @@ const defaultConfirmationExecutors: Record<string, ConfirmationExecutor> = {
   close_action: async (ctx, payload) => executeCloseActionConfirmation(ctx, closeActionConfirmationPayloadInput.parse(payload)),
   update_action_priority: async (ctx, payload) =>
     executeUpdateActionPriorityConfirmation(ctx, updateActionPriorityConfirmationPayloadInput.parse(payload)),
+  create_action: async (ctx, payload) => executeCreateActionConfirmation(ctx, createActionConfirmationPayloadInput.parse(payload)),
+  update_action: async (ctx, payload) =>
+    executeUpdateActionFieldsConfirmation(ctx, updateActionFieldsConfirmationPayloadInput.parse(payload)),
+  create_communication: async (ctx, payload) =>
+    executeCreateCommunicationConfirmation(ctx, createCommunicationConfirmationPayloadInput.parse(payload)),
 };
 let confirmationExecutors: Record<string, ConfirmationExecutor> = { ...defaultConfirmationExecutors };
 

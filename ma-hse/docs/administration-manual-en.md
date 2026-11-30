@@ -478,13 +478,17 @@ Logs use structured `pino` logging.
 
 ## 17. Backups
 
-Before important updates:
+The N0 creates and restores backups in **Settings → Backup**:
 
-1. Create a SQL database backup.
-2. Preserve attachment storage/volume.
-3. Confirm the backup can be restored.
+1. **Create backup:** set a password (at least 12 characters) and click "Create backup". When it finishes, download the `.mxbk` file (available for 24 hours). Keep the password: without it the backup cannot be restored.
+2. **Restore backup:** upload the file, enter the backup password and review the summary. Confirm with your login password and type `REPOR`. All current data is replaced.
+3. Before every restore, a backup of the current state is taken automatically and can be downloaded from the same page.
+4. While the restore runs, the platform is in maintenance mode. Afterwards, every user has to log in again.
+5. If the restore fails after the database swap, everyone is logged out: the N0 logs in again, sees the error on the backup page and uploads the file again.
+6. A production backup can be restored locally. In that case email sending is switched off (the N0 can switch it back on in the backup page) and personal and clinical data end up on the local machine: use only an encrypted computer.
+7. A restore in production keeps email sending switched on.
 
-Production backup examples are documented in `DEPLOY.md`.
+Technical requirements and manual rollback: see `DEPLOY.md`, section "Backup e reposição pela página do N0".
 
 ## 18. Tests and Validation
 

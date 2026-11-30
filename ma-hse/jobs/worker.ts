@@ -15,6 +15,8 @@ import { handleCompetenceExpiry } from "@/jobs/handlers/competence-expiry";
 import { handleFireEquipmentDueDates } from "@/jobs/handlers/fire-equipment-due-dates";
 import { handleIncidentKnowledgeExtraction, type IncidentKnowledgeExtractionJob } from "@/jobs/handlers/incident-knowledge-extraction";
 import { handleIncidentKnowledgeIndex, type IncidentKnowledgeIndexJob } from "@/jobs/handlers/incident-knowledge-index";
+import type { SystemBackupJobData, SystemBackupJobResult } from "@/lib/backup/backup-jobs";
+import { handleSystemBackup } from "@/jobs/handlers/system-backup";
 import { handleIncidentKnowledgeSewoSync, type IncidentKnowledgeSewoSyncJob } from "@/jobs/handlers/incident-knowledge-sewo-sync";
 
 const connection = getQueueConnection();
@@ -80,5 +82,21 @@ for (const [queueName, handler, concurrency] of workerMap) {
     logger.error({ queueName, jobId: job?.id, err: error }, "job failed");
   });
 }
+
+// Backup/restore: one at a time, long-running, never retried automatically.
+const systemBackupWorker = new Worker<SystemBackupJobData, SystemBackupJobResult>(
+  QUEUE_NAMES.SYSTEM_BACKUP,
+  async (job) => {
+    const scoped = logger.child({ jobId: job.id, queueName: QUEUE_NAMES.SYSTEM_BACKUP, kind: job.data.kind });
+    scoped.info("processing backup job");
+    const result = await handleSystemBackup(job);
+    scoped.info("backup job done");
+    return result;
+  },
+  { connection, concurrency: 1, lockDuration: 5 * 60_000, maxStalledCount: 0 },
+);
+systemBackupWorker.on("failed", (job, error) => {
+  logger.error({ queueName: QUEUE_NAMES.SYSTEM_BACKUP, jobId: job?.id, err: error }, "job failed");
+});
 
 logger.info("BullMQ workers started");

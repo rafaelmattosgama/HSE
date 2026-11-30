@@ -109,9 +109,10 @@ export default async function SecureAppLayout({
               <ProfileAlertsButton
                 initialUnreadCount={unreadProfileAlertCount}
                 scopeLabel={profileAlertScopeLabel}
+                locale={uiLocale}
               />
             ) : null}
-            <UserMenu userName={session.user.name ?? "User"} />
+            <UserMenu userName={session.user.name ?? "User"} locale={uiLocale} />
           </div>
         </DashboardWidth>
       </header>

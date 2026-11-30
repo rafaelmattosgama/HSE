@@ -57,7 +57,7 @@ type OnboardingLocaleCopy = {
 const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   en: {
     welcome: {
-      title: "Welcome to MA HSE",
+      title: "Welcome to MAx Safety",
       description: "We will introduce the main features available for your profile.",
       start: "Start guided tour",
       dismiss: "Explore later",
@@ -87,7 +87,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Plant comparison", description: "Explore indicators, trends and rankings across the different sites." },
       "corporate-actions": { title: "Corporate actions", description: "Track open and overdue actions across all plants." },
       "corporate-reports": { title: "Corporate reports", description: "Review the history of global and plant reports." },
-      "system-settings": { title: "Global settings", description: "Manage MA HSE global settings and select the plant to configure." },
+      "system-settings": { title: "Global settings", description: "Manage MAx Safety global settings and select the plant to configure." },
       "settings-plants": { title: "Plant management", description: "Create and maintain plants and their assigned managers." },
       "settings-modules": { title: "Modules and settings", description: "Enable modules globally or adjust their availability by plant." },
       "settings-users": { title: "User management", description: "Create and manage users while respecting the existing access levels." },
@@ -96,7 +96,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   },
   pt: {
     welcome: {
-      title: "Bem-vindo ao MA HSE",
+      title: "Bem-vindo ao MAx Safety",
       description: "Vamos apresentar-lhe as principais funcionalidades disponíveis para o seu perfil.",
       start: "Iniciar visita guiada",
       dismiss: "Explorar mais tarde",
@@ -126,7 +126,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Comparação entre fábricas", description: "Explore indicadores, tendências e rankings entre as várias unidades." },
       "corporate-actions": { title: "Ações corporativas", description: "Acompanhe ações abertas e em atraso em todas as fábricas." },
       "corporate-reports": { title: "Relatórios corporativos", description: "Consulte o histórico de relatórios globais e por fábrica." },
-      "system-settings": { title: "Configuração global", description: "Administre as definições globais do MA HSE e selecione a fábrica a configurar." },
+      "system-settings": { title: "Configuração global", description: "Administre as definições globais do MAx Safety e selecione a fábrica a configurar." },
       "settings-plants": { title: "Gestão de fábricas", description: "Crie e mantenha as fábricas e os respetivos responsáveis." },
       "settings-modules": { title: "Módulos e configurações", description: "Ative os módulos globalmente ou ajuste a disponibilidade por fábrica." },
       "settings-users": { title: "Gestão de utilizadores", description: "Crie e administre utilizadores respeitando os níveis de acesso existentes." },
@@ -135,7 +135,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   },
   it: {
     welcome: {
-      title: "Benvenuto in MA HSE",
+      title: "Benvenuto in MAx Safety",
       description: "Ti presenteremo le principali funzionalità disponibili per il tuo profilo.",
       start: "Avvia visita guidata",
       dismiss: "Esplora più tardi",
@@ -165,7 +165,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Confronto tra stabilimenti", description: "Esplora indicatori, tendenze e classifiche tra i diversi siti." },
       "corporate-actions": { title: "Azioni aziendali", description: "Monitora le azioni aperte e scadute in tutti gli stabilimenti." },
       "corporate-reports": { title: "Report aziendali", description: "Consulta lo storico dei report globali e dei singoli stabilimenti." },
-      "system-settings": { title: "Impostazioni globali", description: "Gestisci le impostazioni globali di MA HSE e seleziona lo stabilimento da configurare." },
+      "system-settings": { title: "Impostazioni globali", description: "Gestisci le impostazioni globali di MAx Safety e seleziona lo stabilimento da configurare." },
       "settings-plants": { title: "Gestione stabilimenti", description: "Crea e gestisci gli stabilimenti e i relativi responsabili." },
       "settings-modules": { title: "Moduli e impostazioni", description: "Abilita i moduli globalmente o regolane la disponibilità per stabilimento." },
       "settings-users": { title: "Gestione utenti", description: "Crea e gestisci gli utenti rispettando i livelli di accesso esistenti." },
@@ -174,7 +174,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   },
   pl: {
     welcome: {
-      title: "Witamy w MA HSE",
+      title: "Witamy w MAx Safety",
       description: "Przedstawimy najważniejsze funkcje dostępne dla Twojego profilu.",
       start: "Rozpocznij przewodnik",
       dismiss: "Przeglądaj później",
@@ -204,7 +204,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Porównanie zakładów", description: "Analizuj wskaźniki, trendy i rankingi różnych lokalizacji." },
       "corporate-actions": { title: "Działania korporacyjne", description: "Śledź otwarte i zaległe działania we wszystkich zakładach." },
       "corporate-reports": { title: "Raporty korporacyjne", description: "Przeglądaj historię raportów globalnych i raportów zakładów." },
-      "system-settings": { title: "Ustawienia globalne", description: "Zarządzaj globalnymi ustawieniami MA HSE i wybierz zakład do konfiguracji." },
+      "system-settings": { title: "Ustawienia globalne", description: "Zarządzaj globalnymi ustawieniami MAx Safety i wybierz zakład do konfiguracji." },
       "settings-plants": { title: "Zarządzanie zakładami", description: "Twórz i utrzymuj zakłady oraz przypisanych do nich kierowników." },
       "settings-modules": { title: "Moduły i ustawienia", description: "Włączaj moduły globalnie lub dostosowuj ich dostępność dla poszczególnych zakładów." },
       "settings-users": { title: "Zarządzanie użytkownikami", description: "Twórz użytkowników i zarządzaj nimi zgodnie z istniejącymi poziomami dostępu." },
@@ -213,7 +213,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   },
   de: {
     welcome: {
-      title: "Willkommen bei MA HSE",
+      title: "Willkommen bei MAx Safety",
       description: "Wir zeigen Ihnen die wichtigsten Funktionen, die für Ihr Profil verfügbar sind.",
       start: "Geführte Tour starten",
       dismiss: "Später erkunden",
@@ -243,7 +243,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Standortvergleich", description: "Analysieren Sie Kennzahlen, Trends und Ranglisten der verschiedenen Standorte." },
       "corporate-actions": { title: "Unternehmensmaßnahmen", description: "Verfolgen Sie offene und überfällige Maßnahmen an allen Standorten." },
       "corporate-reports": { title: "Unternehmensberichte", description: "Prüfen Sie den Verlauf globaler und standortbezogener Berichte." },
-      "system-settings": { title: "Globale Einstellungen", description: "Verwalten Sie die globalen MA-HSE-Einstellungen und wählen Sie den zu konfigurierenden Standort." },
+      "system-settings": { title: "Globale Einstellungen", description: "Verwalten Sie die globalen MAx-Safety-Einstellungen und wählen Sie den zu konfigurierenden Standort." },
       "settings-plants": { title: "Standortverwaltung", description: "Erstellen und verwalten Sie Standorte sowie die zugewiesenen Verantwortlichen." },
       "settings-modules": { title: "Module und Einstellungen", description: "Aktivieren Sie Module global oder passen Sie deren Verfügbarkeit je Standort an." },
       "settings-users": { title: "Benutzerverwaltung", description: "Erstellen und verwalten Sie Benutzer unter Beachtung der bestehenden Zugriffsstufen." },
@@ -252,7 +252,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   },
   ro: {
     welcome: {
-      title: "Bun venit la MA HSE",
+      title: "Bun venit la MAx Safety",
       description: "Vă vom prezenta principalele funcționalități disponibile pentru profilul dvs.",
       start: "Începeți turul ghidat",
       dismiss: "Explorați mai târziu",
@@ -282,7 +282,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Comparație între fabrici", description: "Explorați indicatorii, tendințele și clasamentele diferitelor unități." },
       "corporate-actions": { title: "Acțiuni corporative", description: "Urmăriți acțiunile deschise și întârziate din toate fabricile." },
       "corporate-reports": { title: "Rapoarte corporative", description: "Consultați istoricul rapoartelor globale și al rapoartelor pe fabrică." },
-      "system-settings": { title: "Configurare globală", description: "Administrați setările globale MA HSE și selectați fabrica de configurat." },
+      "system-settings": { title: "Configurare globală", description: "Administrați setările globale MAx Safety și selectați fabrica de configurat." },
       "settings-plants": { title: "Gestionarea fabricilor", description: "Creați și administrați fabricile și responsabilii atribuiți." },
       "settings-modules": { title: "Module și setări", description: "Activați modulele global sau ajustați disponibilitatea lor pentru fiecare fabrică." },
       "settings-users": { title: "Gestionarea utilizatorilor", description: "Creați și administrați utilizatorii respectând nivelurile de acces existente." },
@@ -291,7 +291,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
   },
   fr: {
     welcome: {
-      title: "Bienvenue dans MA HSE",
+      title: "Bienvenue dans MAx Safety",
       description: "Nous allons vous présenter les principales fonctionnalités disponibles pour votre profil.",
       start: "Démarrer la visite guidée",
       dismiss: "Explorer plus tard",
@@ -321,7 +321,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       "corporate-comparison": { title: "Comparaison des usines", description: "Explorez les indicateurs, les tendances et les classements des différents sites." },
       "corporate-actions": { title: "Actions corporate", description: "Suivez les actions ouvertes et en retard dans toutes les usines." },
       "corporate-reports": { title: "Rapports corporate", description: "Consultez l'historique des rapports globaux et par usine." },
-      "system-settings": { title: "Configuration globale", description: "Gérez les paramètres globaux de MA HSE et sélectionnez l'usine à configurer." },
+      "system-settings": { title: "Configuration globale", description: "Gérez les paramètres globaux de MAx Safety et sélectionnez l'usine à configurer." },
       "settings-plants": { title: "Gestion des usines", description: "Créez et gérez les usines ainsi que leurs responsables." },
       "settings-modules": { title: "Modules et paramètres", description: "Activez les modules globalement ou ajustez leur disponibilité par usine." },
       "settings-users": { title: "Gestion des utilisateurs", description: "Créez et gérez les utilisateurs dans le respect des niveaux d'accès existants." },

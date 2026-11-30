@@ -1253,3 +1253,43 @@ export type ChangePasswordInput = z.infer<typeof changePasswordInput>;
 export type UpdateOwnProfileInput = z.infer<typeof updateOwnProfileInput>;
 export type UpdateOnboardingProgressInput = z.infer<typeof updateOnboardingProgressInput>;
 export type UpdatePlantMonthlyInputsInput = z.infer<typeof updatePlantMonthlyInputsInput>;
+
+export const actionSuggestionTargetInput = z
+  .object({ sewoId: z.string().uuid().optional(), communicationId: z.string().uuid().optional() })
+  .strict()
+  .refine((value) => Boolean(value.sewoId) !== Boolean(value.communicationId), {
+    message: "Indicate exactly one S-EWO or communication",
+  });
+
+export const decideActionSuggestionInput = z.discriminatedUnion("decision", [
+  z.object({ decision: z.literal("REJECT"), reason: z.string().trim().min(3).max(500) }),
+  z.object({
+    decision: z.literal("ACCEPT"),
+    title: z.string().trim().min(3).max(160).optional(),
+    description: z.string().trim().min(5).optional(),
+    category: z.nativeEnum(ActionCategory).optional(),
+    priority: z.nativeEnum(ActionPriority).default(ActionPriority.MEDIUM),
+    ownerUserId: z.string().uuid(),
+    dueDate: z.coerce.date(),
+  }),
+]);
+
+export type ActionSuggestionTargetInput = z.infer<typeof actionSuggestionTargetInput>;
+export type DecideActionSuggestionInput = z.infer<typeof decideActionSuggestionInput>;
+
+// Backup / restore (N0). 12 = BACKUP_PASSWORD_MIN_LENGTH in lib/backup/constants.ts.
+export const backupExportInput = z
+  .object({ password: z.string().min(12).max(200), passwordConfirmation: z.string().max(200) })
+  .refine((value) => value.password === value.passwordConfirmation, {
+    message: "As palavras-passe não coincidem.",
+    path: ["passwordConfirmation"],
+  });
+
+export const backupInspectInput = z.object({ password: z.string().min(1).max(200) });
+
+export const backupRestoreInput = z.object({
+  uploadId: z.string().uuid(),
+  backupPassword: z.string().min(1).max(200),
+  loginPassword: z.string().min(1).max(200),
+  confirmation: z.string().max(20),
+});

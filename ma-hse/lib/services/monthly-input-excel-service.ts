@@ -1544,7 +1544,7 @@ function buildHseCompatibleTemplate(input: {
   year: number;
 }) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "MA HSE";
+  workbook.creator = "MAx Safety";
   workbook.created = new Date();
 
   const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1742,7 +1742,7 @@ export const MonthlyInputExcelService = {
 
     const state = await loadMonthlyInputState(input.plantId, input.year);
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "MA HSE";
+    workbook.creator = "MAx Safety";
     workbook.created = new Date();
 
     const metadata = workbook.addWorksheet("Metadata");

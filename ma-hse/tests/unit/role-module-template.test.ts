@@ -18,9 +18,9 @@ beforeEach(() => {
 });
 
 describe("direct module navigation", () => {
-  it("replaces spoofed path headers with the actual path for both pages and APIs", () => {
+  it("replaces spoofed path headers with the actual path for both pages and APIs", async () => {
     for (const path of ["/app/maap/actions", "/api/plants/maap/actions/123/close"]) {
-      const response = proxy(new NextRequest(`http://localhost${path}`, { headers: { [MODULE_REQUEST_PATH_HEADER]: "/app/maap/dashboards" } }));
+      const response = await proxy(new NextRequest(`http://localhost${path}`, { headers: { [MODULE_REQUEST_PATH_HEADER]: "/app/maap/dashboards" } }));
       expect(response.headers.get(`x-middleware-request-${MODULE_REQUEST_PATH_HEADER}`)).toBe(path);
     }
   });

@@ -18,7 +18,7 @@ describe("welcome onboarding modal", () => {
       onDismiss: vi.fn(),
     }));
 
-    expect(screen.getByRole("dialog", { name: "Bem-vindo ao MA HSE" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Bem-vindo ao MAx Safety" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Iniciar visita guiada" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Explorar mais tarde" })).toBeTruthy();
   });
@@ -47,7 +47,7 @@ describe("welcome onboarding modal", () => {
       onDismiss: vi.fn(),
     }));
 
-    expect(screen.getByRole("dialog", { name: "Willkommen bei MA HSE" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Willkommen bei MAx Safety" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Geführte Tour starten" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Später erkunden" })).toBeTruthy();
   });

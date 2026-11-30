@@ -6,12 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import { isClientDemoMode } from "@/components/layout/demo-banner";
 import { useOnboarding } from "@/components/onboarding/onboarding-provider";
+import { getUserMenuUi } from "@/lib/user-menu-ui";
 
 type UserMenuProps = {
   userName: string;
+  locale?: string;
 };
 
-export function UserMenu({ userName }: UserMenuProps) {
+export function UserMenu({ userName, locale = "pt" }: UserMenuProps) {
+  const ui = getUserMenuUi(locale);
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
@@ -52,23 +55,23 @@ export function UserMenu({ userName }: UserMenuProps) {
       window.location.assign("/login");
     } catch {
       setLoggingOut(false);
-      setError("Falha ao terminar sessao. Atualize a pagina e tente novamente.");
+      setError(ui.logoutError);
     }
   }
 
   async function onResetDemo() {
-    if (!window.confirm("Reiniciar a demo? Todos os dados de demonstração voltam ao estado inicial.")) return;
+    if (!window.confirm(ui.resetDemoConfirm)) return;
     setResettingDemo(true);
     setError("");
     try {
       const response = await fetch("/api/demo/reset", { method: "POST" });
       const body = (await response.json().catch(() => null)) as { message?: string } | null;
-      if (!response.ok) throw new Error(body?.message ?? "Não foi possível reiniciar a demo.");
+      if (!response.ok) throw new Error(body?.message ?? ui.resetDemoError);
       await signOut({ redirect: false, callbackUrl: "/login" });
       window.location.assign("/login");
     } catch (resetError) {
       setResettingDemo(false);
-      setError(resetError instanceof Error ? resetError.message : "Não foi possível reiniciar a demo.");
+      setError(resetError instanceof Error ? resetError.message : ui.resetDemoError);
     }
   }
 
@@ -78,7 +81,7 @@ export function UserMenu({ userName }: UserMenuProps) {
       await restartOnboarding();
       setOpen(false);
     } catch (restartError) {
-      setError(restartError instanceof Error ? restartError.message : "Não foi possível reiniciar a visita guiada.");
+      setError(restartError instanceof Error ? restartError.message : ui.restartTourError);
     }
   }
 
@@ -107,7 +110,7 @@ export function UserMenu({ userName }: UserMenuProps) {
               className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
             >
               <Settings className="h-4 w-4" />
-              Definições
+              {ui.settings}
             </Link>
             <button
               type="button"
@@ -126,7 +129,7 @@ export function UserMenu({ userName }: UserMenuProps) {
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-amber-800 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <DatabaseZap className="h-4 w-4" />
-                <span data-no-translate>{resettingDemo ? "A reiniciar a demo..." : "Reiniciar demo"}</span>
+                <span data-no-translate>{resettingDemo ? ui.resettingDemo : ui.resetDemo}</span>
               </button>
             ) : null}
             <button
@@ -136,7 +139,7 @@ export function UserMenu({ userName }: UserMenuProps) {
               className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <LogOut className="h-4 w-4" />
-              {loggingOut ? "A terminar sessão..." : "Terminar sessão"}
+              {loggingOut ? ui.loggingOut : ui.logout}
             </button>
           </div>
           {error ? <p className="px-3 pb-2 text-xs text-red-600">{error}</p> : null}
