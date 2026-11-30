@@ -39,4 +39,22 @@ describe("environment configuration", () => {
 
     expect(env.DEPLOY_VERSION).toBe("Release 2026.07");
   });
+
+  it("refuses a backup bucket equal to the attachments bucket", async () => {
+    vi.stubEnv("S3_BUCKET", "shared-bucket");
+    vi.stubEnv("S3_BACKUP_BUCKET", "shared-bucket");
+    vi.resetModules();
+
+    await expect(import("@/lib/env")).rejects.toThrow(/S3_BACKUP_BUCKET must be different from S3_BUCKET/);
+  });
+
+  it("accepts distinct attachment and backup buckets", async () => {
+    vi.stubEnv("S3_BUCKET", "attachments");
+    vi.stubEnv("S3_BACKUP_BUCKET", "backups");
+    vi.resetModules();
+
+    const { env } = await import("@/lib/env");
+
+    expect(env.S3_BACKUP_BUCKET).toBe("backups");
+  });
 });

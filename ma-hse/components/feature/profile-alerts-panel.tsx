@@ -5,6 +5,7 @@ import { CheckCheck, MailOpen, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requireApiResponse } from "@/lib/client-api";
 import type { ProfileAlertRow } from "@/lib/services/profile-alert-service";
+import { getAlertsUi } from "@/lib/alerts-ui";
 
 type AlertStatus = "READ" | "UNREAD";
 
@@ -13,8 +14,8 @@ type UpdateAlertsResponse = {
   unreadCount: number;
 };
 
-function formatAlertDate(value: string) {
-  return new Intl.DateTimeFormat("pt-PT", {
+function formatAlertDate(value: string, dateLocale: string) {
+  return new Intl.DateTimeFormat(dateLocale, {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));
@@ -24,11 +25,14 @@ export function ProfileAlertsPanel({
   initialAlerts,
   initialUnreadCount,
   scopeLabel,
+  locale = "pt",
 }: {
   initialAlerts: ProfileAlertRow[];
   initialUnreadCount: number;
   scopeLabel: string;
+  locale?: string;
 }) {
+  const ui = getAlertsUi(locale);
   const [alerts, setAlerts] = useState(initialAlerts);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
@@ -71,7 +75,7 @@ export function ProfileAlertsPanel({
           status,
         }),
       });
-      const json = await requireApiResponse<UpdateAlertsResponse>(response, "Falha ao atualizar alertas");
+      const json = await requireApiResponse<UpdateAlertsResponse>(response, ui.updateError);
 
       setAlerts((current) =>
         current.map((alert) =>
@@ -92,9 +96,9 @@ export function ProfileAlertsPanel({
           },
         }),
       );
-      setMessage(`${json.data?.updated ?? 0} alerta(s) atualizado(s).`);
+      setMessage(ui.updated(json.data?.updated ?? 0));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Falha ao atualizar alertas");
+      setMessage(error instanceof Error ? error.message : ui.updateError);
     } finally {
       setBusy(false);
     }
@@ -104,9 +108,9 @@ export function ProfileAlertsPanel({
     <section data-onboarding="alerts-panel" className="app-panel overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Alertas {scopeLabel}</h1>
+          <h1 className="text-xl font-semibold text-slate-900">{ui.title(scopeLabel)}</h1>
           <p className="mt-1 text-sm text-slate-600">
-            {unreadCount > 0 ? `${unreadCount} por ler` : "Sem alertas por ler"}
+            {unreadCount > 0 ? ui.unreadCount(unreadCount) : ui.noUnread}
           </p>
         </div>
 
@@ -119,7 +123,7 @@ export function ProfileAlertsPanel({
             disabled={!hasSelection || busy}
           >
             <MailOpen className="h-4 w-4" />
-            {busy ? "A atualizar..." : "Marcar lidas"}
+            {busy ? ui.updating : ui.markRead}
           </Button>
           <Button
             type="button"
@@ -129,7 +133,7 @@ export function ProfileAlertsPanel({
             disabled={!hasSelection || busy}
           >
             <RotateCcw className="h-4 w-4" />
-            {busy ? "A atualizar..." : "Marcar nao lidas"}
+            {busy ? ui.updating : ui.markUnread}
           </Button>
         </div>
       </div>
@@ -150,19 +154,19 @@ export function ProfileAlertsPanel({
                     type="checkbox"
                     checked={allSelected}
                     onChange={(event) => toggleAll(event.target.checked)}
-                    aria-label="Selecionar todos os alertas"
+                    aria-label={ui.selectAll}
                   />
-                  <span>Todos</span>
+                  <span>{ui.all}</span>
                 </label>
               </th>
               <th scope="col" className="whitespace-nowrap px-5 py-3">
-                Data do alerta
+                {ui.date}
               </th>
               <th scope="col" className="min-w-[22rem] px-5 py-3">
-                Texto do alerta
+                {ui.text}
               </th>
               <th scope="col" className="whitespace-nowrap px-5 py-3">
-                Estado
+                {ui.status}
               </th>
             </tr>
           </thead>
@@ -177,11 +181,11 @@ export function ProfileAlertsPanel({
                       type="checkbox"
                       checked={selectedSet.has(alert.id)}
                       onChange={(event) => toggleSelection(alert.id, event.target.checked)}
-                      aria-label={`Selecionar alerta ${formatAlertDate(alert.createdAt)}`}
+                      aria-label={ui.selectAlert(formatAlertDate(alert.createdAt, ui.dateLocale))}
                     />
                   </td>
                   <td className={`whitespace-nowrap px-5 py-4 align-top text-slate-700 ${unread ? "font-semibold" : ""}`}>
-                    {formatAlertDate(alert.createdAt)}
+                    {formatAlertDate(alert.createdAt, ui.dateLocale)}
                   </td>
                   <td className="px-5 py-4 align-top">
                     <p className={`text-slate-900 ${unread ? "font-semibold" : "font-medium"}`}>{alert.title}</p>
@@ -196,7 +200,7 @@ export function ProfileAlertsPanel({
                       }`}
                     >
                       {unread ? null : <CheckCheck className="h-3.5 w-3.5" />}
-                      {unread ? "Nao lida" : "Lida"}
+                      {unread ? ui.unread : ui.read}
                     </span>
                   </td>
                 </tr>
@@ -205,7 +209,7 @@ export function ProfileAlertsPanel({
             {alerts.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-500">
-                  Sem alertas recebidos.
+                  {ui.noAlerts}
                 </td>
               </tr>
             ) : null}

@@ -59,6 +59,8 @@ services:
       mc alias set local http://minio:9000 minio minio123 &&
       mc mb -p local/ehs-attachments || true &&
       mc anonymous set none local/ehs-attachments &&
+      (mc mb -p local/ehs-backups || true) &&
+      mc anonymous set none local/ehs-backups &&
       exit 0
       "
 

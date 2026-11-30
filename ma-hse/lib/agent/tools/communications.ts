@@ -1,13 +1,13 @@
 import {
-  ActionCategory,
   ActionPriority,
-  ActionSourceType,
   CommunicationImprovementSubtype,
   CommunicationStatus,
   CommunicationType,
 } from "@prisma/client";
 import { tool } from "@openai/agents";
 import { z } from "zod";
+import { createPendingConfirmation } from "@/lib/agent/confirmations";
+import { formatInternalAgentCopy, getInternalAgentCopy } from "@/lib/agent/i18n";
 import {
   canManageCommunicationClassification,
   shouldDeferPublicReportNearMissType,
@@ -15,18 +15,17 @@ import {
   shouldDeferPublicReportUnsafeActType,
   shouldDeferPublicReportUnsafeConditionType,
 } from "@/lib/communication-classification";
-import { isCommunicationLinkableStatus } from "@/lib/communication-status";
 import { prisma } from "@/lib/prisma";
 import {
   AGENT_COMMUNICATION_READ_ROLES,
   AGENT_COMMUNICATION_WRITE_ROLES,
-  AgentToolUserError,
   type AgentToolContext,
   runAgentTool,
 } from "@/lib/agent/permissions";
-import { ActionService } from "@/lib/services/action-service";
-import { CommunicationService } from "@/lib/services/communication-service";
-import { initialStatusForCommunicationCreation } from "@/lib/services/workflow";
+import {
+  assertCommunicationCanBeCreated,
+  executeCreateCommunicationConfirmation,
+} from "@/lib/agent/tools/communication-confirmation-executors";
 import { createCommunicationInput } from "@/lib/validation/dtos";
 
 const listCommunicationsInput = z.object({
@@ -216,7 +215,7 @@ export function createCommunicationTools(ctx: AgentToolContext) {
     }),
     tool({
       name: "create_communication",
-      description: "Create a safety communication in the authenticated user's current plant.",
+      description: "Prepare the creation of a safety communication in the authenticated user's current plant. Always creates a pending confirmation; nothing is saved until the user confirms.",
       parameters: createCommunicationToolInput as never,
       strict: false,
       execute: async (input) =>
@@ -227,44 +226,19 @@ export function createCommunicationTools(ctx: AgentToolContext) {
           allowedRoles: AGENT_COMMUNICATION_WRITE_ROLES,
           run: async () => {
             const payload = createCommunicationInput.parse(input);
-            const initialStatus = initialStatusForCommunicationCreation(ctx.role);
-            if (payload.quickAction && !isCommunicationLinkableStatus(initialStatus)) {
-              throw new AgentToolUserError("This communication must be validated before actions can be linked.");
-            }
-
-            const communication = await CommunicationService.create({
-              plantId: ctx.plantId,
+            assertCommunicationCanBeCreated(ctx, payload);
+            const confirmation = await createPendingConfirmation({
+              ctx,
+              toolName: "create_communication",
               payload,
-              reporterUserId: ctx.userId,
-              actorRole: ctx.role,
+              allowedRoles: AGENT_COMMUNICATION_WRITE_ROLES,
+              summary: formatInternalAgentCopy(getInternalAgentCopy(ctx.session.user.language).createCommunicationSummary, {
+                type: payload.type,
+                description: payload.description.slice(0, 160),
+              }),
+              execute: executeCreateCommunicationConfirmation,
             });
-
-            if (payload.quickAction) {
-              await ActionService.create({
-                plantId: ctx.plantId,
-                actorUserId: ctx.userId,
-                payload: {
-                  sourceType: ActionSourceType.COMMUNICATION,
-                  communicationId: communication.id,
-                  category: ActionCategory.CORRECTIVE,
-                  priority: payload.quickAction.priority,
-                  title: payload.quickAction.title,
-                  description: payload.quickAction.description,
-                  ownerUserId: payload.quickAction.ownerUserId,
-                  dueDate: payload.quickAction.dueDate,
-                },
-              });
-            }
-
-            return {
-              id: communication.id,
-              code: communication.codigoCompleto ?? communication.codigoAbreviado,
-              type: communication.type,
-              status: communication.status,
-              eventDatetime: communication.eventDatetime,
-              reporterName: communication.reporterName,
-              description: communication.description,
-            };
+            return { requiresConfirmation: true, ...confirmation };
           },
         }),
     }),

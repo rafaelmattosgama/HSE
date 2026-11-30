@@ -6,6 +6,7 @@ import { CreateSmatAudit } from "@/components/feature/create-smat-audit";
 import { authOptions } from "@/lib/auth/options";
 import { prisma } from "@/lib/prisma";
 import { getServerUiLocale } from "@/lib/server-ui-language";
+import { getSmatUi, type SmatUi } from "@/lib/smat-ui";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
 
 const ALLOWED_ROLES: RoleCode[] = [
@@ -16,33 +17,24 @@ const ALLOWED_ROLES: RoleCode[] = [
   RoleCode.N4_SUPERVISOR,
 ];
 
-const CATEGORY_LABELS: Record<string, string> = {
-  A: "Local de trabalho",
-  B: "Posicao das pessoas",
-  C: "Comportamento perigoso",
-  D: "EPI",
-  E: "Ferramentas e equipamentos",
-  F: "Reacoes das pessoas",
-};
-
 type StoredObservation = {
   category: string;
   description: string;
 };
 
-function renderObservationList(input: unknown) {
+function renderObservationList(input: unknown, ui: SmatUi) {
   const rows = Array.isArray(input) ? (input as StoredObservation[]) : [];
   const visible = rows.filter((entry) => entry?.description?.trim().length > 0);
 
   if (visible.length === 0) {
-    return <p className="text-sm text-slate-500">Sem registos.</p>;
+    return <p className="text-sm text-slate-500">{ui.noRecords}</p>;
   }
 
   return (
     <div className="space-y-2">
       {visible.map((entry, index) => (
         <div key={`${entry.category}-${index}`} className="rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700">
-          <p className="font-medium text-slate-900">{CATEGORY_LABELS[entry.category] ?? entry.category}</p>
+          <p className="font-medium text-slate-900">{ui.categories[entry.category as keyof SmatUi["categories"]] ?? entry.category}</p>
           <p className="mt-1">{entry.description}</p>
         </div>
       ))}
@@ -73,6 +65,7 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
     userLanguage: session.user.language,
     plantLanguage: plantRow.defaultLanguage,
   });
+  const smatUi = getSmatUi(uiLocale);
   const [audits, owners] = await prisma.$transaction([
     prisma.smatAudit.findMany({
       where: { plantId: plantRow.id },
@@ -188,6 +181,7 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
       <CreateSmatAudit
         plantCode={plant}
         auditorName={session.user.name ?? ""}
+        locale={uiLocale}
         owners={owners.map((entry) => ({
           id: entry.user.id,
           name: entry.user.name,
@@ -196,13 +190,13 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold text-slate-900">Auditorias recentes</h2>
-          <p className="text-sm text-slate-500">{audits.length} registo(s)</p>
+          <h2 className="text-lg font-semibold text-slate-900">{smatUi.recentAudits}</h2>
+          <p className="text-sm text-slate-500">{smatUi.recordCount(audits.length)}</p>
         </div>
 
         {audits.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-            Ainda nao existem auditorias SMAT nesta planta.
+            {smatUi.noAudits}
           </div>
         ) : (
           <div className="space-y-4">
@@ -217,25 +211,25 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
                       {audit.endTimeText ? ` - ${audit.endTimeText}` : ""}
                     </p>
                     <p className="mt-1 text-sm text-slate-600">
-                      Area: {audit.areaExamined || "-"} | Local: {audit.locationExamined || "-"}
+                      {smatUi.area}: {audit.areaExamined || "-"} | {smatUi.location}: {audit.locationExamined || "-"}
                     </p>
                     <p className="mt-1 text-sm text-slate-600">
-                      Comunicacao: {audit.communication ? `${audit.communication.type} | ${audit.communication.reporterName} | ${audit.communication.status}` : "Nao associada"}
+                      {smatUi.communication}: {audit.communication ? `${audit.communication.type} | ${audit.communication.reporterName} | ${audit.communication.status}` : smatUi.notLinked}
                     </p>
                   </div>
 
                   <div className="space-y-2">
                     <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
-                      <p>Observadas: {audit.peopleObservedCount}</p>
-                      <p>Envolvidas: {audit.peopleInvolvedCount}</p>
-                      <p>Seguras / nao seguras: {audit.peopleSafeCount} / {audit.peopleUnsafeCount}</p>
+                      <p>{smatUi.observed}: {audit.peopleObservedCount}</p>
+                      <p>{smatUi.involved}: {audit.peopleInvolvedCount}</p>
+                      <p>{smatUi.safeUnsafePeople}: {audit.peopleSafeCount} / {audit.peopleUnsafeCount}</p>
                     </div>
                     <div className="flex gap-2">
                       <Link href={`/api/plants/${plant}/smat/${audit.id}/export?format=pdf`} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                        Exportar PDF
+                        {smatUi.exportPdf}
                       </Link>
                       <Link href={`/api/plants/${plant}/smat/${audit.id}/export?format=xlsx`} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                        Exportar Excel
+                        {smatUi.exportExcel}
                       </Link>
                     </div>
                   </div>
@@ -243,26 +237,26 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
 
                 <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                   <section>
-                    <h4 className="mb-2 text-sm font-semibold text-slate-900">AS</h4>
-                    {renderObservationList(audit.safeActs)}
+                    <h4 className="mb-2 text-sm font-semibold text-slate-900">{smatUi.sectionCodes.safeActs}</h4>
+                    {renderObservationList(audit.safeActs, smatUi)}
                   </section>
                   <section>
-                    <h4 className="mb-2 text-sm font-semibold text-slate-900">CS</h4>
-                    {renderObservationList(audit.safeConditions)}
+                    <h4 className="mb-2 text-sm font-semibold text-slate-900">{smatUi.sectionCodes.safeConditions}</h4>
+                    {renderObservationList(audit.safeConditions, smatUi)}
                   </section>
                   <section>
-                    <h4 className="mb-2 text-sm font-semibold text-slate-900">AI</h4>
-                    {renderObservationList(audit.unsafeActs)}
+                    <h4 className="mb-2 text-sm font-semibold text-slate-900">{smatUi.sectionCodes.unsafeActs}</h4>
+                    {renderObservationList(audit.unsafeActs, smatUi)}
                   </section>
                   <section>
-                    <h4 className="mb-2 text-sm font-semibold text-slate-900">CI</h4>
-                    {renderObservationList(audit.unsafeConditions)}
+                    <h4 className="mb-2 text-sm font-semibold text-slate-900">{smatUi.sectionCodes.unsafeConditions}</h4>
+                    {renderObservationList(audit.unsafeConditions, smatUi)}
                   </section>
                 </div>
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-3">
                   <section className="rounded-xl border border-slate-200 p-4">
-                    <h4 className="text-sm font-semibold text-slate-900">Guia de perguntas</h4>
+                    <h4 className="text-sm font-semibold text-slate-900">{smatUi.questionGuide}</h4>
                     <div className="mt-3 space-y-3 text-sm text-slate-700">
                       {[audit.answer1, audit.answer2, audit.answer3, audit.answer4, audit.answer5, audit.answer6].map((answer, index) => (
                         <div key={index}>
@@ -274,22 +268,22 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
                   </section>
 
                   <section className="rounded-xl border border-slate-200 p-4">
-                    <h4 className="text-sm font-semibold text-slate-900">Notas e contexto</h4>
+                    <h4 className="text-sm font-semibold text-slate-900">{smatUi.notesAndContext}</h4>
                     <div className="mt-3 space-y-2 text-sm text-slate-700">
-                      <p>Condicoes seguras / nao seguras: {audit.workConditionsSafeCount} / {audit.workConditionsUnsafeCount}</p>
-                      <p>Reacoes positivas / negativas: {audit.reactionsPositiveCount} / {audit.reactionsNegativeCount}</p>
-                      <p>Registado por utilizador: {audit.auditorUser?.name ?? "-"}</p>
-                      <p className="rounded-md bg-slate-50 p-3">{audit.notes?.trim() ? audit.notes : "Sem notas adicionais."}</p>
+                      <p>{smatUi.safeUnsafeConditions}: {audit.workConditionsSafeCount} / {audit.workConditionsUnsafeCount}</p>
+                      <p>{smatUi.positiveNegativeReactions}: {audit.reactionsPositiveCount} / {audit.reactionsNegativeCount}</p>
+                      <p>{smatUi.recordedBy}: {audit.auditorUser?.name ?? "-"}</p>
+                      <p className="rounded-md bg-slate-50 p-3">{audit.notes?.trim() ? audit.notes : smatUi.noNotes}</p>
                     </div>
                   </section>
 
                   <section className="rounded-xl border border-slate-200 p-4">
-                    <h4 className="text-sm font-semibold text-slate-900">Fotos e acoes</h4>
+                    <h4 className="text-sm font-semibold text-slate-900">{smatUi.photosAndActions}</h4>
                     <div className="mt-3 space-y-3 text-sm text-slate-700">
                       <div>
-                        <p className="font-medium text-slate-900">Anexos</p>
+                        <p className="font-medium text-slate-900">{smatUi.attachments}</p>
                         {audit.attachments.length === 0 ? (
-                          <p>Sem anexos.</p>
+                          <p>{smatUi.noAttachments}</p>
                         ) : (
                           <div className="mt-2 space-y-2">
                             {audit.attachments.map((attachment) => (
@@ -303,9 +297,9 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
                       </div>
 
                       <div>
-                        <p className="font-medium text-slate-900">Acoes criadas</p>
+                        <p className="font-medium text-slate-900">{smatUi.createdActions}</p>
                         {audit.actionLinks.length === 0 ? (
-                          <p>Sem acoes ligadas.</p>
+                          <p>{smatUi.noLinkedActions}</p>
                         ) : (
                           <div className="mt-2 space-y-2">
                             {audit.actionLinks.map((entry) => (

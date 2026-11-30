@@ -95,6 +95,12 @@ const envSchema = z
       .string()
       .optional()
       .transform((value) => value !== "false"),
+    // Backup / restore (N0 page): separate bucket for .mxbk files; see lib/backup.
+    S3_BACKUP_BUCKET: z.string().default("ehs-backups"),
+    // Local dev only: run pg_dump/pg_restore/psql inside this Docker container (e.g. ehs-postgres).
+    BACKUP_PG_DOCKER_CONTAINER: optionalTrimmedString,
+    // Folder for temporary backup files (defaults to the OS temp dir).
+    BACKUP_TMP_DIR: optionalTrimmedString,
     RATE_LIMIT_POINTS: z.coerce.number().int().positive().default(60),
     RATE_LIMIT_WINDOW_SEC: z.coerce.number().int().positive().default(60),
     AUTH_LOGIN_RATE_LIMIT_POINTS: z.coerce.number().int().positive().default(5),
@@ -109,6 +115,15 @@ const envSchema = z
     DEMO_MODE: z.string().optional().transform((value) => value === "true"),
   })
   .superRefine((value, ctx) => {
+    // A restore deletes attachment objects that are not in the backup: the two buckets must never be the same.
+    if (value.S3_BACKUP_BUCKET === value.S3_BUCKET) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["S3_BACKUP_BUCKET"],
+        message: "S3_BACKUP_BUCKET must be different from S3_BUCKET (backups cannot share the attachments bucket)",
+      });
+    }
+
     if (!isProductionRuntime(value.NODE_ENV)) return;
 
     for (const [key, devValue] of Object.entries(productionRequiredValues)) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { useEffect, useState } from "react";
+import { getAlertsUi } from "@/lib/alerts-ui";
 
 type CountResponse = {
   unreadCount: number;
@@ -11,10 +12,13 @@ type CountResponse = {
 export function ProfileAlertsButton({
   initialUnreadCount,
   scopeLabel,
+  locale = "pt",
 }: {
   initialUnreadCount: number;
   scopeLabel: string;
+  locale?: string;
 }) {
+  const ui = getAlertsUi(locale);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
 
   useEffect(() => {
@@ -61,8 +65,8 @@ export function ProfileAlertsButton({
       href="/app/alerts"
       data-onboarding="notifications"
       className="app-toolbar relative inline-flex h-10 w-10 items-center justify-center rounded-full px-0"
-      aria-label={`Alertas ${scopeLabel}${unreadCount > 0 ? `, ${unreadCount} por ler` : ""}`}
-      title={`Alertas ${scopeLabel}`}
+      aria-label={ui.buttonLabel(scopeLabel, unreadCount)}
+      title={ui.title(scopeLabel)}
     >
       <Mail className="h-5 w-5" aria-hidden="true" />
       {unreadCount > 0 ? (

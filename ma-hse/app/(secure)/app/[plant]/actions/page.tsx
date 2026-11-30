@@ -90,7 +90,6 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
         },
       },
       orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
-      take: 200,
     }),
     prisma.userPlantRole.findMany({
       where: {
@@ -118,7 +117,6 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
       orderBy: {
         eventDatetime: "desc",
       },
-      take: 100,
     }),
     prisma.sEWO.findMany({
       where: {
@@ -126,14 +124,12 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
         deletedAt: null,
       },
       orderBy: [{ analysisDate: "desc" }, { createdAt: "desc" }],
-      take: 100,
     }),
     prisma.smatAudit.findMany({
       where: {
         plantId: { in: plantRows.map((row) => row.id) },
       },
       orderBy: [{ auditDate: "desc" }, { createdAt: "desc" }],
-      take: 100,
     }),
   ]);
   const actorRole = session?.user.plantRoles.some((entry) => entry.role === RoleCode.N0_ADMIN)

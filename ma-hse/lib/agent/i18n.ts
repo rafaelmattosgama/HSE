@@ -69,6 +69,9 @@ export type InternalAgentCopy = {
   errors: AgentErrorCopy;
   mock: AgentMockCopy;
   closeActionSummary: string;
+  createActionSummary: string;
+  updateActionSummary: string;
+  createCommunicationSummary: string;
 };
 
 const COPY: Record<AppLocale, InternalAgentCopy> = {
@@ -132,9 +135,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Specify the action UUID or action number/code at this plant so I can prepare its closure.",
       confirmationRequired: "This action requires confirmation before execution.",
       closureComment: "Closure prepared by the mock/development agent. Explicit confirmation is required.",
-      help: "Mock/development mode is active. Supported commands: list open actions, overdue actions, list communications, KPIs, update an action priority, generate the current month report, and close an action.",
+      help: "The assistant is in demonstration mode and only understands a few simple requests: open actions, overdue actions, communications, KPIs, changing an action's priority, the monthly report and closing an action. For other questions, ask the administrator to activate the full assistant.",
     },
     closeActionSummary: "Close action \"{title}\" ({id}) with comment: {comment}",
+    createActionSummary: "Create action \"{title}\"",
+    updateActionSummary: "Update action {reference} ({fields})",
+    createCommunicationSummary: "Create a {type} communication: \"{description}\"",
   },
   pt: {
     locale: "pt",
@@ -196,9 +202,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Indique o UUID ou o número/código da ação desta fábrica para preparar o encerramento.",
       confirmationRequired: "Esta ação exige confirmação antes de ser executada.",
       closureComment: "Encerramento preparado pelo agente mock/desenvolvimento. É necessária confirmação explícita.",
-      help: "O modo mock/desenvolvimento está ativo. Comandos suportados: listar ações abertas, ações em atraso, listar comunicações, KPIs, atualizar a prioridade de uma ação, gerar o relatório do mês atual e encerrar uma ação.",
+      help: "O assistente está em modo de demonstração e só entende alguns pedidos simples: ações abertas, ações em atraso, comunicações, KPIs, alterar a prioridade de uma ação, relatório do mês e fechar uma ação. Para outras perguntas, peça ao administrador para ativar o assistente completo.",
     },
     closeActionSummary: "Encerrar a ação \"{title}\" ({id}) com o comentário: {comment}",
+    createActionSummary: "Criar a ação \"{title}\"",
+    updateActionSummary: "Atualizar a ação {reference} ({fields})",
+    createCommunicationSummary: "Criar uma comunicação {type}: \"{description}\"",
   },
   it: {
     locale: "it",
@@ -260,9 +269,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Indica l'UUID o il numero/codice dell'azione per prepararne la chiusura.",
       confirmationRequired: "Questa azione richiede una conferma prima dell'esecuzione.",
       closureComment: "Chiusura preparata dall'agente mock/sviluppo. È necessaria una conferma esplicita.",
-      help: "La modalità mock/sviluppo è attiva. Comandi supportati: elencare azioni aperte, azioni scadute, comunicazioni, KPI, aggiornare la priorità, generare il report mensile e chiudere un'azione.",
+      help: "L'assistente è in modalità dimostrativa e comprende solo alcune richieste semplici: azioni aperte, azioni scadute, comunicazioni, KPI, modificare la priorità di un'azione, report mensile e chiusura di un'azione. Per altre domande, chieda all'amministratore di attivare l'assistente completo.",
     },
     closeActionSummary: "Chiudi l'azione \"{title}\" ({id}) con il commento: {comment}",
+    createActionSummary: "Creare l'azione \"{title}\"",
+    updateActionSummary: "Aggiornare l'azione {reference} ({fields})",
+    createCommunicationSummary: "Creare una comunicazione {type}: \"{description}\"",
   },
   pl: {
     locale: "pl",
@@ -324,9 +336,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Podaj UUID lub numer/kod działania, aby przygotować jego zamknięcie.",
       confirmationRequired: "Ta operacja wymaga potwierdzenia przed wykonaniem.",
       closureComment: "Zamknięcie przygotowane przez agenta mock/deweloperskiego. Wymagane jest wyraźne potwierdzenie.",
-      help: "Tryb mock/deweloperski jest aktywny. Obsługiwane polecenia: lista otwartych i zaległych działań, zgłoszenia, KPI, zmiana priorytetu, raport miesięczny i zamknięcie działania.",
+      help: "Asystent działa w trybie demonstracyjnym i rozumie tylko kilka prostych próśb: otwarte działania, zaległe działania, zgłoszenia, KPI, zmiana priorytetu działania, raport miesięczny i zamknięcie działania. W przypadku innych pytań poproś administratora o włączenie pełnego asystenta.",
     },
     closeActionSummary: "Zamknij działanie \"{title}\" ({id}) z komentarzem: {comment}",
+    createActionSummary: "Utworzyć działanie \"{title}\"",
+    updateActionSummary: "Zaktualizować działanie {reference} ({fields})",
+    createCommunicationSummary: "Utworzyć zgłoszenie {type}: \"{description}\"",
   },
   de: {
     locale: "de",
@@ -388,9 +403,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Geben Sie die UUID oder Nummer/den Code der Maßnahme an, um den Abschluss vorzubereiten.",
       confirmationRequired: "Diese Aktion muss vor der Ausführung bestätigt werden.",
       closureComment: "Abschluss durch den Mock-/Entwicklungsagenten vorbereitet. Eine ausdrückliche Bestätigung ist erforderlich.",
-      help: "Der Mock-/Entwicklungsmodus ist aktiv. Unterstützt werden offene und überfällige Maßnahmen, Meldungen, KPIs, Prioritätsänderungen, Monatsberichte und das Schließen einer Maßnahme.",
+      help: "Der Assistent läuft im Demonstrationsmodus und versteht nur wenige einfache Anfragen: offene Maßnahmen, überfällige Maßnahmen, Meldungen, KPIs, Priorität einer Maßnahme ändern, Monatsbericht und Maßnahme schließen. Für andere Fragen bitten Sie den Administrator, den vollständigen Assistenten zu aktivieren.",
     },
     closeActionSummary: "Maßnahme \"{title}\" ({id}) mit folgendem Kommentar schließen: {comment}",
+    createActionSummary: "Maßnahme \"{title}\" erstellen",
+    updateActionSummary: "Maßnahme {reference} aktualisieren ({fields})",
+    createCommunicationSummary: "{type}-Meldung erstellen: \"{description}\"",
   },
   ro: {
     locale: "ro",
@@ -452,9 +470,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Indicați UUID-ul sau numărul/codul acțiunii pentru a pregăti închiderea.",
       confirmationRequired: "Această acțiune necesită confirmare înainte de executare.",
       closureComment: "Închidere pregătită de agentul mock/dezvoltare. Este necesară confirmarea explicită.",
-      help: "Modul mock/dezvoltare este activ. Sunt acceptate acțiuni deschise și întârziate, comunicări, KPI, modificarea priorității, raportul lunar și închiderea unei acțiuni.",
+      help: "Asistentul este în modul demonstrativ și înțelege doar câteva cereri simple: acțiuni deschise, acțiuni întârziate, comunicări, KPI, modificarea priorității unei acțiuni, raportul lunar și închiderea unei acțiuni. Pentru alte întrebări, cereți administratorului să activeze asistentul complet.",
     },
     closeActionSummary: "Închideți acțiunea \"{title}\" ({id}) cu comentariul: {comment}",
+    createActionSummary: "Creați acțiunea \"{title}\"",
+    updateActionSummary: "Actualizați acțiunea {reference} ({fields})",
+    createCommunicationSummary: "Creați o comunicare {type}: \"{description}\"",
   },
   fr: {
     locale: "fr",
@@ -516,9 +537,12 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       specifyActionToClose: "Indiquez l'UUID ou le numéro/code de l'action afin de préparer sa clôture.",
       confirmationRequired: "Cette action nécessite une confirmation avant son exécution.",
       closureComment: "Clôture préparée par l'agent mock/développement. Une confirmation explicite est requise.",
-      help: "Le mode mock/développement est actif. Commandes prises en charge : actions ouvertes et en retard, communications, KPI, modification de priorité, rapport mensuel et clôture d'une action.",
+      help: "L'assistant est en mode démonstration et ne comprend que quelques demandes simples : actions ouvertes, actions en retard, communications, KPI, modifier la priorité d'une action, rapport mensuel et clôture d'une action. Pour d'autres questions, demandez à l'administrateur d'activer l'assistant complet.",
     },
     closeActionSummary: "Clôturer l'action \"{title}\" ({id}) avec le commentaire : {comment}",
+    createActionSummary: "Créer l'action \"{title}\"",
+    updateActionSummary: "Mettre à jour l'action {reference} ({fields})",
+    createCommunicationSummary: "Créer une communication {type} : \"{description}\"",
   },
 };
 

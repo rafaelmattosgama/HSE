@@ -3,6 +3,7 @@ import fs from "node:fs";
 import https from "node:https";
 import path from "node:path";
 import type { TLSSocket } from "node:tls";
+import { getOutboundEmailBlock } from "@/lib/backup/platform-flags";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 
@@ -199,6 +200,21 @@ export async function sendViaSmtpGateway(input: SmtpGatewaySendInput): Promise<{
       "demo_email_suppressed",
     );
     return { messageId: "demo-suppressed" };
+  }
+
+  // After a restore outside production no email leaves until the N0 turns it back on.
+  const emailBlock = await getOutboundEmailBlock();
+  if (emailBlock) {
+    const recipients = Array.isArray(input.to) ? input.to : [input.to];
+    logger.info(
+      {
+        subject: input.subject,
+        reason: emailBlock.reason,
+        recipientHashes: recipients.map((to) => createHash("sha256").update(to.toLowerCase()).digest("hex").slice(0, 12)),
+      },
+      "email_suppressed",
+    );
+    return { messageId: "suppressed" };
   }
 
   if (!env.SMTP_GATEWAY_API_KEY) {

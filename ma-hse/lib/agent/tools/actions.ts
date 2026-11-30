@@ -10,12 +10,13 @@ import {
   runAgentTool,
 } from "@/lib/agent/permissions";
 import { formatInternalAgentCopy, getInternalAgentCopy } from "@/lib/agent/i18n";
-import { LINKABLE_COMMUNICATION_STATUSES } from "@/lib/communication-status";
 import { prisma } from "@/lib/prisma";
-import { ActionService } from "@/lib/services/action-service";
 import {
+  assertCreateActionReferences,
   closeActionConfirmationPayloadInput,
   executeCloseActionConfirmation,
+  executeCreateActionConfirmation,
+  executeUpdateActionFieldsConfirmation,
   executeUpdateActionPriorityConfirmation,
   updateActionPriorityConfirmationPayloadInput,
 } from "@/lib/agent/tools/action-confirmation-executors";
@@ -214,46 +215,6 @@ export async function prepareUpdateActionPriorityForAgent(ctx: AgentToolContext,
   });
 }
 
-async function assertCreateActionReferences(ctx: AgentToolContext, payload: z.infer<typeof createActionInput>) {
-  if (payload.sourceType === "COMMUNICATION" && payload.communicationId) {
-    const communication = await prisma.communication.findFirst({
-      where: {
-        id: payload.communicationId,
-        plantId: ctx.plantId,
-        status: { in: [...LINKABLE_COMMUNICATION_STATUSES] },
-      },
-      select: { id: true },
-    });
-    if (!communication) throw new AgentToolUserError("Select a validated communication for this plant.");
-  }
-
-  if (payload.sourceType === "SEWO" && payload.sewoId) {
-    const sewo = await prisma.sEWO.findFirst({
-      where: { id: payload.sewoId, plantId: ctx.plantId, deletedAt: null },
-      select: { id: true },
-    });
-    if (!sewo) throw new AgentToolUserError("Select an existing S-EWO record for this plant.");
-  }
-
-  if (payload.sourceType === "SMAT" && payload.smatAuditId) {
-    const smat = await prisma.smatAudit.findFirst({
-      where: { id: payload.smatAuditId, plantId: ctx.plantId },
-      select: { id: true },
-    });
-    if (!smat) throw new AgentToolUserError("Select an existing SMAT record for this plant.");
-  }
-
-  const owner = await prisma.userPlantRole.findFirst({
-    where: {
-      plantId: ctx.plantId,
-      userId: payload.ownerUserId,
-      user: { isActive: true },
-    },
-    select: { userId: true },
-  });
-  if (!owner) throw new AgentToolUserError("Select an active action owner for this plant.");
-}
-
 export function createActionTools(ctx: AgentToolContext) {
   return [
     tool({
@@ -323,7 +284,7 @@ export function createActionTools(ctx: AgentToolContext) {
     }),
     tool({
       name: "create_action",
-      description: "Create an action plan in the authenticated user's current plant.",
+      description: "Prepare the creation of an action plan in the authenticated user's current plant. Always creates a pending confirmation; the action is only created after the user confirms.",
       parameters: createActionToolInput as never,
       strict: false,
       execute: async (input) =>
@@ -335,21 +296,17 @@ export function createActionTools(ctx: AgentToolContext) {
           run: async () => {
             const payload = createActionInput.parse(input);
             await assertCreateActionReferences(ctx, payload);
-            const action = await ActionService.create({
-              plantId: ctx.plantId,
-              actorUserId: ctx.userId,
+            const confirmation = await createPendingConfirmation({
+              ctx,
+              toolName: "create_action",
               payload,
+              allowedRoles: AGENT_ACTION_ROLES,
+              summary: formatInternalAgentCopy(getInternalAgentCopy(ctx.session.user.language).createActionSummary, {
+                title: payload.title,
+              }),
+              execute: executeCreateActionConfirmation,
             });
-
-            return {
-              id: action.id,
-              reusedExistingAction: action.idempotency.reusedExistingAction,
-              title: action.title,
-              priority: action.priority,
-              status: action.status,
-              dueDate: action.dueDate,
-              ownerUserId: action.ownerUserId,
-            };
+            return { requiresConfirmation: true, ...confirmation };
           },
         }),
     }),
@@ -386,9 +343,9 @@ export function createActionTools(ctx: AgentToolContext) {
             });
 
             if (!current) throw new AgentToolUserError("Action not found for this plant.");
+            if (current.status === ActionStatus.CLOSED) throw new AgentToolUserError("Action is already closed.");
             const requestedPriority = payload.priority;
             if (requestedPriority !== undefined && requestedPriority !== current.priority) {
-              if (current.status === ActionStatus.CLOSED) throw new AgentToolUserError("Action is already closed.");
               return createPriorityUpdateConfirmation(ctx, { actionId: current.id, priority: requestedPriority }, current);
             }
             if (payload.ownerUserId) await assertActionOwnerForPlant(ctx, payload.ownerUserId);
@@ -407,24 +364,21 @@ export function createActionTools(ctx: AgentToolContext) {
               throw new AgentToolUserError("A atualizacao da acao nao passou a validacao de negocio.");
             }
 
-            const updated = await ActionService.update({
-              actionId: current.id,
-              actorUserId: ctx.userId,
-              payload: updatePayload.data,
+            const changedFields = (["title", "description", "ownerUserId", "category", "level", "dueDate"] as const)
+              .filter((field) => payload[field] !== undefined);
+            const reference = current.sequenceNumber ? `#${current.sequenceNumber}` : current.id;
+            const confirmation = await createPendingConfirmation({
+              ctx,
+              toolName: "update_action",
+              payload: { actionId: current.id, payload: updatePayload.data },
+              allowedRoles: AGENT_CONTROLLED_OPERATION_ROLES,
+              summary: formatInternalAgentCopy(getInternalAgentCopy(ctx.session.user.language).updateActionSummary, {
+                reference,
+                fields: changedFields.join(", "),
+              }),
+              execute: executeUpdateActionFieldsConfirmation,
             });
-
-            return {
-              id: updated.id,
-              sequenceNumber: updated.sequenceNumber,
-              title: updated.title,
-              description: updated.description,
-              ownerUserId: updated.ownerUserId,
-              priority: updated.priority,
-              category: updated.category,
-              level: updated.level,
-              status: updated.status,
-              dueDate: updated.dueDate,
-            };
+            return { requiresConfirmation: true, ...confirmation };
           },
         }),
     }),

@@ -345,7 +345,7 @@ describe("mock internal agent", () => {
 
     const result = await runMockAgent(germanContext, "Hilfe");
 
-    expect(result.message).toContain("Mock-/Entwicklungsmodus");
+    expect(result.message).toContain("Demonstrationsmodus");
     expect(result.message).toContain("Maßnahmen");
   });
 });

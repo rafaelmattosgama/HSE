@@ -1,0 +1,39 @@
+export type BackupErrorCode =
+  | "BACKUP_DECRYPT_FAILED"
+  | "BACKUP_INVALID_FORMAT"
+  | "BACKUP_CORRUPTED"
+  | "BACKUP_NEWER_THAN_APP"
+  | "BACKUP_BUSY"
+  | "BACKUP_NOT_FOUND"
+  | "BACKUP_RATE_LIMITED"
+  | "BACKUP_TOOLS_MISSING"
+  | "BACKUP_PASSWORD_UNAVAILABLE"
+  | "BACKUP_REDIS_UNAVAILABLE"
+  | "BACKUP_JOB_INTERRUPTED"
+  | "RESTORE_CONFIRMATION_FAILED";
+
+const STATUS: Record<BackupErrorCode, number> = {
+  BACKUP_DECRYPT_FAILED: 422,
+  BACKUP_INVALID_FORMAT: 422,
+  BACKUP_CORRUPTED: 422,
+  BACKUP_NEWER_THAN_APP: 409,
+  BACKUP_BUSY: 409,
+  BACKUP_NOT_FOUND: 404,
+  BACKUP_RATE_LIMITED: 429,
+  BACKUP_TOOLS_MISSING: 500,
+  BACKUP_PASSWORD_UNAVAILABLE: 410,
+  BACKUP_REDIS_UNAVAILABLE: 503,
+  BACKUP_JOB_INTERRUPTED: 500,
+  RESTORE_CONFIRMATION_FAILED: 403,
+};
+
+export class BackupError extends Error {
+  constructor(readonly code: BackupErrorCode, message: string) {
+    super(message);
+    this.name = "BackupError";
+  }
+}
+
+export function backupErrorStatus(code: BackupErrorCode) {
+  return STATUS[code];
+}

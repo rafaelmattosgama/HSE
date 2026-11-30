@@ -119,6 +119,7 @@ describe("synchronize approved current S-EWO records", () => {
     expect(JSON.stringify(recordWrite)).not.toContain("12345");
     const causes = txMock.incidentKnowledgeCause.createMany.mock.calls[0][0].data;
     expect(causes[0]).toMatchObject({ originalCauseLabel: "6.5 Failure / breakage", assessmentStatus: "CONFIRMED" });
+    expect(causes[0]).toMatchObject({ normalizedCauseCode: "6-5-failure-breakage" });
     const actions = txMock.incidentKnowledgeAction.createMany.mock.calls[0][0].data;
     expect(actions[0]).toMatchObject({
       linkedActionId: "action-1",

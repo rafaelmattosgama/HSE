@@ -1,5 +1,5 @@
 import { MasterDataEntityType, RoleCode } from "@prisma/client";
-import { BookOpen } from "lucide-react";
+import { BookOpen, DatabaseBackup } from "lucide-react";
 import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -19,6 +19,7 @@ import {
   MODULE_TOGGLES_PARAMETER_KEY,
   resolveModuleToggles,
 } from "@/lib/modules";
+import { getBackupUi } from "@/lib/backup-ui";
 import { formatMasterDataMessage } from "@/lib/master-data-ui";
 import { prisma } from "@/lib/prisma";
 import { readGeneralCatalog } from "@/lib/services/general-settings-service";
@@ -114,6 +115,7 @@ export default async function SettingsPage({
     userLanguage: session.user.language,
     plantLanguage: selectedPlant?.defaultLanguage,
   });
+  const backupUi = getBackupUi(uiLocale);
   const ui = await getServerUiDictionary({
     userLanguage: session.user.language,
     plantLanguage: selectedPlant?.defaultLanguage,
@@ -154,6 +156,10 @@ export default async function SettingsPage({
               <Link data-onboarding="settings-knowledge-base" href="/app/corporate/knowledge-base" className="app-toolbar text-blue-900">
                 <BookOpen aria-hidden="true" className="h-4 w-4" />
                 {ui.modules.knowledgeBase}
+              </Link>
+              <Link href="/app/settings/backup" className="app-toolbar text-blue-900">
+                <DatabaseBackup aria-hidden="true" className="h-4 w-4" />
+                {backupUi.navLabel}
               </Link>
             </div>
           </div>

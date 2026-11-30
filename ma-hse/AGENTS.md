@@ -94,6 +94,8 @@ npm run demo        # Local demo (fictitious data, port 3100, own containers) �
 - `lib/i18n/request.ts` is the next-intl request config (NOT `lib/i18n/routing.ts`)
 - `DEMO_MODE=true` (only via `.env.demo`) suppresses all email sending, shows the demo banner/accounts and enables `/api/demo/reset`; `assertDemoModeSafe` refuses to start unless the DB is the local `ehs_demo`. Demo accounts follow the scripts in `components/onboarding/demo-scripts/` instead of the role tour.
 - Env vars Zod-validated in `lib/env.ts` — production rejects default dev values unless `ALLOW_DEV_DEFAULT_ENV=true`
+- Agent writes (`create_action`, `update_action`, `create_communication`, priority changes, closing) always create an `AgentPendingConfirmation`; nothing is written until the user confirms. Action suggestions (`ActionSuggestion`) are only proposals: an action is created only when a person accepts one (`/api/plants/{plantCode}/action-suggestions/{id}/decision`).
+- Backup/restore (`lib/backup/`, N0 page `/app/settings/backup`): runs in the worker (`system-backup` queue). A restore swaps the database (`<db>` → `<db>_prev`, `<db>_restore` → `<db>`), keeps maintenance state in Redis (`maxsafety:maintenance`), invalidates every session (`auth.sessionsValidAfter`) and, outside production, disables email (`email.outboundDisabled`). Tests get inert mocks of `@/lib/backup/maintenance` and `@/lib/backup/platform-flags` from `tests/unit/setup.ts`.
 
 ## Recent Changes (Session 28 May 2026)
 1. **N0 plant-independent** — seed.ts + ensure-default-admin.ts: default email is admin@maxsafety.com and the N0 role uses `plantId: null`

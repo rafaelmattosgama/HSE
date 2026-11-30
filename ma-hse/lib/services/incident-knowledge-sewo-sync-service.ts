@@ -11,6 +11,7 @@ import {
   SEWOStatus,
 } from "@prisma/client";
 import { getReadableSewoCode } from "@/lib/record-code";
+import { sewoCauseCode } from "@/lib/sewo-cause-code";
 import { formatSewoOccurrenceType, getSewoTemplateRecord } from "@/lib/services/sewo-validation-service";
 import { sanitizeIncidentKnowledgeEmbeddingText, sanitizeIncidentKnowledgeText } from "@/lib/services/incident-knowledge-privacy";
 import { prisma } from "@/lib/prisma";
@@ -92,7 +93,7 @@ function causeRows(sewo: CurrentSewo) {
           originalCauseCode: null,
           originalCauseLabel: safeText(label),
           originalTaxonomyVersion: String(sewo.causeCatalogVersion.version),
-          normalizedCauseCode: null,
+          normalizedCauseCode: sewoCauseCode(safeText(label)),
           normalizedCategory: null,
           description: safeText(getString(entry.comment)),
           assessmentStatus: entry.isRootCause === true
@@ -110,7 +111,7 @@ function causeRows(sewo: CurrentSewo) {
     originalCauseCode: null,
     originalCauseLabel: safeText(selection.causeItem.label),
     originalTaxonomyVersion: String(sewo.causeCatalogVersion.version),
-    normalizedCauseCode: null,
+    normalizedCauseCode: sewoCauseCode(safeText(selection.causeItem.label)),
     normalizedCategory: safeText(selection.causeItem.category.name),
     description: safeText(selection.comment),
     assessmentStatus: selection.isRootCause

@@ -42,7 +42,7 @@ function makeTools(ctx: AgentToolContext, execute = vi.fn(async (input: { status
 function baseInput(ctx: AgentToolContext, tools: ReturnType<typeof makeTools>["tools"], signal = new AbortController().signal) {
   return {
     ctx,
-    instructions: "You are an internal MA-HSE assistant.",
+    instructions: "You are an internal MAx Safety assistant.",
     tools,
     message: "Quais as acoes abertas?",
     model: "claude-sonnet-5-5",
@@ -74,7 +74,7 @@ describe("runAgentWithAnthropic", () => {
 
     const firstRequest = mocks.create.mock.calls[0][0];
     expect(firstRequest.model).toBe("claude-sonnet-5-5");
-    expect(firstRequest.system).toContain("MA-HSE");
+    expect(firstRequest.system).toContain("MAx Safety");
     expect(firstRequest.tools[0]).toMatchObject({ name: "list_actions", input_schema: { type: "object" } });
 
     const secondRequest = mocks.create.mock.calls[1][0];

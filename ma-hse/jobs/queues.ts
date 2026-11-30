@@ -21,6 +21,7 @@ export const QUEUE_NAMES = {
   INCIDENT_KNOWLEDGE_EXTRACTION: "incident-knowledge-extraction",
   INCIDENT_KNOWLEDGE_INDEX: "incident-knowledge-index",
   INCIDENT_KNOWLEDGE_SEWO_SYNC: "incident-knowledge-sewo-sync",
+  SYSTEM_BACKUP: "system-backup",
 } as const;
 
 export const digestWeeklyQueue = new Queue(QUEUE_NAMES.DIGEST_WEEKLY, { connection });
@@ -37,6 +38,26 @@ export const fireEquipmentDueDatesQueue = new Queue(QUEUE_NAMES.FIRE_EQUIPMENT_D
 export const incidentKnowledgeExtractionQueue = new Queue(QUEUE_NAMES.INCIDENT_KNOWLEDGE_EXTRACTION, { connection });
 export const incidentKnowledgeIndexQueue = new Queue(QUEUE_NAMES.INCIDENT_KNOWLEDGE_INDEX, { connection });
 export const incidentKnowledgeSewoSyncQueue = new Queue(QUEUE_NAMES.INCIDENT_KNOWLEDGE_SEWO_SYNC, { connection });
+
+export const systemBackupQueue = new Queue(QUEUE_NAMES.SYSTEM_BACKUP, { connection });
+
+/** Every application queue except system-backup (cleared after a restore). */
+export const APP_QUEUES = [
+  digestWeeklyQueue,
+  reportMonthlyQueue,
+  reportAnnualQueue,
+  actionsOverdueQueue,
+  alertsRepetitiveQueue,
+  sewoApprovedNotificationQueue,
+  sewoSubmittedNotificationQueue,
+  sewoRejectedNotificationQueue,
+  masterDataTranslationQueue,
+  competenceExpiryQueue,
+  fireEquipmentDueDatesQueue,
+  incidentKnowledgeExtractionQueue,
+  incidentKnowledgeIndexQueue,
+  incidentKnowledgeSewoSyncQueue,
+];
 
 export function getQueueConnection() {
   return connection;
