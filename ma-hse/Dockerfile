@@ -1,4 +1,5 @@
-FROM node:22-alpine AS base
+# Alpine pinned: 3.25+ dropped postgresql16-client (needed below for the N0 backup page).
+FROM node:22-alpine3.22 AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV LANG=C.UTF-8
