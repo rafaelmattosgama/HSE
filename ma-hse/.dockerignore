@@ -1,5 +1,6 @@
 .git
 .next
+.next-demo
 node_modules
 coverage
 test-results
