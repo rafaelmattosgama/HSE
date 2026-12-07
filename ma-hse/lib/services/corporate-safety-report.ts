@@ -1,6 +1,7 @@
 import { CommunicationStatus, CommunicationType } from "@prisma/client";
 import { createPdfDocument } from "@/lib/services/pdfkit-helper";
 import { isCommunicationLinkableStatus, isDashboardPyramidCommunicationStatus } from "@/lib/communication-status";
+import { getEffectiveInjuryCategory, isAccidentWithLeave, isFirstAidEquivalent } from "@/lib/dashboard-pyramid";
 import { buildPlantReportRankings, type PlantRanking } from "@/lib/plant-report-rankings";
 
 const ONE_MILLION = 1_000_000;
@@ -16,7 +17,7 @@ export const CORPORATE_COMMUNICATION_TYPES = [
 ] as const;
 
 type ReportCommunication = {
-  plantId: string; type: CommunicationType; status: CommunicationStatus;
+  plantId: string; type: CommunicationType; status: CommunicationStatus; classification: string | null;
   lostDays: number | null; eventDatetime: Date; reportedAt: Date;
   actions: Array<{ status: string }>;
 };
@@ -36,9 +37,9 @@ function communicationMetrics(communications: ReportCommunication[], hours: numb
   const valid = communications.filter(entry => isCommunicationLinkableStatus(entry.status) && entry.eventDatetime >= start && entry.eventDatetime <= end);
   const reported = Object.fromEntries(CORPORATE_COMMUNICATION_TYPES.map(({ type }) => [type, 0])) as Record<CommunicationType, number>;
   for (const entry of communications) {
-    if (isDashboardPyramidCommunicationStatus(entry.status) && entry.reportedAt >= start && entry.reportedAt <= end) reported[entry.type] += 1;
+    if (isDashboardPyramidCommunicationStatus(entry.status) && entry.reportedAt >= start && entry.reportedAt <= end) reported[(getEffectiveInjuryCategory(entry) ?? entry.type) as CommunicationType] += 1;
   }
-  const firstAids = valid.filter(entry => entry.type === CommunicationType.FIRST_AID).length;
+  const firstAids = valid.filter(isFirstAidEquivalent).length;
   const closed = valid.filter(entry => entry.status === CommunicationStatus.CLOSED).length;
   const closureRate = (type: CommunicationType) => {
     const entries = valid.filter(entry => entry.type === type);
@@ -242,8 +243,8 @@ export function buildCorporateSafetyReportData(input: {
     const communications2025Ytd = validCommunications.filter(
       (entry) => entry.plantId === plant.id && entry.eventDatetime >= monthStartUtc(2025, 1) && entry.eventDatetime <= monthEndUtc(2025, input.selectedMonth),
     );
-    const injuriesYtd = communicationsYtd.filter((entry) => entry.type === CommunicationType.ACCIDENT).length;
-    const injuriesMonth = communicationsMonth.filter((entry) => entry.type === CommunicationType.ACCIDENT).length;
+    const injuriesYtd = communicationsYtd.filter(isAccidentWithLeave).length;
+    const injuriesMonth = communicationsMonth.filter(isAccidentWithLeave).length;
     const lostDaysYtd = communicationsYtd.reduce((sum, entry) => sum + (entry.lostDays ?? 0), 0);
     const lostDaysMonth = communicationsMonth.reduce((sum, entry) => sum + (entry.lostDays ?? 0), 0);
     const hoursYtd = plantInputsYtd.reduce((sum, entry) => sum + entry.hoursWorked, 0);
@@ -258,7 +259,7 @@ export function buildCorporateSafetyReportData(input: {
     row.lostDaysMonth = lostDaysMonth;
     row.frequencyRateMonth = safeRate(injuriesMonth, hoursMonth);
     row.gravityRateMonth = safeRate(lostDaysMonth, hoursMonth);
-    row.injuries2025Ytd = communications2025Ytd.filter((entry) => entry.type === CommunicationType.ACCIDENT).length;
+    row.injuries2025Ytd = communications2025Ytd.filter(isAccidentWithLeave).length;
     row.lostDays2025Ytd = communications2025Ytd.reduce((sum, entry) => sum + (entry.lostDays ?? 0), 0);
     const plantCommunications = communications.filter(entry => entry.plantId === plant.id);
     row.communicationsYtd = communicationMetrics(plantCommunications, hoursYtd, ytdStart, ytdEnd);
@@ -293,7 +294,7 @@ export function buildCorporateSafetyReportData(input: {
     const start = monthStartUtc(year, month);
     const end = monthEndUtc(year, month);
     const monthComms = validCommunications.filter((entry) => entry.eventDatetime >= start && entry.eventDatetime <= end);
-    const injuries = monthComms.filter((entry) => entry.type === CommunicationType.ACCIDENT).length;
+    const injuries = monthComms.filter(isAccidentWithLeave).length;
     const lostDays = monthComms.reduce((sum, entry) => sum + (entry.lostDays ?? 0), 0);
     const hoursWorked = kpiInputs
       .filter((entry) => entry.year === year && entry.month === month)
@@ -310,7 +311,7 @@ export function buildCorporateSafetyReportData(input: {
     const start = monthStartUtc(year, 1);
     const end = monthEndUtc(year, throughMonth);
     const rowsForPeriod = validCommunications.filter((entry) => entry.eventDatetime >= start && entry.eventDatetime <= end);
-    const injuries = rowsForPeriod.filter((entry) => entry.type === CommunicationType.ACCIDENT).length;
+    const injuries = rowsForPeriod.filter(isAccidentWithLeave).length;
     const lostDays = rowsForPeriod.reduce((sum, entry) => sum + (entry.lostDays ?? 0), 0);
     const hoursWorked = kpiInputs
       .filter((entry) => entry.year === year && entry.month <= throughMonth)
@@ -717,7 +718,7 @@ export function pdfBufferFromCorporateSafetyReport(report: CorporateSafetyReport
       doc.fillColor(ink).font("Helvetica-Bold").fontSize(10).text(label, 547, 402 + i * 49, { width: 216 });
       doc.fillColor(muted).font("Helvetica").fontSize(9).text(`YTD: ${formatNumber(ytd.reported[type])}    Month: ${formatNumber(month.reported[type])}`, 547, 419 + i * 49, { width: 216 });
     }
-    doc.fillColor(muted).fontSize(8).text("Includes submitted, pending validation and validated records; excludes rejected and invalid records. Injuries includes all accident severities.", 64, 527, { width: 714 });
+    doc.fillColor(muted).fontSize(8).text("Includes submitted, pending validation and validated records; excludes rejected and invalid records. Injuries are accidents with sick leave (accidents without leave count as first aid).", 64, 527, { width: 714 });
 
     if (!report.plant) tablePages("Reported Communications by Plant", `${report.selectedMonthName} | Each cell shows YTD / Month | By submission date`,
       [122, 43, 43, 43, 43, 43, 43, 56, 49],

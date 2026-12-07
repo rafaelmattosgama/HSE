@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { Prisma, SafetyKpiImportBatchStatus, SafetyKpiImportRowAction, SafetyKpiImportRowStatus } from "@prisma/client";
 import { buildDiff, writeAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { isAccidentWithLeave, isFirstAidEquivalent } from "@/lib/dashboard-pyramid";
 import { canImportSafetyKpiHistory, canReplaceSafetyKpiHistory } from "@/lib/rbac/safety-kpi-history";
 import { parseSafetyKpiWorkbook } from "@/lib/safety-kpi-history/excel";
 import { aggregateSafetyKpiMonths, compareSafetyKpiYears, mergeSafetyKpiSources, type SafetyKpiMonth } from "@/lib/safety-kpi-history/aggregation";
@@ -160,14 +161,14 @@ export const SafetyKpiHistoryService = {
       const row = ensure(event.eventDatetime.getUTCFullYear(), event.eventDatetime.getUTCMonth() + 1);
       const eventYear = event.eventDatetime.getUTCFullYear();
       const eventMonth = event.eventDatetime.getUTCMonth() + 1;
-      if (event.type === "ACCIDENT") {
+      if (isAccidentWithLeave(event)) {
         row.accidents += 1;
         row.lostDays = new Prisma.Decimal(row.lostDays).add(event.lostDays ?? 0).toString();
         cover(eventYear, eventMonth, "accidents", "lostDays", "seriousInjury", "minorInjury");
         if (event.classification === "SERIOUS") row.seriousInjury += 1;
         if (event.classification === "MINOR") row.minorInjury += 1;
       }
-      if (event.type === "FIRST_AID") { row.firstAids += 1; cover(eventYear, eventMonth, "firstAids"); }
+      if (isFirstAidEquivalent(event)) { row.firstAids += 1; cover(eventYear, eventMonth, "firstAids"); }
       if (event.type === "NEAR_MISS") { row.nearMiss += 1; cover(eventYear, eventMonth, "nearMiss"); }
       if (event.type === "UNSAFE_CONDITION") { row.unsafeCondition += 1; cover(eventYear, eventMonth, "unsafeCondition"); }
       if (event.type === "UNSAFE_ACT") { row.unsafeAct += 1; cover(eventYear, eventMonth, "unsafeAct"); }

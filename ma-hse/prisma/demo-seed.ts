@@ -42,6 +42,7 @@ import { DEMO_WORKERS } from "./demo-data/people";
 import { buildDemoHistory, type DemoAction, type DemoCommunication } from "./demo-data/history";
 import { createRandom, type DemoRandom } from "./demo-data/random";
 import { seedDemoModules } from "./demo-data/modules";
+import { applyDemoEnglishMasterData } from "./demo-data/master-data-en";
 
 type PlantCode = (typeof DEMO_PLANTS)[number]["code"];
 type PlantActors = { n2: string; n3: string; n4: string; n5: string };
@@ -53,7 +54,7 @@ async function roleId(code: RoleCode) {
 }
 
 async function upsertDemoUser(input: { email: string; name: string; passwordHash: string }) {
-  const user = await upsertSeedUser({ email: input.email, name: input.name, language: "pt", roleBindings: [] }, input.passwordHash);
+  const user = await upsertSeedUser({ email: input.email, name: input.name, language: "en", roleBindings: [] }, input.passwordHash);
   await prisma.user.update({ where: { id: user.id }, data: { forcePasswordChange: false } });
   return user;
 }
@@ -72,10 +73,10 @@ async function seedDemoUsers(plants: Plant[]) {
 
   // Background actors (owners, validators, approvers) that make the history credible.
   const actorRoles = [
-    { key: "n2", role: RoleCode.N2_PLANT_MANAGER, label: "Diretor" },
-    { key: "n3", role: RoleCode.N3_SAFETY, label: "Técnico de Segurança" },
+    { key: "n2", role: RoleCode.N2_PLANT_MANAGER, label: "Director" },
+    { key: "n3", role: RoleCode.N3_SAFETY, label: "Safety Technician" },
     { key: "n4", role: RoleCode.N4_SUPERVISOR, label: "Supervisor" },
-    { key: "n5", role: RoleCode.N5_OPERATOR, label: "Operador" },
+    { key: "n5", role: RoleCode.N5_OPERATOR, label: "Operator" },
   ] as const;
 
   const actorsByPlant = new Map<string, PlantActors>();
@@ -118,7 +119,7 @@ async function loadMasterData(plantId: string) {
       prisma.injuryType.findMany({ where, orderBy, select: { id: true } }),
     ]);
   const ids = (rows: Array<{ id: string }>, label: string) => {
-    if (!rows.length) throw new Error(`demo-seed: master data em falta (${label}).`);
+    if (!rows.length) throw new Error(`demo-seed: missing master data (${label}).`);
     return rows.map((row) => row.id);
   };
   return {
@@ -215,7 +216,7 @@ function communicationData(input: {
     description: c.description,
     validatedBy: validatedAt ? actors.n3 : null,
     validatedAt,
-    validationNotes: validatedAt ? "Validada pela Segurança." : null,
+    validationNotes: validatedAt ? "Validated by Safety." : null,
   };
 
   if (c.type === CommunicationType.UNSAFE_ACT) data.unsafeActTypeId = random.pick(master.actTypes);
@@ -285,13 +286,13 @@ async function seedPlantHistory(input: { plant: Plant; catalogId: string; actors
         category: a.category,
         priority: a.priority,
         title: a.title,
-        description: `${a.title}. Origem: ${c.description}.`,
+        description: `${a.title}. Source: ${c.description}.`,
         ownerUserId: a.priority === "HIGH" ? actors.n3 : actors.n4,
         dueDate: a.dueDate,
         status: a.status,
         closedAt: a.closedAt,
         closedBy: a.closedAt ? actors.n4 : null,
-        closureComment: a.closedAt ? "Ação concluída e verificada no local." : null,
+        closureComment: a.closedAt ? "Action completed and verified on site." : null,
         sequenceNumber: actionSequence,
       });
       actionIds.push(action.id);
@@ -313,16 +314,16 @@ async function seedPlantHistory(input: { plant: Plant; catalogId: string; actors
       analysisDate,
       performedByUserId: actors.n3,
       whatText: c.description,
-      whereText: "Zona de produção, junto ao posto indicado na comunicação.",
+      whereText: "Production area, next to the workstation indicated in the communication.",
       whoText: DEMO_WORKERS[c.workerIndex].name,
       usualWorkYesNo: random.chance(0.8),
       whichText: c.type,
-      howText: "Condições do posto e método de trabalho analisados com a equipa no local.",
-      immediateCorrectiveActionText: "Zona isolada e situação corrigida de imediato.",
+      howText: "Workstation conditions and work method reviewed with the team on site.",
+      immediateCorrectiveActionText: "Area isolated and situation corrected immediately.",
       status,
       approvedByUserId: approved ? actors.n2 : null,
       approvedAt: approved ? addDays(analysisDate, 2) : null,
-      approvalComment: approved ? "Análise aprovada." : null,
+      approvalComment: approved ? "Analysis approved." : null,
       causeCatalogVersionId: catalogId,
       ...codes.sewo(c.type, c.eventDatetime),
     });
@@ -339,7 +340,7 @@ async function seedPlantHistory(input: { plant: Plant; catalogId: string; actors
           causeItemId,
           selected: true,
           isRootCause: index === 0,
-          comment: index === 0 ? "Causa raiz identificada na análise." : "Fator contributivo.",
+          comment: index === 0 ? "Root cause identified in the analysis." : "Contributing factor.",
         },
       });
     }
@@ -357,7 +358,7 @@ async function seedPlantHistory(input: { plant: Plant; catalogId: string; actors
 }
 
 export async function seedDemo(now = new Date()) {
-  if (!isDemoMode()) throw new Error("demo-seed só corre com DEMO_MODE=true (use npm run demo:seed).");
+  if (!isDemoMode()) throw new Error("demo-seed only runs with DEMO_MODE=true (use npm run demo:seed).");
   assertDemoModeSafe({
     DEMO_MODE: true,
     APP_ENV: process.env.APP_ENV ?? "development",
@@ -378,6 +379,8 @@ export async function seedDemo(now = new Date()) {
     });
     await upsertMasterData(plant.id);
     await upsertCompetenceTypes(plant.id);
+    // The shared seed creates some master data in Portuguese; make the demo plants English.
+    await applyDemoEnglishMasterData(plant.id);
     await upsertFireEquipmentTypes(plant.id);
     await upsertFireChecklistTemplates(plant.id);
     for (const worker of DEMO_WORKERS) {
@@ -393,11 +396,11 @@ export async function seedDemo(now = new Date()) {
   const actorsByPlant = await seedDemoUsers(plants);
   for (const plant of plants) {
     const actors = actorsByPlant.get(plant.code as PlantCode);
-    if (!actors) throw new Error(`demo-seed: atores em falta para ${plant.code}.`);
+    if (!actors) throw new Error(`demo-seed: missing actors for ${plant.code}.`);
     const counts = await seedPlantHistory({ plant, catalogId: catalog.id, actors, now });
-    console.log(`[demo] ${plant.name}: ${counts.communications} comunicações, ${counts.actions} ações, ${counts.sewos} S-EWO.`);
+    console.log(`[demo] ${plant.name}: ${counts.communications} communications, ${counts.actions} actions, ${counts.sewos} S-EWO.`);
     const modules = await seedDemoModules({ plant, actors, now, withKnowledgeBase: plant.code === DEMO_PLANTS[0].code });
-    console.log(`[demo] ${plant.name}: módulos ${JSON.stringify(modules)}`);
+    console.log(`[demo] ${plant.name}: modules ${JSON.stringify(modules)}`);
   }
 }
 

@@ -24,7 +24,7 @@ import { buildPlantReportRankings } from "@/lib/plant-report-rankings";
 const plants = [{ id: "a", code: "MAAP", name: "Valenca" }, { id: "b", code: "MACH", name: "Chivasso" }];
 const date = new Date("2026-09-15T12:00:00Z");
 function communication(type: CommunicationType, overrides: Partial<Parameters<typeof buildCorporateSafetyReportData>[0]["communications"][number]> = {}) {
-  return { plantId: "a", type, status: CommunicationStatus.VALID_OPEN, eventDatetime: date, reportedAt: date, lostDays: 0, actions: [], ...overrides };
+  return { plantId: "a", type, status: CommunicationStatus.VALID_OPEN, classification: type === CommunicationType.ACCIDENT ? "MINOR" : null, eventDatetime: date, reportedAt: date, lostDays: 0, actions: [], ...overrides };
 }
 function build(overrides: Partial<Parameters<typeof buildCorporateSafetyReportData>[0]> = {}) {
   return buildCorporateSafetyReportData({ plants, communications: [], kpiInputs: [], selectedYear: 2026, selectedMonth: 9, scopeLabel: "Global", ...overrides });
@@ -39,6 +39,14 @@ describe("corporate report metrics", () => {
     expect(result.rows[0].communicationsMonth.firstAidRate).toBe(1000);
     expect(result.rows[1].communicationsMonth.firstAidRate).toBeCloseTo(333.333);
     expect(result.division.communicationsMonth).toMatchObject({ firstAidRate: 500, firstAids: 2, reported: { FIRST_AID: 3 } });
+  });
+
+  it("counts an accident without classification as first aid, not as injury", () => {
+    const result = build({ communications: [communication(CommunicationType.ACCIDENT, { classification: null }), communication(CommunicationType.ACCIDENT)], kpiInputs: [{ plantId: "a", year: 2026, month: 9, hoursWorked: 1000 }] });
+    expect(result.division.injuriesYtd).toBe(1);
+    expect(result.division.injuriesMonth).toBe(1);
+    expect(result.division.communicationsMonth.firstAids).toBe(1);
+    expect(result.division.communicationsMonth.reported).toMatchObject({ ACCIDENT: 1, FIRST_AID: 1 });
   });
 
   it("counts every supported type by submission date, including late reports and pending records", () => {

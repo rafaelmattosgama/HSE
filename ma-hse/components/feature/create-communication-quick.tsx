@@ -94,8 +94,6 @@ export function CreateCommunicationQuick({
   const [targetEmployeeId, setTargetEmployeeId] = useState("");
   const [bodyPartId, setBodyPartId] = useState("");
   const [injuryTypeId, setInjuryTypeId] = useState("");
-  const [initialLostDays, setInitialLostDays] = useState("");
-  const [returnDate, setReturnDate] = useState("");
   const [isFatal, setIsFatal] = useState(false);
   const [actionTitle, setActionTitle] = useState("");
   const [actionDescription, setActionDescription] = useState("");
@@ -188,9 +186,6 @@ export function CreateCommunicationQuick({
           suggestedAction: suggestedAction || undefined,
           bodyPartId: needsClinicalFields ? bodyPartId || undefined : undefined,
           injuryTypeId: needsClinicalFields ? injuryTypeId || undefined : undefined,
-          initialLostDays: type === "ACCIDENT" && initialLostDays ? Number(initialLostDays) : undefined,
-          hasLeave: type === "ACCIDENT" ? Boolean(initialLostDays || returnDate) : false,
-          returnDate: type === "ACCIDENT" && returnDate ? returnDate : undefined,
           isFatal: type === "ACCIDENT" ? isFatal : false,
           attachments,
           quickAction: shouldCreateAction
@@ -224,8 +219,6 @@ export function CreateCommunicationQuick({
         setTargetEmployeeId("");
         setBodyPartId("");
         setInjuryTypeId("");
-        setInitialLostDays("");
-        setReturnDate("");
         setIsFatal(false);
         setActionTitle("");
         setActionDescription("");
@@ -399,10 +392,6 @@ export function CreateCommunicationQuick({
               <BodyZonePicker bodyParts={bodyParts} value={bodyPartId} onChange={setBodyPartId} />
               {type === "ACCIDENT" ? (
                 <div className="space-y-3">
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <input type="number" min="0" value={initialLostDays} onChange={(event) => setInitialLostDays(event.target.value)} placeholder={text.lostDays} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
-                    <input type="date" value={returnDate} onChange={(event) => setReturnDate(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
-                  </div>
                   <label className="flex items-center gap-2 text-sm text-slate-700">
                     <input type="checkbox" checked={isFatal} onChange={(event) => setIsFatal(event.target.checked)} />
                     {text.fatalInjury}

@@ -20,6 +20,22 @@ export type OnboardingTourCopy = {
   progress: string;
 };
 
+/** Demo scripts only: the pause / resume sidebar (pt and en; other languages use en, like the scripts). */
+export type DemoTourCopy = {
+  panelLabel: string;
+  pause: string;
+  resume: string;
+  pauseTour: string;
+  paused: string;
+  end: string;
+  endConfirm: string;
+  confirmEnd: string;
+  cancel: string;
+  expand: string;
+  collapse: string;
+  visited: string;
+};
+
 type StepCopy = {
   title: string;
   description: string;
@@ -45,6 +61,7 @@ type SpecialStepId =
 type OnboardingLocaleCopy = {
   welcome: OnboardingWelcomeCopy;
   tour: OnboardingTourCopy;
+  demoTour: DemoTourCopy;
   menu: {
     restart: string;
     restarting: string;
@@ -52,6 +69,21 @@ type OnboardingLocaleCopy = {
   requestError: string;
   moduleDescription: string;
   steps: Record<SpecialStepId, StepCopy>;
+};
+
+const EN_DEMO_TOUR_COPY: DemoTourCopy = {
+  panelLabel: "Guided tour panel",
+  pause: "Pause",
+  resume: "Resume",
+  pauseTour: "Pause guided tour",
+  paused: "Tour paused. You can explore the app freely.",
+  end: "End tour",
+  endConfirm: "End the guided tour? You can restart it from the user menu.",
+  confirmEnd: "Yes, end tour",
+  cancel: "Cancel",
+  expand: "Show tour panel",
+  collapse: "Hide tour panel",
+  visited: "Visited",
 };
 
 const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
@@ -74,6 +106,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Step {current} of {total}",
     },
     menu: { restart: "Restart guided tour", restarting: "Restarting tour..." },
+    demoTour: EN_DEMO_TOUR_COPY,
     requestError: "The guided tour could not be updated. Please try again.",
     moduleDescription: "Open {module} to use the features available for your profile at this plant.",
     steps: {
@@ -113,6 +146,20 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Passo {current} de {total}",
     },
     menu: { restart: "Reiniciar visita guiada", restarting: "A reiniciar visita..." },
+    demoTour: {
+      panelLabel: "Painel da visita guiada",
+      pause: "Pausar",
+      resume: "Retomar",
+      pauseTour: "Pausar visita guiada",
+      paused: "Visita em pausa. Pode explorar a aplicação livremente.",
+      end: "Terminar visita",
+      endConfirm: "Terminar a visita guiada? Pode reiniciá-la no menu do utilizador.",
+      confirmEnd: "Sim, terminar",
+      cancel: "Cancelar",
+      expand: "Mostrar painel da visita",
+      collapse: "Ocultar painel da visita",
+      visited: "Visitado",
+    },
     requestError: "Não foi possível atualizar a visita guiada. Tente novamente.",
     moduleDescription: "Aceda a {module} para utilizar as funcionalidades disponíveis para o seu perfil nesta fábrica.",
     steps: {
@@ -152,6 +199,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Passaggio {current} di {total}",
     },
     menu: { restart: "Riavvia visita guidata", restarting: "Riavvio della visita..." },
+    demoTour: EN_DEMO_TOUR_COPY,
     requestError: "Impossibile aggiornare la visita guidata. Riprova.",
     moduleDescription: "Apri {module} per utilizzare le funzionalità disponibili per il tuo profilo in questo stabilimento.",
     steps: {
@@ -191,6 +239,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Krok {current} z {total}",
     },
     menu: { restart: "Uruchom przewodnik ponownie", restarting: "Ponowne uruchamianie przewodnika..." },
+    demoTour: EN_DEMO_TOUR_COPY,
     requestError: "Nie udało się zaktualizować przewodnika. Spróbuj ponownie.",
     moduleDescription: "Otwórz moduł {module}, aby korzystać z funkcji dostępnych dla Twojego profilu w tym zakładzie.",
     steps: {
@@ -230,6 +279,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Schritt {current} von {total}",
     },
     menu: { restart: "Geführte Tour neu starten", restarting: "Tour wird neu gestartet..." },
+    demoTour: EN_DEMO_TOUR_COPY,
     requestError: "Die geführte Tour konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
     moduleDescription: "Öffnen Sie {module}, um die für Ihr Profil an diesem Standort verfügbaren Funktionen zu nutzen.",
     steps: {
@@ -269,6 +319,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Pasul {current} din {total}",
     },
     menu: { restart: "Reporniți turul ghidat", restarting: "Se repornește turul..." },
+    demoTour: EN_DEMO_TOUR_COPY,
     requestError: "Turul ghidat nu a putut fi actualizat. Încercați din nou.",
     moduleDescription: "Deschideți {module} pentru a utiliza funcțiile disponibile profilului dvs. în această fabrică.",
     steps: {
@@ -308,6 +359,7 @@ const COPY: Record<AppLocale, OnboardingLocaleCopy> = {
       progress: "Étape {current} sur {total}",
     },
     menu: { restart: "Redémarrer la visite guidée", restarting: "Redémarrage de la visite..." },
+    demoTour: EN_DEMO_TOUR_COPY,
     requestError: "La visite guidée n'a pas pu être mise à jour. Veuillez réessayer.",
     moduleDescription: "Ouvrez {module} pour utiliser les fonctionnalités disponibles pour votre profil dans cette usine.",
     steps: {

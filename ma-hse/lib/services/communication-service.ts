@@ -334,6 +334,7 @@ export const CommunicationService = {
         },
         select: {
           code: true,
+          timezone: true,
         },
       }),
       reporterEmployeeNo
@@ -414,10 +415,8 @@ export const CommunicationService = {
 
     const leave = calculateLeaveFields({
       eventDatetime: input.payload.eventDatetime,
-      lostDays: input.payload.initialLostDays,
-      hasLeave: input.payload.hasLeave,
-      returnDate: input.payload.returnDate,
       isFatal: input.payload.isFatal,
+      timeZone: plant.timezone,
     });
 
     const communication = await prisma.$transaction(async (tx) => {
@@ -463,10 +462,12 @@ export const CommunicationService = {
           bodyPartId: input.payload.bodyPartId,
           injuryTypeId: input.payload.injuryTypeId,
           isFatal: input.payload.isFatal,
-          initialLostDays: input.payload.initialLostDays,
-          hasLeave: input.payload.hasLeave,
-          returnDate: input.payload.returnDate,
-          lostDays: leave.lostDays,
+          hasLeave: leave.hasLeave,
+          // Same rule as update(): lost days only exist for clinical types (first aid / accident).
+          lostDays:
+            input.payload.type === CommunicationType.FIRST_AID || input.payload.type === CommunicationType.ACCIDENT
+              ? leave.lostDays
+              : null,
           classification: leave.classification,
           attachments: input.payload.attachments?.length
             ? {
@@ -1028,12 +1029,18 @@ export const CommunicationService = {
       improvementSubtype: input.payload.improvementSubtype,
     });
 
+    const { timezone: timeZone } = await prisma.plant.findUniqueOrThrow({
+      where: { id: before.plantId },
+      select: { timezone: true },
+    });
     const leave = calculateLeaveFields({
       eventDatetime: input.payload.eventDatetime,
-      lostDays: isAccident ? input.payload.initialLostDays : undefined,
-      hasLeave: isAccident ? input.payload.hasLeave : false,
-      returnDate: isAccident ? input.payload.returnDate : undefined,
+      expectedReturnDate: isAccident ? before.expectedReturnDate : null,
+      returnDate: isAccident ? before.returnDate : null,
       isFatal: needsClinicalFields ? input.payload.isFatal : false,
+      legacyLostDays: isAccident ? before.initialLostDays : null,
+      previousLostDays: before.lostDays,
+      timeZone,
     });
 
     const updated = await prisma.communication.update({
@@ -1062,9 +1069,10 @@ export const CommunicationService = {
         bodyPartId: needsClinicalFields ? input.payload.bodyPartId ?? null : null,
         injuryTypeId: needsClinicalFields ? input.payload.injuryTypeId ?? null : null,
         isFatal: needsClinicalFields ? input.payload.isFatal ?? false : false,
-        initialLostDays: isAccident ? input.payload.initialLostDays ?? null : null,
-        hasLeave: isAccident ? input.payload.hasLeave ?? false : false,
-        returnDate: isAccident ? input.payload.returnDate ?? null : null,
+        hasLeave: isAccident ? leave.hasLeave : false,
+        ...(isAccident && !(needsClinicalFields && input.payload.isFatal)
+          ? {}
+          : { returnDate: null, expectedReturnDate: null }),
         lostDays: needsClinicalFields ? leave.lostDays : null,
         classification: needsClinicalFields ? leave.classification : null,
       },

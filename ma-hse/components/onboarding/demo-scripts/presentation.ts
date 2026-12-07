@@ -9,7 +9,7 @@ export const PresentationScript: DemoScriptStep[] = [
   {
     id: "welcome",
     element: "body",
-    section: "Início",
+    section: { pt: "Início", en: "Start" },
     copy: {
       pt: {
         title: "MAx Safety",
@@ -25,7 +25,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "dashboard-kpis",
     element: anchor("dashboard-kpis"),
     route: plant("dashboards"),
-    section: "Dashboard",
+    section: { pt: "Dashboard", en: "Dashboard" },
     copy: {
       pt: {
         title: "Indicadores da fábrica",
@@ -41,7 +41,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "dashboard-pyramid",
     element: anchor("dashboard-pyramid"),
     route: plant("dashboards"),
-    section: "Dashboard",
+    section: { pt: "Dashboard", en: "Dashboard" },
     copy: {
       pt: {
         title: "Pirâmide de segurança",
@@ -57,7 +57,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "communications-list",
     element: anchor("communications-list"),
     route: plant("communications"),
-    section: "Comunicações",
+    section: { pt: "Comunicações", en: "Communications" },
     copy: {
       pt: {
         title: "Comunicações de segurança",
@@ -73,7 +73,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "communication-create",
     element: anchor("communication-create"),
     route: plant("communications"),
-    section: "Comunicações",
+    section: { pt: "Comunicações", en: "Communications" },
     copy: {
       pt: {
         title: "Registo rápido",
@@ -89,7 +89,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "validation-queue",
     element: anchor("validation-queue"),
     route: plant("validation"),
-    section: "Validação",
+    section: { pt: "Validação", en: "Validation" },
     copy: {
       pt: {
         title: "Validação pela Segurança",
@@ -105,7 +105,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "sewo-list",
     element: anchor("sewo-list"),
     route: plant("sewo"),
-    section: "S-EWO",
+    section: { pt: "S-EWO", en: "S-EWO" },
     copy: {
       pt: {
         title: "Investigação S-EWO",
@@ -121,7 +121,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "actions-table",
     element: anchor("actions-table"),
     route: plant("actions"),
-    section: "Ações",
+    section: { pt: "Ações", en: "Actions" },
     copy: {
       pt: {
         title: "Plano de ações",
@@ -137,7 +137,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "competences-areas",
     element: anchor("competences-areas"),
     route: plant("competences"),
-    section: "Competências",
+    section: { pt: "Competências", en: "Competences" },
     copy: {
       pt: {
         title: "Formação e competências",
@@ -153,7 +153,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "fire-equipment-list",
     element: anchor("fire-equipment-list"),
     route: plant("fire-equipment"),
-    section: "SCIE",
+    section: { pt: "SCIE", en: "Fire safety" },
     copy: {
       pt: {
         title: "Equipamentos de emergência",
@@ -169,7 +169,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "ai-assistant",
     element: anchor("ai-assistant"),
     route: plant("dashboards"),
-    section: "Assistente IA",
+    section: { pt: "Assistente IA", en: "AI assistant" },
     copy: {
       pt: {
         title: "Assistente de segurança",
@@ -185,7 +185,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "corporate-overview",
     element: anchor("corporate-overview"),
     route: "/app/corporate",
-    section: "Corporativo",
+    section: { pt: "Corporativo", en: "Corporate" },
     copy: {
       pt: {
         title: "Visão corporativa",
@@ -201,7 +201,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "corporate-comparison",
     element: anchor("corporate-comparison"),
     route: "/app/corporate",
-    section: "Corporativo",
+    section: { pt: "Corporativo", en: "Corporate" },
     copy: {
       pt: {
         title: "Comparação entre fábricas",
@@ -217,7 +217,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "sewo-approval-queue",
     element: anchor("sewo-approval-queue"),
     route: "/app/validation",
-    section: "Corporativo",
+    section: { pt: "Corporativo", en: "Corporate" },
     copy: {
       pt: {
         title: "Aprovação corporativa",
@@ -233,7 +233,7 @@ export const PresentationScript: DemoScriptStep[] = [
     id: "reports-page",
     element: anchor("reports-page"),
     route: "/app/corporate/reports",
-    section: "Relatórios",
+    section: { pt: "Relatórios", en: "Reports" },
     copy: {
       pt: {
         title: "Relatórios",
@@ -248,7 +248,7 @@ export const PresentationScript: DemoScriptStep[] = [
   {
     id: "closing",
     element: "body",
-    section: "Fim",
+    section: { pt: "Fim", en: "End" },
     copy: {
       pt: {
         title: "Obrigado",

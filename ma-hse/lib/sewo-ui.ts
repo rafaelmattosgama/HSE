@@ -374,6 +374,150 @@ export function getSifPsifInformationCopy(locale: string): SifPsifInformationCop
   return SIF_PSIF_INFORMATION_COPY[locale as AppLocale] ?? SIF_PSIF_INFORMATION_COPY.en;
 }
 
+export type SewoLeaveCopy = {
+  title: string;
+  expectedReturnDate: string;
+  returnDate: string;
+  lostDays: string;
+  classification: string;
+  ongoing: string;
+  noLeave: string;
+  minor: string;
+  serious: string;
+  fatal: string;
+  save: string;
+  saved: string;
+  saveFirst: string;
+  fatalNoDates: string;
+  help: string;
+};
+
+const SEWO_LEAVE_COPY: Record<AppLocale, SewoLeaveCopy> = {
+  pt: {
+    title: "Baixa",
+    expectedReturnDate: "Data expectável de retorno",
+    returnDate: "Data efetiva de retorno",
+    lostDays: "Dias perdidos",
+    classification: "Classificação",
+    ongoing: "Baixa em curso",
+    noLeave: "Sem baixa (conta como primeiros socorros)",
+    minor: "Lesão ligeira",
+    serious: "Lesão grave",
+    fatal: "Fatal",
+    save: "Guardar baixa",
+    saved: "Baixa guardada.",
+    saveFirst: "Grave o S-EWO para registar a baixa.",
+    fatalNoDates: "Acidente fatal: sem datas de retorno.",
+    help: "Os dias perdidos contam do dia seguinte ao acidente até à véspera do regresso. Enquanto não houver data efetiva, contam até hoje.",
+  },
+  en: {
+    title: "Sick leave",
+    expectedReturnDate: "Expected return date",
+    returnDate: "Actual return date",
+    lostDays: "Lost days",
+    classification: "Classification",
+    ongoing: "Leave ongoing",
+    noLeave: "No leave (counts as first aid)",
+    minor: "Minor injury",
+    serious: "Serious injury",
+    fatal: "Fatal",
+    save: "Save leave",
+    saved: "Leave saved.",
+    saveFirst: "Save the S-EWO to record the leave.",
+    fatalNoDates: "Fatal accident: no return dates.",
+    help: "Lost days count from the day after the accident to the day before the return. Until there is an actual return date, they count up to today.",
+  },
+  it: {
+    title: "Assenza per infortunio",
+    expectedReturnDate: "Data prevista di rientro",
+    returnDate: "Data effettiva di rientro",
+    lostDays: "Giorni persi",
+    classification: "Classificazione",
+    ongoing: "Assenza in corso",
+    noLeave: "Nessuna assenza (conta come primo soccorso)",
+    minor: "Lesione lieve",
+    serious: "Lesione grave",
+    fatal: "Fatale",
+    save: "Salva assenza",
+    saved: "Assenza salvata.",
+    saveFirst: "Salvare il S-EWO per registrare l’assenza.",
+    fatalNoDates: "Infortunio mortale: nessuna data di rientro.",
+    help: "I giorni persi si contano dal giorno successivo all’infortunio fino al giorno prima del rientro. Finché non c’è una data effettiva, si contano fino a oggi.",
+  },
+  pl: {
+    title: "Zwolnienie lekarskie",
+    expectedReturnDate: "Przewidywana data powrotu",
+    returnDate: "Faktyczna data powrotu",
+    lostDays: "Dni utracone",
+    classification: "Klasyfikacja",
+    ongoing: "Zwolnienie w toku",
+    noLeave: "Brak zwolnienia (liczy się jako pierwsza pomoc)",
+    minor: "Lekki uraz",
+    serious: "Poważny uraz",
+    fatal: "Śmiertelny",
+    save: "Zapisz zwolnienie",
+    saved: "Zwolnienie zapisane.",
+    saveFirst: "Zapisz S-EWO, aby zarejestrować zwolnienie.",
+    fatalNoDates: "Wypadek śmiertelny: brak dat powrotu.",
+    help: "Dni utracone liczy się od dnia następującego po wypadku do dnia poprzedzającego powrót. Do czasu podania faktycznej daty powrotu liczy się je do dziś.",
+  },
+  de: {
+    title: "Krankenstand",
+    expectedReturnDate: "Voraussichtliches Rückkehrdatum",
+    returnDate: "Tatsächliches Rückkehrdatum",
+    lostDays: "Ausfalltage",
+    classification: "Klassifizierung",
+    ongoing: "Krankenstand laufend",
+    noLeave: "Kein Krankenstand (zählt als Erste Hilfe)",
+    minor: "Leichte Verletzung",
+    serious: "Schwere Verletzung",
+    fatal: "Tödlich",
+    save: "Krankenstand speichern",
+    saved: "Krankenstand gespeichert.",
+    saveFirst: "Speichern Sie das S-EWO, um den Krankenstand zu erfassen.",
+    fatalNoDates: "Tödlicher Unfall: keine Rückkehrdaten.",
+    help: "Ausfalltage werden ab dem Tag nach dem Unfall bis zum Tag vor der Rückkehr gezählt. Solange es kein tatsächliches Rückkehrdatum gibt, werden sie bis heute gezählt.",
+  },
+  ro: {
+    title: "Concediu medical",
+    expectedReturnDate: "Data estimată de revenire",
+    returnDate: "Data efectivă de revenire",
+    lostDays: "Zile pierdute",
+    classification: "Clasificare",
+    ongoing: "Concediu medical în curs",
+    noLeave: "Fără concediu medical (se contorizează ca prim ajutor)",
+    minor: "Vătămare ușoară",
+    serious: "Vătămare gravă",
+    fatal: "Fatal",
+    save: "Salvează concediul",
+    saved: "Concediu salvat.",
+    saveFirst: "Salvați S-EWO pentru a înregistra concediul.",
+    fatalNoDates: "Accident fatal: fără date de revenire.",
+    help: "Zilele pierdute se numără din ziua următoare accidentului până în ajunul revenirii. Cât timp nu există o dată efectivă de revenire, se numără până astăzi.",
+  },
+  fr: {
+    title: "Arrêt de travail",
+    expectedReturnDate: "Date de reprise prévue",
+    returnDate: "Date de reprise effective",
+    lostDays: "Jours perdus",
+    classification: "Classification",
+    ongoing: "Arrêt de travail en cours",
+    noLeave: "Pas d’arrêt de travail (compte comme premiers secours)",
+    minor: "Blessure légère",
+    serious: "Blessure grave",
+    fatal: "Mortel",
+    save: "Enregistrer l’arrêt",
+    saved: "Arrêt enregistré.",
+    saveFirst: "Enregistrez le S-EWO pour consigner l’arrêt de travail.",
+    fatalNoDates: "Accident mortel : pas de dates de reprise.",
+    help: "Les jours perdus sont comptés du lendemain de l’accident à la veille de la reprise. Tant qu’il n’y a pas de date de reprise effective, ils sont comptés jusqu’à aujourd’hui.",
+  },
+};
+
+export function getSewoLeaveCopy(locale: string): SewoLeaveCopy {
+  return SEWO_LEAVE_COPY[locale as AppLocale] ?? SEWO_LEAVE_COPY.en;
+}
+
 export type BodyZonePickerLabels = SewoUi["bodyZonePicker"];
 
 export function formatLocalizedSewoStatus(status: string, ui: Pick<SewoUi, "sewoStatusLabels">) {

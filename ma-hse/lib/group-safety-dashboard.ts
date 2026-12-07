@@ -1,4 +1,5 @@
 import { buildSafetyDaysSummary, parseDateKey, toUtcDateKey, type SafetyDaysSummary } from "@/lib/safety-days";
+import { getEffectiveInjuryCategory, isAccidentWithLeave, isFirstAidEquivalent } from "@/lib/dashboard-pyramid";
 import { buildMonthBuckets } from "@/lib/dashboard-visualization";
 import { isCommunicationLinkableStatus, isCommunicationInValidationStatus, isDashboardPyramidCommunicationStatus } from "@/lib/communication-status";
 import { getSewoRootCauseLabels } from "@/lib/sewo-root-causes";
@@ -128,8 +129,8 @@ export function buildGroupSafetyPlant(plant: GroupSafetyRawPlant, options: {
   const liveTypesByMonth = new Map<string, Set<string>>();
   function addEvent(target: SafetyTotals, event: GroupSafetyRawPlant["communications"][number]) {
     target.events += 1;
-    if (event.type === "ACCIDENT") target.accidents += 1;
-    if (event.type === "FIRST_AID") target.firstAids += 1;
+    if (isAccidentWithLeave(event)) target.accidents += 1;
+    if (isFirstAidEquivalent(event)) target.firstAids += 1;
     if (event.type === "NEAR_MISS") target.nearMisses += 1;
     // Preserve the existing stored leave-workflow sum across eligible communications.
     target.lostDays += event.lostDays ?? 0;
@@ -139,7 +140,7 @@ export function buildGroupSafetyPlant(plant: GroupSafetyRawPlant, options: {
     if (isCommunicationLinkableStatus(event.status)) {
       const key = monthKey(event.eventDatetime);
       const types = liveTypesByMonth.get(key) ?? new Set<string>();
-      types.add(event.type);
+      types.add(getEffectiveInjuryCategory(event) ?? event.type);
       liveTypesByMonth.set(key, types);
       if (within(event.eventDatetime, previousPeriod.from, previousPeriod.to)) addEvent(previous, event);
       if (inCurrent) {
@@ -158,8 +159,8 @@ export function buildGroupSafetyPlant(plant: GroupSafetyRawPlant, options: {
       if (event.type === "UNSAFE_ACT") pyramid.unsafeAct += 1;
       if (event.type === "UNSAFE_CONDITION") pyramid.unsafeCondition += 1;
       if (event.type === "NEAR_MISS") pyramid.nearMiss += 1;
-      if (event.type === "FIRST_AID") pyramid.firstAid += 1;
-      if (event.type === "ACCIDENT") {
+      if (isFirstAidEquivalent(event)) pyramid.firstAid += 1;
+      if (isAccidentWithLeave(event)) {
         if (event.classification === "MINOR") pyramid.minorInjury += 1;
         else if (event.classification === "SERIOUS") pyramid.seriousInjury += 1;
         else if (event.classification === "FATAL") pyramid.fatal += 1;

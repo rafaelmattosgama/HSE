@@ -7,7 +7,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
   {
     id: "welcome",
     element: "body",
-    section: "Início",
+    section: { pt: "Início", en: "Start" },
     copy: {
       pt: {
         title: "Formação: Administrador",
@@ -23,7 +23,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "system-settings",
     element: anchor("system-settings"),
     route: "/app/settings",
-    section: "Definições",
+    section: { pt: "Definições", en: "Settings" },
     copy: {
       pt: {
         title: "Definições do sistema",
@@ -39,7 +39,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "task-create-plant",
     element: anchor("settings-plants"),
     route: "/app/settings",
-    section: "Fábricas",
+    section: { pt: "Fábricas", en: "Plants" },
     completeWhen: { element: anchor("plant-created") },
     copy: {
       pt: {
@@ -56,7 +56,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "task-create-user",
     element: anchor("settings-users"),
     route: "/app/settings",
-    section: "Utilizadores",
+    section: { pt: "Utilizadores", en: "Users" },
     completeWhen: { element: anchor("user-saved") },
     copy: {
       pt: {
@@ -73,23 +73,23 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "task-select-plant",
     element: anchor("system-settings"),
     route: "/app/settings",
-    section: "Módulos",
+    section: { pt: "Módulos", en: "Modules" },
     completeWhen: { element: anchor("settings-modules") },
     copy: {
       pt: {
         title: "Tarefa: escolha uma fábrica",
-        description: "Nas definições, escolha a Demo Lisboa. As definições passam a mostrar os dados e os módulos dessa fábrica.",
+        description: "Nas definições, escolha a Demo Lisbon. As definições passam a mostrar os dados e os módulos dessa fábrica.",
       },
       en: {
         title: "Task: choose a plant",
-        description: "In the settings, choose Demo Lisboa. The settings then show that plant's data and modules.",
+        description: "In the settings, choose Demo Lisbon. The settings then show that plant's data and modules.",
       },
     },
   },
   {
     id: "settings-modules",
     element: anchor("settings-modules"),
-    section: "Módulos",
+    section: { pt: "Módulos", en: "Modules" },
     copy: {
       pt: {
         title: "Módulos por perfil",
@@ -105,7 +105,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "plant-admin",
     element: anchor("plant-admin"),
     route: "/app/{plant}/admin",
-    section: "Dados da fábrica",
+    section: { pt: "Dados da fábrica", en: "Plant data" },
     copy: {
       pt: {
         title: "Administração da fábrica",
@@ -121,7 +121,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "alert-rules",
     element: anchor("alert-rules"),
     route: "/app/{plant}/admin",
-    section: "Dados da fábrica",
+    section: { pt: "Dados da fábrica", en: "Plant data" },
     copy: {
       pt: {
         title: "Regras de alerta",
@@ -137,7 +137,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "agent-audit",
     element: anchor("agent-audit"),
     route: "/app/{plant}/admin",
-    section: "Dados da fábrica",
+    section: { pt: "Dados da fábrica", en: "Plant data" },
     copy: {
       pt: {
         title: "Auditoria do assistente",
@@ -153,7 +153,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
     id: "knowledge-base",
     element: anchor("knowledge-base"),
     route: "/app/corporate/knowledge-base",
-    section: "Base de conhecimento",
+    section: { pt: "Base de conhecimento", en: "Knowledge base" },
     copy: {
       pt: {
         title: "Base de conhecimento",
@@ -168,7 +168,7 @@ export const TrainingN0Script: DemoScriptStep[] = [
   {
     id: "closing",
     element: anchor("user-menu"),
-    section: "Fim",
+    section: { pt: "Fim", en: "End" },
     copy: {
       pt: {
         title: "Formação concluída",

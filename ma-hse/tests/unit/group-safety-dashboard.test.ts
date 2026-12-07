@@ -5,8 +5,8 @@ const from = new Date("2026-01-01T00:00:00Z");
 const to = new Date("2026-01-31T23:59:59Z");
 const today = new Date("2026-03-10T12:00:00Z");
 const options = { from, to, today, injuryDates: [], safetyConfig: null };
-function event(type = "ACCIDENT", status = "CLOSED", date = "2026-01-10T12:00:00Z") {
-  return { type, status, classification: "MINOR", eventDatetime: new Date(date), reportedAt: new Date(date), lostDays: 2, updatedAt: today, unsafeActType: null, nearMissType: null };
+function event(type = "ACCIDENT", status = "CLOSED", date = "2026-01-10T12:00:00Z", classification: string | null = "MINOR") {
+  return { type, status, classification, eventDatetime: new Date(date), reportedAt: new Date(date), lostDays: 2, updatedAt: today, unsafeActType: null, nearMissType: null };
 }
 function raw(code: string, hours = 100, accidents = 1): GroupSafetyRawPlant {
   return { id: code, code, name: code.toUpperCase(), createdAt: from, communications: Array.from({ length: accidents }, () => event()), kpiInputs: [{ year: 2026, month: 1, hoursWorked: hours, updatedAt: today }], sewoRecords: [], actions: [] };
@@ -41,6 +41,23 @@ describe("group safety shared calculations", () => {
     expect(result.current).toMatchObject({ accidents: 1, firstAids: 1, nearMisses: 1, lostDays: 6, events: 3 });
     expect(result.rates).toEqual({ frequency: 1000, gravity: 6000, firstAid: 1000, nearMiss: 1000 });
     expect(result.pyramid.minorInjury).toBe(2);
+  });
+
+  it("counts an accident without classification as first aid in totals and pyramid", () => {
+    const plant = raw("a", 1000, 0);
+    plant.communications = [event("ACCIDENT", "CLOSED", "2026-01-10T12:00:00Z", null)];
+    const result = buildGroupSafetyPlant(plant, options);
+    expect(result.current).toMatchObject({ accidents: 0, firstAids: 1 });
+    expect(result.pyramid).toMatchObject({ firstAid: 1, minorInjury: 0, seriousInjury: 0, fatal: 0 });
+    expect(result.rates.firstAid).toBe(1000);
+  });
+
+  it("treats a month with an unclassified accident as live first aid, keeping imported accidents", () => {
+    const plant = raw("a", 1000, 0);
+    plant.communications = [event("ACCIDENT", "CLOSED", "2026-01-10T12:00:00Z", null)];
+    plant.safetyKpiHistory = [{ year: 2026, month: 1, hoursWorked: 0, accidents: 2, lostDays: 5, seriousInjury: 0, minorInjury: 2, firstAids: 4, nearMiss: 0, unsafeCondition: 0, unsafeAct: 0, updatedAt: today }] as never;
+    const result = buildGroupSafetyPlant(plant, options);
+    expect(result.current).toMatchObject({ accidents: 2, firstAids: 1 });
   });
 
   it("uses event dates for counts, report dates for pending pyramid records and whole-month hours in a custom range", () => {

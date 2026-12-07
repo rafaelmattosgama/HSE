@@ -266,9 +266,11 @@ export default async function CommunicationDetailPage({
           bodyPartId: communication.bodyPartId,
           injuryTypeId: communication.injuryTypeId,
           isFatal: communication.isFatal,
-          initialLostDays: communication.initialLostDays,
-          hasLeave: communication.hasLeave,
+          expectedReturnDate: communication.expectedReturnDate?.toISOString() ?? null,
           returnDate: communication.returnDate?.toISOString() ?? null,
+          lostDays: communication.lostDays,
+          classification: communication.classification,
+          sewoId: communication.sewoRecords[0]?.id ?? null,
           linkedActionStatuses: communication.actions.map((entry) => entry.status),
         }}
         canEdit={canEdit}

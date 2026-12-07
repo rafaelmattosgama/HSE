@@ -90,7 +90,7 @@ npm run demo        # Local demo (fictitious data, port 3100, own containers) â€
 - Communication types: UNSAFE_ACT, UNSAFE_CONDITION, NEAR_MISS, FIRST_AID, ACCIDENT
 - Action sourceTypes: COMMUNICATION, SEWO, MANUAL, SMAT
 - SEWO statuses: DRAFT, IN_APPROVAL, APPROVED, REJECTED, CLOSED
-- Locale via cookie `ehs_locale`, resolved: cookie > Accept-Language > "pt"
+- Locale via cookie `ehs_locale`, resolved: cookie > Accept-Language > "pt" (with `DEMO_MODE`: cookie > "en"; see `lib/i18n/pick-locale.ts`)
 - `lib/i18n/request.ts` is the next-intl request config (NOT `lib/i18n/routing.ts`)
 - `DEMO_MODE=true` (only via `.env.demo`) suppresses all email sending, shows the demo banner/accounts and enables `/api/demo/reset`; `assertDemoModeSafe` refuses to start unless the DB is the local `ehs_demo`. Demo accounts follow the scripts in `components/onboarding/demo-scripts/` instead of the role tour.
 - Env vars Zod-validated in `lib/env.ts` â€” production rejects default dev values unless `ALLOW_DEV_DEFAULT_ENV=true`

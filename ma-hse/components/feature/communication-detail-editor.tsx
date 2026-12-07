@@ -2,6 +2,7 @@
 
 import { ActionStatus, CommunicationImprovementSubtype, CommunicationStatus, CommunicationType } from "@prisma/client";
 import { useState } from "react";
+import Link from "next/link";
 import { BodyZonePicker } from "@/components/feature/body-zone-picker";
 import { CreateActionQuick } from "@/components/feature/create-action-quick";
 import { ProfessionalRiskSelect } from "@/components/feature/professional-risk-select";
@@ -76,9 +77,11 @@ type CommunicationRecord = {
   bodyPartId: string | null;
   injuryTypeId: string | null;
   isFatal: boolean | null;
-  initialLostDays: number | null;
-  hasLeave: boolean | null;
+  expectedReturnDate: string | null;
   returnDate: string | null;
+  lostDays: number | null;
+  classification: string | null;
+  sewoId: string | null;
   linkedActionStatuses: ActionStatus[];
 };
 
@@ -149,8 +152,6 @@ export function CommunicationDetailEditor({
   const [severityPotential, setSeverityPotential] = useState(communication.severityPotential ?? "");
   const [bodyPartId, setBodyPartId] = useState(communication.bodyPartId ?? "");
   const [injuryTypeId, setInjuryTypeId] = useState(communication.injuryTypeId ?? "");
-  const [initialLostDays, setInitialLostDays] = useState(communication.initialLostDays?.toString() ?? "");
-  const [returnDate, setReturnDate] = useState(communication.returnDate?.slice(0, 10) ?? "");
   const [isFatal, setIsFatal] = useState(Boolean(communication.isFatal));
   const [message, setMessage] = useState("");
   const [statusReason, setStatusReason] = useState("");
@@ -248,9 +249,6 @@ export function CommunicationDetailEditor({
           severityPotential: severityPotential || undefined,
           bodyPartId: needsClinicalFields ? bodyPartId || undefined : undefined,
           injuryTypeId: needsClinicalFields ? injuryTypeId || undefined : undefined,
-          initialLostDays: type === "ACCIDENT" && initialLostDays ? Number(initialLostDays) : undefined,
-          hasLeave: type === "ACCIDENT" ? Boolean(initialLostDays || returnDate) : false,
-          returnDate: type === "ACCIDENT" && returnDate ? returnDate : undefined,
           isFatal: needsClinicalFields ? isFatal : false,
         }),
       });
@@ -537,9 +535,27 @@ export function CommunicationDetailEditor({
             <BodyZonePicker bodyParts={bodyParts} value={bodyPartId} onChange={setBodyPartId} labels={bodyZonePickerLabels} />
             {type === "ACCIDENT" ? (
               <div className="space-y-3">
-                <div className="grid gap-3 md:grid-cols-2">
-                  <input type="number" min="0" value={initialLostDays} onChange={(event) => setInitialLostDays(event.target.value)} placeholder={text.lostDays} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} />
-                  <input type="date" value={returnDate} onChange={(event) => setReturnDate(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} />
+                <div className="space-y-1 rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-700" data-testid="leave-summary">
+                  <p>{text.expectedReturnDate}: {communication.expectedReturnDate?.slice(0, 10) ?? "-"}</p>
+                  <p>{text.actualReturnDate}: {communication.returnDate?.slice(0, 10) ?? "-"}</p>
+                  <p>{text.lostDays}: {communication.lostDays ?? "-"}</p>
+                  <p>
+                    {text.leaveClassification}:{" "}
+                    {communication.classification === "MINOR"
+                      ? text.leaveClassificationMinor
+                      : communication.classification === "SERIOUS"
+                        ? text.leaveClassificationSerious
+                        : communication.classification === "FATAL"
+                          ? text.leaveClassificationFatal
+                          : text.leaveClassificationNone}
+                  </p>
+                  {communication.sewoId ? (
+                    <Link href={`/app/${plant}/sewo?sewoId=${communication.sewoId}`} className="font-medium text-blue-700 underline">
+                      {text.leaveInSewo}
+                    </Link>
+                  ) : (
+                    <p className="text-slate-500">{text.createSewoForLeave}</p>
+                  )}
                 </div>
                 <label className="flex items-center gap-2 text-sm text-slate-700">
                   <input type="checkbox" checked={isFatal} onChange={(event) => setIsFatal(event.target.checked)} disabled={!canEdit} />

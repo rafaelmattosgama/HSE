@@ -1,5 +1,6 @@
 import { CommunicationStatus } from "@prisma/client";
 import { endOfMonth, startOfMonth } from "date-fns";
+import { getEffectiveInjuryCategory } from "@/lib/dashboard-pyramid";
 import { prisma } from "@/lib/prisma";
 
 const KPI_STATUSES = [CommunicationStatus.VALID_OPEN, CommunicationStatus.ONGOING, CommunicationStatus.CLOSED];
@@ -20,8 +21,8 @@ export const KpiService = {
       },
     });
 
-    const byType = await prisma.communication.groupBy({
-      by: ["type"],
+    const byTypeRaw = await prisma.communication.groupBy({
+      by: ["type", "classification"],
       where: {
         plantId,
         status: { in: KPI_STATUSES },
@@ -32,6 +33,13 @@ export const KpiService = {
       },
       _count: true,
     });
+
+    const countsByType = new Map<string, number>();
+    for (const row of byTypeRaw) {
+      const key = getEffectiveInjuryCategory(row) ?? row.type;
+      countsByType.set(key, (countsByType.get(key) ?? 0) + row._count);
+    }
+    const byType = Array.from(countsByType, ([type, _count]) => ({ type, _count }));
 
     const hoursWorked = await prisma.safetyKpiMonthlyInput.findUnique({
       where: {

@@ -35,7 +35,7 @@ import { SafetyPyramidInteractionProvider } from "@/components/feature/safety-py
 import { DashboardDepartmentFilter } from "@/components/feature/dashboard-department-filter";
 import { SafetyDashboardOverview } from "@/components/feature/safety-dashboard-overview";
 import { getSafetyDashboardLayoutCopy } from "@/lib/safety-dashboard-layout";
-import { getDashboardPyramidLevel, type DashboardPyramidLevel, type PyramidDepartmentPareto } from "@/lib/dashboard-pyramid";
+import { getDashboardPyramidLevel, isAccidentWithLeave, isFirstAidEquivalent, type DashboardPyramidLevel, type PyramidDepartmentPareto } from "@/lib/dashboard-pyramid";
 import { SafetyDashboardKpiGroups } from "@/components/feature/safety-dashboard-kpi-groups";
 import { SafetyDaysSpotlight } from "@/components/feature/safety-days-dashboard";
 import { getUiDictionary } from "@/lib/ui-language";
@@ -72,14 +72,15 @@ function buildPyramidCounts(
     classification: string | null;
   }>,
 ) {
+  const countLevel = (level: DashboardPyramidLevel) => rows.filter((entry) => getDashboardPyramidLevel(entry) === level).length;
   return {
-    unsafeAct: rows.filter((entry) => entry.type === "UNSAFE_ACT").length,
-    unsafeCondition: rows.filter((entry) => entry.type === "UNSAFE_CONDITION").length,
-    nearMiss: rows.filter((entry) => entry.type === "NEAR_MISS").length,
-    firstAid: rows.filter((entry) => entry.type === "FIRST_AID").length,
-    minorInjury: rows.filter((entry) => entry.type === "ACCIDENT" && entry.classification === "MINOR").length,
-    seriousInjury: rows.filter((entry) => entry.type === "ACCIDENT" && entry.classification === "SERIOUS").length,
-    fatal: rows.filter((entry) => entry.type === "ACCIDENT" && entry.classification === "FATAL").length,
+    unsafeAct: countLevel("unsafeAct"),
+    unsafeCondition: countLevel("unsafeCondition"),
+    nearMiss: countLevel("nearMiss"),
+    firstAid: countLevel("firstAid"),
+    minorInjury: countLevel("minorInjury"),
+    seriousInjury: countLevel("seriousInjury"),
+    fatal: countLevel("fatal"),
   };
 }
 
@@ -598,6 +599,7 @@ export default async function DashboardsPage({
       where: {
         plantId: plantRow.id,
         type: "ACCIDENT",
+        classification: { not: null },
         status: {
           in: ["VALID_OPEN", "ONGOING", "CLOSED"],
         },
@@ -734,8 +736,8 @@ export default async function DashboardsPage({
   const nearMissCount = canonicalCurrent?.nearMiss ?? validCommunications.filter((entry) => entry.type === "NEAR_MISS").length;
   const unsafeActCount = canonicalCurrent?.unsafeAct ?? validCommunications.filter((entry) => entry.type === "UNSAFE_ACT").length;
   const unsafeConditionCount = canonicalCurrent?.unsafeCondition ?? validCommunications.filter((entry) => entry.type === "UNSAFE_CONDITION").length;
-  const injuryCount = canonicalCurrent?.accidents ?? validCommunications.filter((entry) => entry.type === "ACCIDENT").length;
-  const firstAidCount = canonicalCurrent?.firstAids ?? validCommunications.filter((entry) => entry.type === "FIRST_AID").length;
+  const injuryCount = canonicalCurrent?.accidents ?? validCommunications.filter(isAccidentWithLeave).length;
+  const firstAidCount = canonicalCurrent?.firstAids ?? validCommunications.filter(isFirstAidEquivalent).length;
   const rootCauseCount = sewoRows.reduce((sum, entry) => sum + getSewoRootCauseCount(entry), 0);
   const homologousRootCauseCount = homologousSewoRows.reduce((sum, entry) => sum + getSewoRootCauseCount(entry), 0);
   const rootCauseTopEntries = buildSewoRootCauseTopEntries(indicatorSewoRows);
@@ -756,8 +758,8 @@ export default async function DashboardsPage({
   const frequencyIndex = totalHoursWorked > 0 ? (injuryCount / totalHoursWorked) * 1_000_000 : 0;
   const severityIndex = totalHoursWorked > 0 ? (lostDays / totalHoursWorked) * 1_000_000 : 0;
   const firstAidRate = totalHoursWorked > 0 ? (firstAidCount / totalHoursWorked) * 1_000_000 : null;
-  const homologousInjuryCount = canonicalPrevious?.accidents ?? homologousValidCommunications.filter((entry) => entry.type === "ACCIDENT").length;
-  const homologousFirstAidCount = canonicalPrevious?.firstAids ?? homologousValidCommunications.filter((entry) => entry.type === "FIRST_AID").length;
+  const homologousInjuryCount = canonicalPrevious?.accidents ?? homologousValidCommunications.filter(isAccidentWithLeave).length;
+  const homologousFirstAidCount = canonicalPrevious?.firstAids ?? homologousValidCommunications.filter(isFirstAidEquivalent).length;
   const homologousLostDays = canonicalPrevious ? Number(canonicalPrevious.lostDays) : homologousValidCommunications.reduce((sum, entry) => sum + (entry.lostDays ?? 0), 0);
   const homologousFrequencyIndex = homologousHoursWorked > 0 ? (homologousInjuryCount / homologousHoursWorked) * 1_000_000 : null;
   const homologousSeverityIndex = homologousHoursWorked > 0 ? (homologousLostDays / homologousHoursWorked) * 1_000_000 : null;
@@ -985,7 +987,7 @@ export default async function DashboardsPage({
     if (!snapshot) continue;
     snapshot.validatedEvents += 1;
     if (row.type === "NEAR_MISS") snapshot.nearMisses += 1;
-    if (row.type === "ACCIDENT") snapshot.injuries += 1;
+    if (isAccidentWithLeave(row)) snapshot.injuries += 1;
     snapshot.lostDays += row.lostDays ?? 0;
   }
 
@@ -1134,7 +1136,7 @@ export default async function DashboardsPage({
     closedActionsPercent,
     actionsToClosePercent,
     nearMissCount: indicatorCommunications.filter((row) => row.type === "NEAR_MISS").length,
-    injuryCount: indicatorCommunications.filter((row) => row.type === "ACCIDENT").length,
+    injuryCount: indicatorCommunications.filter(isAccidentWithLeave).length,
     rootCauseCount: indicatorRootCauseCount,
     frequencyIndex,
     severityIndex,

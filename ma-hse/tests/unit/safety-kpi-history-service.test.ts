@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   executeRaw: vi.fn(),
   transaction: vi.fn(),
   writeAuditLog: vi.fn(),
+  inputFindMany: vi.fn(),
+  communicationFindMany: vi.fn(),
 }));
 
 vi.mock("@/lib/safety-kpi-history/excel", () => ({ parseSafetyKpiWorkbook: mocks.parseWorkbook }));
@@ -24,6 +26,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     plant: { findMany: mocks.plantFindMany },
     safetyKpiHistory: { findMany: mocks.historyFindMany },
+    plantMonthlyInput: { findMany: mocks.inputFindMany },
+    communication: { findMany: mocks.communicationFindMany },
     safetyKpiImportBatch: { create: mocks.batchCreate, findUnique: mocks.batchFindUnique },
     $transaction: mocks.transaction,
   },
@@ -112,5 +116,19 @@ describe("SafetyKpiHistoryService import workflow", () => {
     expect(result).toMatchObject({ status: SafetyKpiImportBatchStatus.IMPORTED, imported: 1, idempotent: true });
     expect(mocks.historyCreate).not.toHaveBeenCalled();
     expect(mocks.batchUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("SafetyKpiHistoryService live rows", () => {
+  it("counts an accident without classification as first aid, not as accident or lost days", async () => {
+    mocks.historyFindMany.mockResolvedValue([]);
+    mocks.inputFindMany.mockResolvedValue([]);
+    mocks.communicationFindMany.mockResolvedValue([
+      { eventDatetime: new Date("2026-03-10T12:00:00Z"), type: "ACCIDENT", classification: null, lostDays: null },
+      { eventDatetime: new Date("2026-03-11T12:00:00Z"), type: "ACCIDENT", classification: "MINOR", lostDays: 3 },
+    ]);
+    const result = await SafetyKpiHistoryService.getPlantYear("plant-1", "MAAP", 2026);
+    const march = result.months.find(row => row.month === 3);
+    expect(march).toMatchObject({ source: "LIVE", accidents: 1, firstAids: 1, minorInjury: 1, lostDays: "3" });
   });
 });

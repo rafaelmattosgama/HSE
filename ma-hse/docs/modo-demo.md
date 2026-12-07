@@ -34,8 +34,8 @@ Todas as contas usam a password **`Demo2026!`**. A página de login mostra-as; c
 
 | Conta | Perfil | Guião |
 |---|---|---|
-| `demo.apresentacao@maxsafety.demo` | Corporate (N1) | Apresentação |
-| `demo.seguranca@maxsafety.demo` | Segurança (N3), Demo Lisboa | Formação Segurança |
+| `demo.presentation@maxsafety.demo` | Corporate (N1) | Apresentação |
+| `demo.safety@maxsafety.demo` | Segurança (N3), Demo Lisbon | Formação Segurança |
 | `demo.corporate@maxsafety.demo` | Corporate (N1) | Formação Corporate |
 | `demo.admin@maxsafety.demo` | Administrador (N0) | Formação Administrador |
 
@@ -43,7 +43,7 @@ Existem também contas de fundo por fábrica (`n2.demo-lis@maxsafety.demo`, `n4.
 
 ## Dados de demonstração
 
-O seed cria duas fábricas, **Demo Lisboa** e **Demo Porto**, com 12 meses de histórico até ao dia em que corre:
+O seed cria duas fábricas, **Demo Lisbon** e **Demo Porto**, com 12 meses de histórico até ao dia em que corre. Os dados, as contas e o idioma por defeito estão em inglês (a demo é para mostrar a equipas estrangeiras); só os dados de SCIE ficam em português:
 
 - cerca de 400 comunicações por fábrica, com a pirâmide completa, algumas por validar e códigos no formato real;
 - cerca de 580 ações por fábrica, entre abertas, em curso, fechadas e em atraso;
@@ -72,12 +72,13 @@ O comando `npm run demo:seed` volta a correr o seed sem apagar nada. É idempote
 
 1. `npm run demo` uns minutos antes. A primeira página demora a compilar; abrir o login uma vez chega para aquecer.
 2. Opcional: `npm run demo:reset`, para partir dos dados iniciais.
-3. Entrar com `demo.apresentacao@maxsafety.demo` e carregar em **Começar** na janela de boas-vindas.
+3. Entrar com `demo.presentation@maxsafety.demo` e carregar em **Começar** na janela de boas-vindas.
 4. Avançar com **Seguinte** ou com as setas do teclado.
-5. Se alguém perguntar por um módulo, usar o **índice** no canto inferior esquerdo para saltar para essa secção.
-6. Para repetir: menu do utilizador → **Reiniciar visita guiada**.
+5. Se alguém perguntar por um módulo, usar a **barra lateral** à direita (secções e passos) para saltar para esse passo.
+6. Para mostrar algo fora do guião: **Pausar** na barra lateral (ou ✕ no balão). O balão desaparece e pode-se navegar livremente. **Retomar** volta à página e ao passo onde se estava, mesmo depois de recarregar a página. **Terminar visita** encerra a visita.
+7. Para repetir: menu do utilizador → **Reiniciar visita guiada**.
 
-Os textos aparecem em português se a conta estiver em PT e em inglês em qualquer outra língua (mudar em Definições → língua).
+As contas demo estão em inglês e o login abre em inglês (o seletor de idioma continua disponível e a escolha manual prevalece). Os textos da visita aparecem em português se a conta estiver em PT e em inglês em qualquer outra língua.
 
 ## Dar uma formação
 

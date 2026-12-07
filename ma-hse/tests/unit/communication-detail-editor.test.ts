@@ -4,6 +4,7 @@ import { CommunicationStatus, CommunicationType } from "@prisma/client";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BASE_COMMUNICATION_UI } from "@/lib/communication-ui";
 import { CommunicationDetailEditor } from "@/components/feature/communication-detail-editor";
 
 const typeLabels = {
@@ -43,9 +44,11 @@ const baseCommunication = {
   bodyPartId: "body-part-1",
   injuryTypeId: "injury-type-1",
   isFatal: false,
-  initialLostDays: null,
-  hasLeave: false,
+  expectedReturnDate: null,
   returnDate: null,
+  lostDays: null,
+  classification: null,
+  sewoId: null,
   linkedActionStatuses: [],
 };
 
@@ -155,5 +158,64 @@ describe("CommunicationDetailEditor First Aid unsafe act type", () => {
     const requestInit = fetchMock.mock.calls[0]?.[1] as RequestInit;
     const payload = JSON.parse(requestInit.body as string) as Record<string, unknown>;
     expect(Object.hasOwn(payload, "unsafeActTypeId")).toBe(false);
+  });
+});
+
+describe("CommunicationDetailEditor leave summary (Accident)", () => {
+  const accident = {
+    ...baseCommunication,
+    type: CommunicationType.ACCIDENT,
+    expectedReturnDate: "2026-02-10T00:00:00.000Z",
+    returnDate: "2026-02-12T00:00:00.000Z",
+    lostDays: 27,
+    classification: "MINOR",
+    sewoId: "sewo-9",
+  };
+  const labels = BASE_COMMUNICATION_UI.detailEditor;
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("has no lost days or return date inputs and shows read-only values", () => {
+    const { container } = render(createElement(CommunicationDetailEditor, { ...baseProps, communication: accident, labels }));
+
+    expect(container.querySelector('input[type="date"]')).toBeNull();
+    expect(container.querySelector('input[type="number"]')).toBeNull();
+    const summary = screen.getByTestId("leave-summary");
+    expect(summary.textContent).toContain(`${labels.expectedReturnDate}: 2026-02-10`);
+    expect(summary.textContent).toContain(`${labels.actualReturnDate}: 2026-02-12`);
+    expect(summary.textContent).toContain(`${labels.lostDays}: 27`);
+    expect(summary.textContent).toContain("Minor injury");
+  });
+
+  it("links to the S-EWO when it exists", () => {
+    render(createElement(CommunicationDetailEditor, { ...baseProps, communication: accident, labels }));
+
+    const link = screen.getByRole("link", { name: labels.leaveInSewo });
+    expect(link.getAttribute("href")).toBe("/app/pl01/sewo?sewoId=sewo-9");
+  });
+
+  it("asks to create the S-EWO when there is none", () => {
+    render(createElement(CommunicationDetailEditor, { ...baseProps, communication: { ...accident, sewoId: null }, labels }));
+
+    expect(screen.queryByRole("link", { name: labels.leaveInSewo })).toBeNull();
+    expect(screen.getByText(labels.createSewoForLeave)).toBeTruthy();
+  });
+
+  it("does not send leave fields when saving", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false }) });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(createElement(CommunicationDetailEditor, { ...baseProps, communication: accident, labels }));
+    fireEvent.submit(communicationForm()!);
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const payload = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string) as Record<string, unknown>;
+    expect(Object.hasOwn(payload, "initialLostDays")).toBe(false);
+    expect(Object.hasOwn(payload, "hasLeave")).toBe(false);
+    expect(Object.hasOwn(payload, "returnDate")).toBe(false);
   });
 });
