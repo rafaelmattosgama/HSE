@@ -9,7 +9,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
   {
     id: "welcome",
     element: "body",
-    section: "Início",
+    section: { pt: "Início", en: "Start" },
     copy: {
       pt: {
         title: "Formação: Técnico de Segurança",
@@ -25,7 +25,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "dashboard-kpis",
     element: anchor("dashboard-kpis"),
     route: plant("dashboards"),
-    section: "Dashboard",
+    section: { pt: "Dashboard", en: "Dashboard" },
     copy: {
       pt: {
         title: "O seu ponto de partida",
@@ -41,7 +41,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "dashboard-pyramid",
     element: anchor("dashboard-pyramid"),
     route: plant("dashboards"),
-    section: "Dashboard",
+    section: { pt: "Dashboard", en: "Dashboard" },
     copy: {
       pt: {
         title: "Pirâmide de segurança",
@@ -57,7 +57,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "task-create-communication",
     element: anchor("communication-create"),
     route: plant("communications"),
-    section: "Comunicações",
+    section: { pt: "Comunicações", en: "Communications" },
     completeWhen: { element: anchor("communication-created") },
     copy: {
       pt: {
@@ -74,7 +74,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "validation-queue",
     element: anchor("validation-queue"),
     route: plant("validation"),
-    section: "Validação",
+    section: { pt: "Validação", en: "Validation" },
     copy: {
       pt: {
         title: "Comunicações por validar",
@@ -90,7 +90,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "task-validate",
     element: anchor("validation-queue"),
     route: plant("validation"),
-    section: "Validação",
+    section: { pt: "Validação", en: "Validation" },
     completeWhen: { route: "/app/*/communications/*", element: anchor("communication-status-valid") },
     copy: {
       pt: {
@@ -106,7 +106,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
   {
     id: "task-create-action",
     element: anchor("action-create"),
-    section: "Ações",
+    section: { pt: "Ações", en: "Actions" },
     completeWhen: { element: anchor("action-created") },
     copy: {
       pt: {
@@ -123,7 +123,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "actions-table",
     element: anchor("actions-table"),
     route: plant("actions"),
-    section: "Ações",
+    section: { pt: "Ações", en: "Actions" },
     copy: {
       pt: {
         title: "Acompanhar as ações",
@@ -139,7 +139,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "task-close-action",
     element: anchor("actions-table"),
     route: plant("actions"),
-    section: "Ações",
+    section: { pt: "Ações", en: "Actions" },
     completeWhen: { route: "/app/*/actions/*", element: anchor("action-closed-now") },
     copy: {
       pt: {
@@ -156,7 +156,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "sewo-list",
     element: anchor("sewo-list"),
     route: plant("sewo"),
-    section: "S-EWO",
+    section: { pt: "S-EWO", en: "S-EWO" },
     copy: {
       pt: {
         title: "Investigações S-EWO",
@@ -172,7 +172,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "task-open-sewo",
     element: anchor("sewo-list"),
     route: plant("sewo"),
-    section: "S-EWO",
+    section: { pt: "S-EWO", en: "S-EWO" },
     completeWhen: { element: anchor("sewo-root-causes") },
     copy: {
       pt: {
@@ -189,7 +189,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "task-competences",
     element: anchor("competences-areas"),
     route: plant("competences"),
-    section: "Competências",
+    section: { pt: "Competências", en: "Competences" },
     completeWhen: { element: anchor("competence-cell-panel") },
     copy: {
       pt: {
@@ -206,7 +206,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "fire-equipment-list",
     element: anchor("fire-equipment-list"),
     route: plant("fire-equipment"),
-    section: "SCIE",
+    section: { pt: "SCIE", en: "Fire safety" },
     copy: {
       pt: {
         title: "Equipamentos de emergência",
@@ -222,7 +222,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "task-fire-inspection",
     element: anchor("fire-equipment-list"),
     route: plant("fire-equipment"),
-    section: "SCIE",
+    section: { pt: "SCIE", en: "Fire safety" },
     completeWhen: { element: anchor("fire-inspection-form") },
     copy: {
       pt: {
@@ -239,7 +239,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "alerts-panel",
     element: anchor("alerts-panel"),
     route: "/app/alerts",
-    section: "Alertas",
+    section: { pt: "Alertas", en: "Alerts" },
     copy: {
       pt: {
         title: "Os seus alertas",
@@ -255,7 +255,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
     id: "ai-assistant",
     element: anchor("ai-assistant"),
     route: plant("dashboards"),
-    section: "Assistente IA",
+    section: { pt: "Assistente IA", en: "AI assistant" },
     copy: {
       pt: {
         title: "Assistente de segurança",
@@ -270,7 +270,7 @@ export const TrainingN3Script: DemoScriptStep[] = [
   {
     id: "closing",
     element: anchor("user-menu"),
-    section: "Fim",
+    section: { pt: "Fim", en: "End" },
     copy: {
       pt: {
         title: "Formação concluída",

@@ -242,9 +242,6 @@ describe("CommunicationService approved communication alerts", () => {
         bodyPartId: undefined,
         injuryTypeId: undefined,
         isFatal: false,
-        initialLostDays: undefined,
-        hasLeave: undefined,
-        returnDate: undefined,
         attachments: undefined,
       },
       reporterUserId: "user-1",
@@ -309,9 +306,6 @@ describe("CommunicationService approved communication alerts", () => {
         bodyPartId: undefined,
         injuryTypeId: undefined,
         isFatal: false,
-        initialLostDays: undefined,
-        hasLeave: undefined,
-        returnDate: undefined,
         attachments: undefined,
       },
       reporterUserId: "user-1",
@@ -379,9 +373,6 @@ describe("CommunicationService approved communication alerts", () => {
         bodyPartId: undefined,
         injuryTypeId: undefined,
         isFatal: false,
-        initialLostDays: undefined,
-        hasLeave: undefined,
-        returnDate: undefined,
         attachments: undefined,
       },
       source: CommunicationSource.TOKEN_REPORT,
@@ -457,9 +448,6 @@ describe("CommunicationService approved communication alerts", () => {
         bodyPartId: undefined,
         injuryTypeId: undefined,
         isFatal: false,
-        initialLostDays: undefined,
-        hasLeave: undefined,
-        returnDate: undefined,
         attachments: undefined,
       },
       source: CommunicationSource.TOKEN_REPORT,
@@ -572,6 +560,43 @@ describe("CommunicationService approved communication alerts", () => {
         type: CommunicationType.FIRST_AID,
         unsafeActTypeId: null,
       }),
+    });
+  });
+  it("clears leave dates when an accident is fatal", async () => {
+    prismaMock.communication.findUniqueOrThrow.mockResolvedValue({
+      id: "comm-acc",
+      plantId: "plant-1",
+      type: CommunicationType.ACCIDENT,
+      reporterName: "Reporter",
+      expectedReturnDate: new Date("2026-01-20T00:00:00Z"),
+      returnDate: null,
+      initialLostDays: null,
+      lostDays: 5,
+    });
+    prismaMock.employeeDirectory.findUnique.mockResolvedValue({ id: "worker-1", name: "Worker One", employeeNo: "001" });
+    prismaMock.riskTheme.findFirst.mockResolvedValue({ id: "risk-theme-1" });
+    prismaMock.communication.update.mockResolvedValue({ id: "comm-acc", plantId: "plant-1", type: CommunicationType.ACCIDENT });
+
+    await CommunicationService.update({
+      communicationId: "comm-acc",
+      actorUserId: "user-1",
+      actorRole: RoleCode.N3_SAFETY,
+      payload: {
+        type: CommunicationType.ACCIDENT,
+        eventDatetime: new Date("2026-01-15T10:00:00Z"),
+        reporterName: "Reporter",
+        targetEmployeeId: "worker-1",
+        riskThemeId: "risk-theme-1",
+        description: "Fatal accident.",
+        bodyPartId: "body-part-1",
+        injuryTypeId: "injury-type-1",
+        isFatal: true,
+      },
+    });
+
+    expect(prismaMock.communication.update).toHaveBeenCalledWith({
+      where: { id: "comm-acc" },
+      data: expect.objectContaining({ isFatal: true, classification: "FATAL", expectedReturnDate: null, returnDate: null }),
     });
   });
 });

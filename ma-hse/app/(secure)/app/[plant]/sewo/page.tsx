@@ -364,6 +364,15 @@ export default async function SewoPage({
           })),
           linkedSewoId: communication.sewoRecords[0]?.id ?? null,
           linkedSewoCode: communication.sewoRecords[0]?.codigoSewo ?? null,
+          leave: {
+            expectedReturnDate: communication.expectedReturnDate?.toISOString().slice(0, 10) ?? null,
+            returnDate: communication.returnDate?.toISOString().slice(0, 10) ?? null,
+            hasLeave: communication.hasLeave ?? false,
+            leaveOngoing: Boolean(communication.expectedReturnDate && !communication.returnDate),
+            lostDays: communication.lostDays,
+            classification: communication.classification,
+            isFatal: communication.isFatal ?? false,
+          },
           openActions: communication.actions.map((action) => ({
             id: action.id,
             title: action.title,

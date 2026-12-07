@@ -28,7 +28,7 @@ export async function POST() {
       {
         ok: false,
         errorCode: "DEMO_RESET_FAILED",
-        message: "Não foi possível reiniciar a demo. Corra npm run demo:reset no terminal.",
+        message: "Could not reset the demo. Run npm run demo:reset in the terminal.",
       },
       { status: 500 },
     );

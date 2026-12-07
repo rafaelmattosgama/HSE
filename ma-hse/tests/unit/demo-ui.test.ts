@@ -18,15 +18,15 @@ describe("demo UI", () => {
     cleanup();
     vi.stubEnv("NEXT_PUBLIC_DEMO_MODE", "true");
     render(createElement(DemoBanner));
-    expect(screen.getByText(/DEMONSTRAÇÃO/)).toBeTruthy();
+    expect(screen.getByText(/DEMO – fictitious/)).toBeTruthy();
   });
 
   it("lists demo accounts and picks one", () => {
     vi.stubEnv("NEXT_PUBLIC_DEMO_MODE", "true");
     const onPick = vi.fn();
     render(createElement(DemoAccounts, { onPick }));
-    fireEvent.click(screen.getByText("demo.seguranca@maxsafety.demo"));
-    expect(onPick).toHaveBeenCalledWith("demo.seguranca@maxsafety.demo");
+    fireEvent.click(screen.getByText("demo.safety@maxsafety.demo"));
+    expect(onPick).toHaveBeenCalledWith("demo.safety@maxsafety.demo");
     expect(screen.getByText(/Demo2026!/)).toBeTruthy();
   });
 

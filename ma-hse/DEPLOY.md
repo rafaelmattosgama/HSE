@@ -567,6 +567,27 @@ So e possivel marcar como revertida porque a migracao falha logo na primeira
 instrucao (`CREATE EXTENSION`), sem criar tabelas. Se o passo 2 mostrar outro
 erro nos `logs`, parar e analisar antes de continuar.
 
+## Baixa e dias perdidos (v.4.1)
+
+Depois do deploy (a migracao `add_communication_expected_return_date` e aplicada
+pelo `prisma migrate deploy`), corrigir os acidentes existentes com o script
+`scripts/leave-backfill.ts`. A imagem de producao inclui `tsx` e `scripts/`, por
+isso corre dentro do contentor `app`. Em `/opt/ma-hse`:
+
+```bash
+DC="docker compose --env-file .env.production -f docker-compose.prod.yml"
+
+# 1. Dry-run: nao grava nada. Mostra, por acidente, o antes e o depois, e a
+#    lista dos acidentes sem baixa (passam a contar como primeiros socorros).
+$DC exec -T app npx tsx scripts/leave-backfill.ts
+
+# 2. Rever a saida. Se estiver correta, gravar:
+$DC exec -T app npx tsx scripts/leave-backfill.ts --apply
+```
+
+O worker recalcula todos os dias, as 02:00 (hora de cada fabrica), os dias
+perdidos e a classificacao das baixas em curso.
+
 ## Nginx Opcional
 
 Se usares Nginx/HTTPS, podes manter a porta `3004` apenas local alterando o

@@ -18,6 +18,7 @@ import { handleIncidentKnowledgeIndex, type IncidentKnowledgeIndexJob } from "@/
 import type { SystemBackupJobData, SystemBackupJobResult } from "@/lib/backup/backup-jobs";
 import { handleSystemBackup } from "@/jobs/handlers/system-backup";
 import { handleIncidentKnowledgeSewoSync, type IncidentKnowledgeSewoSyncJob } from "@/jobs/handlers/incident-knowledge-sewo-sync";
+import { handleLeaveRecalculation } from "@/jobs/handlers/leave-recalculation";
 
 const connection = getQueueConnection();
 const scheduledReportQueues: ReadonlySet<string> = new Set([
@@ -42,6 +43,7 @@ const workerMap: [string, (data: unknown) => Promise<void>, number][] = [
   [QUEUE_NAMES.INCIDENT_KNOWLEDGE_EXTRACTION, (data) => handleIncidentKnowledgeExtraction(data as IncidentKnowledgeExtractionJob), 1],
   [QUEUE_NAMES.INCIDENT_KNOWLEDGE_INDEX, (data) => handleIncidentKnowledgeIndex(data as IncidentKnowledgeIndexJob), 1],
   [QUEUE_NAMES.INCIDENT_KNOWLEDGE_SEWO_SYNC, (data) => handleIncidentKnowledgeSewoSync(data as IncidentKnowledgeSewoSyncJob), 1],
+  [QUEUE_NAMES.LEAVE_RECALCULATION, (data) => handleLeaveRecalculation(data as { plantId: string }).then(() => undefined), 1],
 ];
 
 for (const [queueName, handler, concurrency] of workerMap) {

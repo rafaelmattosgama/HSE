@@ -1323,6 +1323,7 @@ model Communication {
   bodyPartId                       String?
   injuryTypeId                     String?
   hasLeave                         Boolean?                          @default(false)
+  expectedReturnDate               DateTime?
   returnDate                       DateTime?
   lostDays                         Int?
   classification                   LeaveClassification?

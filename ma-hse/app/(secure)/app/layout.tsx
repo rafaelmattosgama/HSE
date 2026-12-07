@@ -117,7 +117,8 @@ export default async function SecureAppLayout({
         </DashboardWidth>
       </header>
       <ActionFloatingAlert enabled={true} />
-      <SewoApprovalFloatingAlert enabled={hasN1Validation} />
+      {/* Demo data always has pending S-EWOs; the floating alerts would cover the screen and the guided tour. */}
+      <SewoApprovalFloatingAlert enabled={hasN1Validation && !env.DEMO_MODE} />
       <div className="app-content">{children}</div>
     </div>
   );

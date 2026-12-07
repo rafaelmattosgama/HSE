@@ -71,9 +71,6 @@ const createCommunicationToolInput = {
     bodyPartId: nullableUuidSchema,
     injuryTypeId: nullableUuidSchema,
     isFatal: { type: "boolean" },
-    initialLostDays: { type: "integer", minimum: 0 },
-    hasLeave: { type: "boolean" },
-    returnDate: { type: "string" },
     attachments: {
       type: "array",
       items: {

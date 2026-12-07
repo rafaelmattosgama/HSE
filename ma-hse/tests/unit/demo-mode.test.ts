@@ -14,7 +14,7 @@ describe("assertDemoModeSafe", () => {
   });
 
   it("refuses production, another database or a remote host", () => {
-    expect(() => assertDemoModeSafe({ ...ok, APP_ENV: "production" })).toThrow(/produção/);
+    expect(() => assertDemoModeSafe({ ...ok, APP_ENV: "production" })).toThrow(/production/);
     expect(() => assertDemoModeSafe({ ...ok, DATABASE_URL: "postgresql://ehs:ehs@localhost:5433/ehs" })).toThrow(/ehs_demo/);
     expect(() => assertDemoModeSafe({ ...ok, DATABASE_URL: "postgresql://ehs:ehs@postgres:5432/ehs_demo" })).toThrow(/local/);
     expect(() => assertDemoModeSafe({ ...ok, DATABASE_URL: "not a url" })).toThrow();
@@ -23,8 +23,8 @@ describe("assertDemoModeSafe", () => {
 
 describe("demo accounts", () => {
   it("maps each demo account to its script, case-insensitively", () => {
-    expect(getDemoScriptForEmail("DEMO.Seguranca@maxsafety.demo")).toBe("demo-training-n3");
-    expect(getDemoScriptForEmail("demo.apresentacao@maxsafety.demo")).toBe("demo-presentation");
+    expect(getDemoScriptForEmail("DEMO.Safety@maxsafety.demo")).toBe("demo-training-n3");
+    expect(getDemoScriptForEmail("demo.presentation@maxsafety.demo")).toBe("demo-presentation");
     expect(getDemoScriptForEmail("someone@real.com")).toBeNull();
     expect(new Set(DEMO_ACCOUNTS.map((account) => account.script)).size).toBe(4);
   });

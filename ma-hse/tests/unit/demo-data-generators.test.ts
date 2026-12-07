@@ -3,6 +3,8 @@ import { ActionStatus, CommunicationStatus, CommunicationType } from "@prisma/cl
 import { createRandom } from "../../prisma/demo-data/random";
 import { DEMO_WORKERS } from "../../prisma/demo-data/people";
 import { buildDemoHistory } from "../../prisma/demo-data/history";
+import { COMPETENCE_TYPE_EN, RISK_THEME_EN } from "../../prisma/demo-data/master-data-en";
+import { DEMO_ACCOUNTS, DEMO_PLANTS } from "@/lib/demo-mode";
 
 const now = new Date("2026-11-18T10:00:00Z");
 
@@ -41,5 +43,23 @@ describe("demo data generators", () => {
       expect(action.status === ActionStatus.CLOSED).toBe(action.closedAt !== null);
       if (action.closedAt) expect(action.closedAt <= now).toBe(true);
     }
+  });
+
+  it("generated demo text and master data overrides are English (no Portuguese markers)", () => {
+    const portuguese = /[ãõáéíóúâêôç]|(de|do|da|com|para|sem|na|no|junto)/i;
+    const history = buildDemoHistory({ plantCode: "demo-lis", now, months: 12 });
+    const texts = [
+      ...history.communications.map((c) => c.description),
+      ...history.actions.map((a) => a.title),
+      ...Object.values(RISK_THEME_EN),
+      ...Object.values(COMPETENCE_TYPE_EN),
+      ...DEMO_PLANTS.map((plant) => plant.name),
+      ...DEMO_ACCOUNTS.map((account) => account.name),
+    ];
+    expect(texts.filter((text) => portuguese.test(text))).toEqual([]);
+  });
+
+  it("demo plants default to English", () => {
+    expect(DEMO_PLANTS.every((plant) => plant.defaultLanguage === "en")).toBe(true);
   });
 });

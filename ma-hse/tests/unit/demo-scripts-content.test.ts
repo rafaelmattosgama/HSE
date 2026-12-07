@@ -12,13 +12,23 @@ describe("demo scripts content", () => {
         for (const locale of ["pt", "en"] as const) {
           expect(step.copy[locale].title.trim().length, `${id}/${step.id}/${locale}`).toBeGreaterThan(2);
           expect(step.copy[locale].description.trim().length, `${id}/${step.id}/${locale}`).toBeGreaterThan(10);
+          expect(step.section[locale].trim().length, `${id}/${step.id}/section/${locale}`).toBeGreaterThan(1);
         }
         expect(step.element, `${id}/${step.id}`).toMatch(/^\[data-onboarding="[a-z0-9-]+"\]$|^body$/);
-        expect(step.section, `${id}/${step.id}`).toBeTruthy();
         if (step.route) expect(step.route, `${id}/${step.id}`).toMatch(/^\/app\//);
       }
     });
   }
+
+  it("refers to the demo plants by their current names", () => {
+    for (const [id, steps] of Object.entries(DEMO_SCRIPTS)) {
+      for (const step of steps) {
+        for (const locale of ["pt", "en"] as const) {
+          expect(step.copy[locale].description, `${id}/${step.id}/${locale}`).not.toMatch(/Demo Lisboa/);
+        }
+      }
+    }
+  });
 
   it("training scripts include practical tasks", () => {
     for (const id of ["demo-training-n3", "demo-training-n1", "demo-training-n0"] as const) {

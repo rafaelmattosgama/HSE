@@ -189,6 +189,7 @@ export const ReportService = {
         select: {
           plantId: true,
           type: true,
+          classification: true,
           lostDays: true,
           eventDatetime: true,
           reportedAt: true,

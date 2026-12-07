@@ -647,16 +647,16 @@ function drawCheckbox(doc: PdfDocument, input: { x: number; y: number; checked: 
   doc.strokeColor(INK).fillColor(INK).font("Helvetica");
 }
 
-function getPyramidLevel(input: {
+export function getPyramidLevel(input: {
   communicationType?: string | null;
   classification?: string | null;
-  lostDays?: number | null;
   isFatal?: boolean | null;
 }) {
   if (input.communicationType === "ACCIDENT") {
     if (input.isFatal || input.classification === "FATAL") return 1;
-    if (input.classification === "SERIOUS" || (input.lostDays ?? 0) > 30) return 2;
-    return 3;
+    if (input.classification === "SERIOUS") return 2;
+    if (input.classification === "MINOR") return 3;
+    return 4;
   }
   if (input.communicationType === "FIRST_AID") return 4;
   if (input.communicationType === "NEAR_MISS") return 5;
@@ -1181,13 +1181,18 @@ export const SewoExportService = {
       sewo.communication?.type ?? templateData.eventType ?? sewo.whichText,
       "",
     );
-    const lostDays = typeof templateData.lostDays === "number"
-      ? templateData.lostDays
-      : sewo.communication?.lostDays ?? null;
+    // The communication is the source of truth for leave data; templateData is an old snapshot.
+    const lostDays = sewo.communication
+      ? sewo.communication.lostDays ?? null
+      : typeof templateData.lostDays === "number" ? templateData.lostDays : null;
+    const formatLeaveDate = (value: Date | null | undefined) => (value ? value.toISOString().slice(0, 10) : null);
+    const expectedReturnLabel = getDisplayValue(formatLeaveDate(sewo.communication?.expectedReturnDate), "-");
+    const actualReturnLabel = getDisplayValue(formatLeaveDate(sewo.communication?.returnDate), "-");
     const selectedPyramidLevel = getPyramidLevel({
       communicationType,
-      classification: sewo.communication?.classification ?? getDisplayValue(templateData.classification, ""),
-      lostDays,
+      classification: sewo.communication
+        ? sewo.communication.classification
+        : getDisplayValue(templateData.classification, ""),
       isFatal: sewo.communication?.isFatal ?? Boolean(templateData.isFatal),
     });
 
@@ -1265,12 +1270,14 @@ export const SewoExportService = {
       let cursorPage = flow.currentPageIndex();
       flow.recordBand(cursorPage, 68, 720, "PLAN", GREEN);
 
-      drawPortraitPanel(doc, { x: PORTRAIT_X, y: cursorY, width: PORTRAIT_WIDTH, height: 150, title: "Event classification / communication type", color: GREEN });
+      drawPortraitPanel(doc, { x: PORTRAIT_X, y: cursorY, width: PORTRAIT_WIDTH, height: 160, title: "Event classification / communication type", color: GREEN });
       drawPyramid(doc, { x: 54, y: cursorY + 20, width: 284, selectedLevel: selectedPyramidLevel });
-      drawMiniField(doc, { label: "Lost days", value: getDisplayValue(lostDays, ui.summaryReportNotApplicable), x: 376, y: cursorY + 36, width: 70, height: 38 });
-      drawMiniField(doc, { label: "1st prognosis", value: getDisplayValue(templateData.initialLostDays, ui.summaryReportNotApplicable), x: 456, y: cursorY + 36, width: 78, height: 38 });
-      drawMiniField(doc, { label: "Communication type", value: communicationType || ui.summaryReportNotApplicable, x: 376, y: cursorY + 86, width: 158, height: 38 });
-      cursorY += 160;
+      drawMiniField(doc, { label: "Lost days", value: getDisplayValue(lostDays, "-"), x: 376, y: cursorY + 26, width: 70, height: 38 });
+      drawMiniField(doc, { label: "1st prognosis", value: getDisplayValue(templateData.initialLostDays, ui.summaryReportNotApplicable), x: 456, y: cursorY + 26, width: 78, height: 38 });
+      drawMiniField(doc, { label: "Expected return", value: expectedReturnLabel, x: 376, y: cursorY + 70, width: 78, height: 38 });
+      drawMiniField(doc, { label: "Actual return", value: actualReturnLabel, x: 456, y: cursorY + 70, width: 78, height: 38 });
+      drawMiniField(doc, { label: "Communication type", value: communicationType || ui.summaryReportNotApplicable, x: 376, y: cursorY + 114, width: 158, height: 38 });
+      cursorY += 170;
 
       const generalInfoEntries: Array<[string, string]> = [
         [ui.plant, plantLabel],

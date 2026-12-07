@@ -22,7 +22,7 @@ export type OnboardingStep = {
   contextKey?: string;
   /** Practical task: the step only advances once this holds (or the user skips it). */
   completeWhen?: OnboardingTaskCondition;
-  /** Demo scripts: section name shown in the script index. */
+  /** Demo scripts: section name (already localized) shown in the tour sidebar. */
   section?: string;
 };
 

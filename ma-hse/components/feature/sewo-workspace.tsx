@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreateSewoQuick } from "@/components/feature/create-sewo-quick";
+import type { SewoLeaveValues } from "@/components/feature/sewo-leave-section";
 import { MachineTranslationPanel } from "@/components/feature/machine-translation-panel";
 import { ActionSuggestionsPanel } from "@/components/feature/action-suggestions-panel";
 import type { MachineTranslationItem } from "@/lib/services/machine-translation";
@@ -69,6 +70,7 @@ type CommunicationOption = {
   linkedSewoId: string | null;
   linkedSewoCode: string | null;
   openActions: CommunicationActionOption[];
+  leave: SewoLeaveValues;
 };
 
 type SewoFormData = {

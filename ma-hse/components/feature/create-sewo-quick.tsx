@@ -6,6 +6,7 @@ import { ArrowRightCircle, ChevronDown, ChevronUp, FileImage, Link2Off, Trash2 }
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BodyZonePicker } from "@/components/feature/body-zone-picker";
+import { SewoLeaveSection, type SewoLeaveValues } from "@/components/feature/sewo-leave-section";
 import { Button } from "@/components/ui/button";
 import { SearchableEmployeeSelect } from "@/components/ui/searchable-employee-select";
 import { HelpPopover } from "@/components/ui/help-popover";
@@ -23,7 +24,7 @@ import {
   type SifPsifResult,
   type YesNoAnswer,
 } from "@/lib/sewo-sif-psif";
-import type { RootCauseGroup, SewoUi } from "@/lib/sewo-ui";
+import { getSewoLeaveCopy, type RootCauseGroup, type SewoUi } from "@/lib/sewo-ui";
 
 type Option = {
   id: string;
@@ -82,6 +83,7 @@ type CommunicationOption = {
   linkedSewoId: string | null;
   linkedSewoCode: string | null;
   openActions: CommunicationActionOption[];
+  leave: SewoLeaveValues;
 };
 
 type RootCauseDetail = {
@@ -1245,6 +1247,16 @@ export function CreateSewoQuick({
               )}
             </div>
           </section>
+
+          {linkedCommunicationType === "ACCIDENT" && selectedCommunication ? (
+            <SewoLeaveSection
+              key={selectedCommunication.id}
+              plantCode={plant}
+              sewoId={initialSewo?.id ?? null}
+              initial={selectedCommunication.leave}
+              copy={getSewoLeaveCopy(ui.locale)}
+            />
+          ) : null}
 
           <section className="grid gap-4 lg:grid-cols-3">
             <label className="space-y-1 text-sm">

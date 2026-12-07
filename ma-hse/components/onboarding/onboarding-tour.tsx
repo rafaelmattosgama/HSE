@@ -23,6 +23,7 @@ export function OnboardingTour({
   onMove,
   onComplete,
   onExit,
+  taskCardPlacement = "right",
 }: {
   active: boolean;
   currentStep: number;
@@ -31,6 +32,8 @@ export function OnboardingTour({
   onMove: (step: number) => void;
   onComplete: () => void;
   onExit: () => void;
+  /** Corner of the pending-task card; demo scripts move it left, clear of the tour sidebar. */
+  taskCardPlacement?: "left" | "right";
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -188,7 +191,7 @@ export function OnboardingTour({
       role="status"
       aria-live="polite"
       data-no-translate
-      className="fixed bottom-4 right-4 z-[10001] w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-amber-300 bg-white p-4 text-sm shadow-[0_18px_40px_rgba(15,23,42,0.2)]"
+      className={`fixed bottom-4 ${taskCardPlacement === "left" ? "left-4" : "right-4"} z-[10001] w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-amber-300 bg-white p-4 text-sm shadow-[0_18px_40px_rgba(15,23,42,0.2)]`}
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
         {formatOnboardingCopy(copy.progress, { current: pendingTask.index + 1, total: steps.length })}

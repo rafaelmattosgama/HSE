@@ -977,4 +977,32 @@ describe("SewoExportService.buildExport", () => {
     expect(rendered.pageCount).toBeGreaterThan(3);
     expect(rendered.texts).toContain(lastComment);
   });
+
+  it("prints expected/actual return dates and lost days from the communication in the complete PDF", async () => {
+    localizationMock.getLocalizedSewoUi.mockResolvedValue({ ui });
+    translationMock.translateForViewer.mockImplementation(async (_locale: string, texts: string[]) => texts);
+    prismaMock.sEWO.findUniqueOrThrow.mockResolvedValue(baseSewoFixture({
+      eventClassification: "ACCIDENT",
+      communication: {
+        type: "ACCIDENT",
+        eventDatetime: new Date("2026-05-20T08:00:00.000Z"),
+        expectedReturnDate: new Date("2026-06-10T00:00:00.000Z"),
+        returnDate: new Date("2026-06-12T00:00:00.000Z"),
+        lostDays: 22,
+        classification: "MINOR",
+        isFatal: false,
+      },
+      templateData: { lostDays: 99, classification: "SERIOUS" },
+    }));
+
+    const result = await SewoExportService.buildExport("leave", { includeXlsx: false });
+    const rendered = JSON.parse(result.pdf.toString()) as { texts: string[] };
+
+    expect(rendered.texts).toContain("EXPECTED RETURN");
+    expect(rendered.texts).toContain("2026-06-10");
+    expect(rendered.texts).toContain("ACTUAL RETURN");
+    expect(rendered.texts).toContain("2026-06-12");
+    expect(rendered.texts).toContain("22");
+    expect(rendered.texts).not.toContain("99");
+  });
 });

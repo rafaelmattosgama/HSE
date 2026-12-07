@@ -10,14 +10,14 @@ import { prisma } from "@/lib/prisma";
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 
 function assertSafe(serviceUrl: string, label: string) {
-  if (!isDemoMode()) throw new Error("O reinício da demo exige DEMO_MODE=true.");
+  if (!isDemoMode()) throw new Error("Demo reset requires DEMO_MODE=true.");
   assertDemoModeSafe(env);
   const host = new URL(serviceUrl).hostname;
-  if (!LOCAL_HOSTS.has(host)) throw new Error(`Reinício da demo recusado: ${label} não é local (${host}).`);
+  if (!LOCAL_HOSTS.has(host)) throw new Error(`Demo reset refused: ${label} is not local (${host}).`);
 }
 
 async function truncateDemoDatabase() {
-  assertSafe(env.DATABASE_URL, "a base de dados");
+  assertSafe(env.DATABASE_URL, "the database");
   const tables = await prisma.$queryRaw<Array<{ tablename: string }>>`
     select tablename from pg_tables where schemaname = 'public' and tablename <> '_prisma_migrations'`;
   if (!tables.length) return;
@@ -26,7 +26,7 @@ async function truncateDemoDatabase() {
 }
 
 async function flushDemoRedis() {
-  assertSafe(env.REDIS_URL, "o redis");
+  assertSafe(env.REDIS_URL, "redis");
   const redis = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: 1 });
   try {
     await redis.flushall();
@@ -36,7 +36,7 @@ async function flushDemoRedis() {
 }
 
 async function clearDemoBucket() {
-  assertSafe(env.S3_ENDPOINT, "o armazenamento S3");
+  assertSafe(env.S3_ENDPOINT, "S3 storage");
   const s3 = new S3Client({
     endpoint: env.S3_ENDPOINT,
     region: env.S3_REGION,

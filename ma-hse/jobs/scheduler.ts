@@ -7,6 +7,7 @@ import {
   digestWeeklyQueue,
   fireEquipmentDueDatesQueue,
   incidentKnowledgeSewoSyncQueue,
+  leaveRecalculationQueue,
   reportAnnualQueue,
   reportMonthlyQueue,
 } from "@/jobs/queues";
@@ -103,6 +104,15 @@ async function upsertPlantJobs() {
         attempts: 3,
         backoff: { type: "exponential", delay: 60_000 },
       },
+    });
+
+    await leaveRecalculationQueue.upsertJobScheduler(`leave-recalculation-${plant.id}`, {
+      pattern: "0 2 * * *",
+      tz: plant.timezone,
+    }, {
+      name: "leave-recalculation",
+      data: { plantId: plant.id },
+      opts: { attempts: 3, backoff: { type: "exponential", delay: 60_000 } },
     });
   }
 }

@@ -44,7 +44,7 @@ export async function getGroupSafetyDashboard(roles: Roles, period: { from: Date
       },
     }),
     prisma.communication.findMany({
-      where: { plant: where, type: "ACCIDENT", status: { in: [...LINKABLE_COMMUNICATION_STATUSES] }, eventDatetime: { lte: today } },
+      where: { plant: where, type: "ACCIDENT", classification: { not: null }, status: { in: [...LINKABLE_COMMUNICATION_STATUSES] }, eventDatetime: { lte: today } },
       select: { plantId: true, eventDatetime: true },
     }),
     prisma.systemParameter.findMany({

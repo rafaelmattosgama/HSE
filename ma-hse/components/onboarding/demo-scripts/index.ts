@@ -17,16 +17,17 @@ export const DEMO_SCRIPTS: Record<DemoScriptId, DemoScriptStep[]> = {
 };
 
 /**
- * Resolves a demo script for the viewer: pt copy for pt, en for every other
- * language, and "{plant}" routes pointed at the user's plant (or the first demo
- * plant for corporate/admin accounts, which have none).
+ * Resolves a demo script for the viewer: pt copy and section names for pt, en for
+ * every other language, and "{plant}" routes pointed at the user's plant (or the
+ * first demo plant for corporate/admin accounts, which have none).
  */
 export function getDemoScriptSteps(id: DemoScriptId, locale: string, plantCode: string | null): OnboardingStep[] {
   const language = locale === "pt" ? "pt" : "en";
   const plant = plantCode ?? DEMO_PLANTS[0].code;
-  return DEMO_SCRIPTS[id].map(({ copy, ...step }) => ({
+  return DEMO_SCRIPTS[id].map(({ copy, section, ...step }) => ({
     ...step,
     ...copy[language],
+    section: section[language],
     route: resolveOnboardingRoute(step.route, plant),
   }));
 }

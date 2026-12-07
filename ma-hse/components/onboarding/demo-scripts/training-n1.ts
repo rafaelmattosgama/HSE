@@ -7,7 +7,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
   {
     id: "welcome",
     element: "body",
-    section: "Início",
+    section: { pt: "Início", en: "Start" },
     copy: {
       pt: {
         title: "Formação: Corporate",
@@ -23,7 +23,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "corporate-overview",
     element: anchor("corporate-overview"),
     route: "/app/corporate",
-    section: "Visão do grupo",
+    section: { pt: "Visão do grupo", en: "Group overview" },
     copy: {
       pt: {
         title: "Visão corporativa",
@@ -39,7 +39,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "corporate-comparison",
     element: anchor("corporate-comparison"),
     route: "/app/corporate",
-    section: "Visão do grupo",
+    section: { pt: "Visão do grupo", en: "Group overview" },
     copy: {
       pt: {
         title: "Comparar fábricas",
@@ -55,23 +55,23 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "task-open-plant",
     element: anchor("corporate-overview"),
     route: "/app/corporate",
-    section: "Visão do grupo",
+    section: { pt: "Visão do grupo", en: "Group overview" },
     completeWhen: { route: "/app/*/dashboards" },
     copy: {
       pt: {
         title: "Tarefa: entre numa fábrica",
-        description: "Abra o dashboard da Demo Lisboa. Como corporate, vê cada fábrica com o mesmo detalhe que a equipa local.",
+        description: "Abra o dashboard da Demo Lisbon. Como corporate, vê cada fábrica com o mesmo detalhe que a equipa local.",
       },
       en: {
         title: "Task: open a plant",
-        description: "Open the Demo Lisboa dashboard. As corporate, you see each plant in the same detail as the local team.",
+        description: "Open the Demo Lisbon dashboard. As corporate, you see each plant in the same detail as the local team.",
       },
     },
   },
   {
     id: "dashboard-kpis",
     element: anchor("dashboard-kpis"),
-    section: "Fábrica",
+    section: { pt: "Fábrica", en: "Plant" },
     copy: {
       pt: {
         title: "Indicadores da fábrica",
@@ -87,7 +87,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "sewo-approval-queue",
     element: anchor("sewo-approval-queue"),
     route: "/app/validation",
-    section: "Aprovações",
+    section: { pt: "Aprovações", en: "Approvals" },
     copy: {
       pt: {
         title: "Investigações para aprovar",
@@ -103,7 +103,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "task-approve-sewo",
     element: anchor("sewo-approval-queue"),
     route: "/app/validation",
-    section: "Aprovações",
+    section: { pt: "Aprovações", en: "Approvals" },
     completeWhen: { element: anchor("sewo-approval-saved") },
     copy: {
       pt: {
@@ -120,7 +120,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "sewo-approval-history",
     element: anchor("sewo-approval-history"),
     route: "/app/validation",
-    section: "Aprovações",
+    section: { pt: "Aprovações", en: "Approvals" },
     copy: {
       pt: {
         title: "Histórico de decisões",
@@ -136,7 +136,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "reports-page",
     element: anchor("reports-page"),
     route: "/app/corporate/reports",
-    section: "Relatórios",
+    section: { pt: "Relatórios", en: "Reports" },
     copy: {
       pt: {
         title: "Relatórios",
@@ -152,7 +152,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
     id: "task-generate-report",
     element: anchor("reports-generate"),
     route: "/app/corporate/reports",
-    section: "Relatórios",
+    section: { pt: "Relatórios", en: "Reports" },
     completeWhen: { element: anchor("report-generated") },
     copy: {
       pt: {
@@ -168,7 +168,7 @@ export const TrainingN1Script: DemoScriptStep[] = [
   {
     id: "closing",
     element: anchor("user-menu"),
-    section: "Fim",
+    section: { pt: "Fim", en: "End" },
     copy: {
       pt: {
         title: "Formação concluída",

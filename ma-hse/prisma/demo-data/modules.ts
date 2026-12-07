@@ -81,15 +81,15 @@ async function seedCompetences(plant: Plant, actors: Actors, now: Date, random: 
           competenceWorkerId: worker.id,
           competenceTypeId: type.id,
           training: {
-            provider: "Centro de Formação Demo",
-            trainerName: "Formador Demo",
+            provider: "Demo Training Centre",
+            trainerName: "Demo Trainer",
             completedAt: subDays(validFrom, 7),
             durationHours: random.pick([4, 8, 16]),
             result: "PASSED",
           },
           assessment: {
             assessedAt: subDays(validFrom, 2),
-            assessorName: "Avaliador Externo Demo",
+            assessorName: "Demo External Assessor",
             method: "PRACTICAL_TEST",
             result: "COMPETENT",
             score: random.int(75, 100),
@@ -106,7 +106,7 @@ async function seedCompetences(plant: Plant, actors: Actors, now: Date, random: 
     await CompetenceService.suspendAuthorization(
       plant.id,
       random.pick(grantedIds),
-      "Comportamento inseguro observado durante a operação (exemplo de demonstração).",
+      "Unsafe behaviour observed during operation (demonstration example).",
       actors.n3,
     );
   }

@@ -48,9 +48,6 @@ const communicationInputShape = z.object({
     bodyPartId: optionalUuid,
     injuryTypeId: optionalUuid,
     isFatal: z.boolean().optional(),
-    initialLostDays: z.number().int().min(0).optional(),
-    hasLeave: z.boolean().optional(),
-    returnDate: z.coerce.date().optional(),
     attachments: z
       .array(
         z.object({
@@ -147,14 +144,6 @@ function validateCommunicationPayload(
           path: ["bodyPartId"],
         });
       }
-
-      if (value.isFatal && value.returnDate) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Fatal injuries cannot have a return date",
-          path: ["returnDate"],
-        });
-      }
     }
 
     const fiveSSubtypes: CommunicationImprovementSubtype[] = [
@@ -218,6 +207,22 @@ export const manualCloseCommunicationInput = z.object({
 
 export const manualCloseSewoInput = z.object({
   reason: z.string().min(5),
+});
+
+const sewoLeaveIsoDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(
+    (value) => {
+      const date = new Date(`${value}T00:00:00.000Z`);
+      return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    },
+    { message: "Invalid date" },
+  );
+
+export const updateSewoLeaveInput = z.object({
+  expectedReturnDate: sewoLeaveIsoDay.nullable(),
+  returnDate: sewoLeaveIsoDay.nullable(),
 });
 
 export const reopenEntityInput = z.object({
@@ -1203,6 +1208,7 @@ export type UpdateCommunicationInput = z.infer<typeof updateCommunicationInput>;
 export type ValidateCommunicationInput = z.infer<typeof validateCommunicationInput>;
 export type ManualCloseCommunicationInput = z.infer<typeof manualCloseCommunicationInput>;
 export type ManualCloseSewoInput = z.infer<typeof manualCloseSewoInput>;
+export type UpdateSewoLeaveInput = z.infer<typeof updateSewoLeaveInput>;
 export type CreateActionInput = z.infer<typeof createActionInput>;
 export type CreateSMATAuditInput = z.infer<typeof createSMATAuditInput>;
 export type CloseActionInput = z.infer<typeof closeActionInput>;

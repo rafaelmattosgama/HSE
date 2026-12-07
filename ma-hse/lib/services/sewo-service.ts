@@ -38,7 +38,9 @@ import type {
   ManualCloseSewoInput,
   ReopenActionInput,
   UpdateSEWOInput,
+  UpdateSewoLeaveInput,
 } from "@/lib/validation/dtos";
+import { calculateLeaveFields, dateOnlyDayIndex, plantDayIndex } from "@/lib/services/workflow";
 
 type SewoApprovedExternalEmailCopy = {
   subject: string;
@@ -443,6 +445,24 @@ export class SewoValidationError extends Error {
     super(message);
     this.name = "SewoValidationError";
   }
+}
+
+export type SewoLeaveSummary = {
+  communicationId: string;
+  expectedReturnDate: string | null;
+  returnDate: string | null;
+  hasLeave: boolean;
+  leaveOngoing: boolean;
+  lostDays: number | null;
+  classification: "MINOR" | "SERIOUS" | "FATAL" | null;
+};
+
+function parseLeaveDay(value: string | null) {
+  return value ? new Date(`${value}T00:00:00.000Z`) : null;
+}
+
+function formatLeaveDay(value: Date | null) {
+  return value ? value.toISOString().slice(0, 10) : null;
 }
 
 function assertCommunicationCanBeLinkedToManualSewo(input: {
@@ -1444,6 +1464,110 @@ export const SewaService = {
 
   async sendRejectedNotifications(sewoId: string, actorUserId: string, approvalComment: string) {
     await notifySewoRejected({ sewoId, actorUserId, approvalComment });
+  },
+
+  async updateLeave(input: {
+    sewoId: string;
+    plantId: string;
+    actorUserId: string;
+    payload: UpdateSewoLeaveInput;
+  }): Promise<SewoLeaveSummary> {
+    const sewo = await prisma.sEWO.findFirst({
+      where: { id: input.sewoId, plantId: input.plantId, deletedAt: null },
+      select: {
+        id: true,
+        plant: { select: { timezone: true } },
+        communication: {
+          select: {
+            id: true,
+            type: true,
+            eventDatetime: true,
+            isFatal: true,
+            lostDays: true,
+            initialLostDays: true,
+            expectedReturnDate: true,
+            returnDate: true,
+            hasLeave: true,
+            classification: true,
+          },
+        },
+      },
+    });
+
+    if (!sewo) {
+      throw new SewoValidationError("NOT_FOUND", "SEWO not found", 404);
+    }
+
+    const communication = sewo.communication;
+    if (!communication || communication.type !== "ACCIDENT") {
+      throw new SewoValidationError("SEWO_LEAVE_NOT_ACCIDENT", "Leave can only be recorded for accident S-EWOs.");
+    }
+    if (communication.isFatal && (input.payload.expectedReturnDate || input.payload.returnDate)) {
+      throw new SewoValidationError("SEWO_LEAVE_FATAL", "Leave cannot be recorded for a fatal accident.");
+    }
+
+    const timeZone = sewo.plant.timezone;
+    const expectedReturnDate = parseLeaveDay(input.payload.expectedReturnDate);
+    const returnDate = parseLeaveDay(input.payload.returnDate);
+    const eventDay = plantDayIndex(communication.eventDatetime, timeZone);
+    for (const date of [expectedReturnDate, returnDate]) {
+      if (date && dateOnlyDayIndex(date) < eventDay) {
+        throw new SewoValidationError(
+          "SEWO_LEAVE_DATE_BEFORE_EVENT",
+          "Leave dates cannot be before the accident date.",
+        );
+      }
+    }
+
+    const fields = calculateLeaveFields({
+      eventDatetime: communication.eventDatetime,
+      expectedReturnDate,
+      returnDate,
+      isFatal: communication.isFatal,
+      legacyLostDays: communication.initialLostDays,
+      previousLostDays: communication.lostDays,
+      timeZone,
+    });
+
+    await prisma.communication.update({
+      where: { id: communication.id },
+      data: {
+        expectedReturnDate,
+        returnDate,
+        hasLeave: fields.hasLeave,
+        lostDays: fields.lostDays,
+        classification: fields.classification,
+      },
+    });
+
+    await writeAuditLog({
+      entityType: "Communication",
+      entityId: communication.id,
+      action: "LEAVE_UPDATE",
+      actorUserId: input.actorUserId,
+      plantId: input.plantId,
+      diff: buildDiff(
+        communication as unknown as Record<string, unknown>,
+        {
+          ...communication,
+          expectedReturnDate,
+          returnDate,
+          hasLeave: fields.hasLeave,
+          lostDays: fields.lostDays,
+          classification: fields.classification,
+        } as unknown as Record<string, unknown>,
+      ),
+    });
+
+    return {
+      communicationId: communication.id,
+      expectedReturnDate: formatLeaveDay(expectedReturnDate),
+      returnDate: formatLeaveDay(returnDate),
+      hasLeave: fields.hasLeave,
+      leaveOngoing: fields.leaveOngoing,
+      lostDays: fields.lostDays,
+      classification: fields.classification,
+    };
   },
 
   async manualClose(input: {
