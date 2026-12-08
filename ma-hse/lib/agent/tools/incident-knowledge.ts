@@ -8,7 +8,8 @@ import {
 } from "@prisma/client";
 import { tool } from "@openai/agents";
 import { z } from "zod";
-import { AgentToolUserError, type AgentToolContext, runAgentTool } from "@/lib/agent/permissions";
+import { AgentToolUserError, type AgentToolContext, hasAgentPermission, runAgentTool } from "@/lib/agent/permissions";
+import { canViewIncidentKnowledgeOriginal } from "@/lib/incident-knowledge-access";
 import { prisma } from "@/lib/prisma";
 import { createIncidentKnowledgeEmbeddings } from "@/lib/services/incident-knowledge-index-service";
 import { isStandalonePersonName, sanitizeIncidentKnowledgeEmbeddingText, sanitizeIncidentKnowledgeText } from "@/lib/services/incident-knowledge-privacy";
@@ -72,6 +73,14 @@ type AgentSearchDocument = {
 
 type KnowledgeSearchFilters = Partial<Omit<z.infer<typeof searchInput>, "query" | "limit">>
   & Pick<z.infer<typeof searchInput>, "limit">;
+
+// Every role allowed to call these tools can open the Knowledge Base page
+// (read-only for N1/N3), so the link mirrors the tool permission.
+function knowledgeSourceUrl(ctx: AgentToolContext, documentId: string) {
+  return hasAgentPermission(ctx, INCIDENT_KNOWLEDGE_READ_ROLES)
+    ? `/app/corporate/knowledge-base?documentId=${encodeURIComponent(documentId)}`
+    : null;
+}
 
 function textContains(value: string) {
   return { contains: value, mode: "insensitive" as const };
@@ -353,7 +362,7 @@ async function searchApprovedKnowledge(ctx: AgentToolContext, query: string, fil
         page: action.sourcePage,
       })),
       lessonsLearned: sanitizeIncidentKnowledgeText(record.lessonsLearned),
-      sourceUrl: ctx.role === RoleCode.N0_ADMIN ? `/app/corporate/knowledge-base?documentId=${encodeURIComponent(doc.id)}` : null,
+      sourceUrl: knowledgeSourceUrl(ctx, doc.id),
     }];
   });
 
@@ -433,15 +442,24 @@ async function findApprovedIncident(ctx: AgentToolContext, input: z.infer<typeof
   return document;
 }
 
+// A historical PDF's reference is its uploaded file name, which can contain
+// personal names; callers without original access (N3) get a neutral label.
+function citationReference(ctx: AgentToolContext, document: { sourceType: string; sourceReference: string | null }) {
+  if (document.sourceType === "HISTORICAL_PDF" && !canViewIncidentKnowledgeOriginal([{ role: ctx.role, plantCode: ctx.plantCode }])) {
+    return "Historical report";
+  }
+  return document.sourceReference;
+}
+
 function incidentCitation(ctx: AgentToolContext, document: { id: string; sourceType: string; sourceReference: string | null; incidentType: string | null; incidentDate: Date | null; plant: { code: string; name: string }; record: { incidentCode: string | null } | null }) {
   return {
-    code: document.record?.incidentCode ?? document.sourceReference,
+    code: document.record?.incidentCode ?? citationReference(ctx, document),
     sourceType: document.sourceType,
     plantCode: document.sourceType === "HISTORICAL_PDF" ? null : document.plant.code,
     plantName: document.sourceType === "HISTORICAL_PDF" ? "Shared knowledge base" : document.plant.name,
     type: sanitizeIncidentKnowledgeText(document.incidentType),
     date: document.incidentDate?.toISOString().slice(0, 10) ?? null,
-    sourceUrl: ctx.role === RoleCode.N0_ADMIN ? `/app/corporate/knowledge-base?documentId=${encodeURIComponent(document.id)}` : null,
+    sourceUrl: knowledgeSourceUrl(ctx, document.id),
   };
 }
 

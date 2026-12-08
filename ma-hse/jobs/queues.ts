@@ -22,6 +22,7 @@ export const QUEUE_NAMES = {
   INCIDENT_KNOWLEDGE_INDEX: "incident-knowledge-index",
   INCIDENT_KNOWLEDGE_SEWO_SYNC: "incident-knowledge-sewo-sync",
   LEAVE_RECALCULATION: "leave-recalculation",
+  ACTION_KNOWLEDGE_SYNC: "action-knowledge-sync",
   SYSTEM_BACKUP: "system-backup",
 } as const;
 
@@ -40,6 +41,7 @@ export const incidentKnowledgeExtractionQueue = new Queue(QUEUE_NAMES.INCIDENT_K
 export const incidentKnowledgeIndexQueue = new Queue(QUEUE_NAMES.INCIDENT_KNOWLEDGE_INDEX, { connection });
 export const incidentKnowledgeSewoSyncQueue = new Queue(QUEUE_NAMES.INCIDENT_KNOWLEDGE_SEWO_SYNC, { connection });
 export const leaveRecalculationQueue = new Queue(QUEUE_NAMES.LEAVE_RECALCULATION, { connection });
+export const actionKnowledgeSyncQueue = new Queue(QUEUE_NAMES.ACTION_KNOWLEDGE_SYNC, { connection });
 
 export const systemBackupQueue = new Queue(QUEUE_NAMES.SYSTEM_BACKUP, { connection });
 
@@ -60,6 +62,7 @@ export const APP_QUEUES = [
   incidentKnowledgeIndexQueue,
   incidentKnowledgeSewoSyncQueue,
   leaveRecalculationQueue,
+  actionKnowledgeSyncQueue,
 ];
 
 export function getQueueConnection() {

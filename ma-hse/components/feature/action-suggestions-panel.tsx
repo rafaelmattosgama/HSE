@@ -110,7 +110,11 @@ export function ActionSuggestionsPanel({ plantCode, target, owners, locale = "pt
             <ul className="mt-2 space-y-0.5 text-xs text-slate-500">
               {item.sources.map((source, index) => (
                 <li key={index}>
-                  {ui.basedOn}: {[source.sourcePlantName || ui.historicalReport, source.sourceCode].filter(Boolean).join(" · ")}
+                  {ui.basedOn}: {[
+                    source.appliedStatus ? `${ui.appliedMeasure} (${ui.appliedStatus[source.appliedStatus as "ONGOING" | "CLOSED"]})` : null,
+                    source.sourcePlantName || (source.appliedStatus ? null : ui.historicalReport),
+                    source.sourceCode,
+                  ].filter(Boolean).join(" · ")}
                   {source.matchedCause ? ` (${ui.sameCause})` : ""} — {source.measureText}
                 </li>
               ))}

@@ -588,6 +588,27 @@ $DC exec -T app npx tsx scripts/leave-backfill.ts --apply
 O worker recalcula todos os dias, as 02:00 (hora de cada fabrica), os dias
 perdidos e a classificacao das baixas em curso.
 
+## Medidas aplicadas na base de conhecimento (v.4.1.1)
+
+1. A migracao `20261207120000_add_action_knowledge_entry` corre no deploy
+   (`prisma migrate deploy`).
+2. Reiniciar o worker e correr o scheduler: ha uma nova fila
+   (`action-knowledge-sync`) e uma reconciliacao diaria as 03:00 UTC.
+3. Carga inicial das medidas ja existentes. Em `/opt/ma-hse`:
+
+```bash
+DC="docker compose --env-file .env.production -f docker-compose.prod.yml"
+
+# Modo de teste: nao poe nada na fila. Mostra as contagens.
+$DC exec -T app npx tsx scripts/action-knowledge-backfill.ts
+
+# Rever as contagens. Se estiverem corretas, pôr na fila:
+$DC exec -T app npx tsx scripts/action-knowledge-backfill.ts --apply
+```
+
+4. `OPENAI_API_KEY` tem de estar definida. Sem ela, as medidas so tem pesquisa
+   por texto.
+
 ## Nginx Opcional
 
 Se usares Nginx/HTTPS, podes manter a porta `3004` apenas local alterando o

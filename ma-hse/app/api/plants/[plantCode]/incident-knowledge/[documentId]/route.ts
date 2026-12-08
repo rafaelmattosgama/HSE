@@ -1,10 +1,16 @@
 import { z } from "zod";
-import { IncidentKnowledgeActionStatus, IncidentKnowledgeCauseAssessment, IncidentKnowledgeExtractionStatus, IncidentKnowledgeReviewStatus } from "@prisma/client";
+import { IncidentKnowledgeActionStatus, IncidentKnowledgeCauseAssessment, IncidentKnowledgeExtractionStatus, IncidentKnowledgeReviewStatus, IncidentKnowledgeSourceType } from "@prisma/client";
 import { fail, ok } from "@/lib/api";
-import { canManageIncidentKnowledge, canViewUnapprovedIncidentKnowledge, INCIDENT_KNOWLEDGE_VIEW_ROLES } from "@/lib/incident-knowledge-access";
-import { getPlantByCode } from "@/lib/plant";
+import {
+  canManageIncidentKnowledge,
+  canViewIncidentKnowledgeOriginal,
+  canViewUnapprovedIncidentKnowledge,
+  INCIDENT_KNOWLEDGE_VIEW_ROLES,
+} from "@/lib/incident-knowledge-access";
+import { findPlantByCode, getPlantByCode } from "@/lib/plant";
 import { prisma } from "@/lib/prisma";
 import { requirePlantAccess } from "@/lib/rbac/guards";
+import { requireIncidentKnowledgeReadAccess } from "@/lib/rbac/incident-knowledge";
 import { sanitizeIncidentKnowledgeText } from "@/lib/services/incident-knowledge-privacy";
 
 const nullableText = z.string().trim().max(12_000).nullable();
@@ -66,10 +72,11 @@ export async function GET(
   context: { params: Promise<{ plantCode: string; documentId: string }> },
 ) {
   const { plantCode, documentId } = await context.params;
-  const auth = await requirePlantAccess(plantCode, INCIDENT_KNOWLEDGE_VIEW_ROLES);
+  const auth = await requireIncidentKnowledgeReadAccess();
   if ("error" in auth) return auth.error;
   const canSeeAll = canViewUnapprovedIncidentKnowledge(auth.session.user.plantRoles, plantCode);
-  const plant = await getPlantByCode(plantCode);
+  const plant = await findPlantByCode(plantCode);
+  if (!plant) return fail("PLANT_NOT_FOUND", "Plant not found", 404);
   const document = await prisma.incidentKnowledgeDocument.findFirst({
     where: {
       id: documentId,
@@ -105,29 +112,53 @@ export async function GET(
   const canManage = canManageIncidentKnowledge(auth.session.user.plantRoles, plantCode);
   if (canManage) return ok({ document, canManage });
 
+  // Readers get the same privacy filtering as the agent tools: every free-text
+  // field is sanitized, extraction errors, review notes and extraction evidence
+  // stay with N0, and the action owner (a person's name) is never exposed.
   const sanitizeRecordText = (value: string | null) => sanitizeIncidentKnowledgeText(value);
+  // Uploaded file names (also the reference of historical PDFs) can contain
+  // personal names, so readers without the original PDF do not get them.
+  const canViewOriginal = canViewIncidentKnowledgeOriginal(auth.session.user.plantRoles);
+  const hidesFileName = !canViewOriginal && document.sourceType === IncidentKnowledgeSourceType.HISTORICAL_PDF;
   const safeDocument = {
     ...document,
-    sourceReference: sanitizeIncidentKnowledgeText(document.sourceReference),
-    originalFilename: sanitizeIncidentKnowledgeText(document.originalFilename),
-    lastError: sanitizeIncidentKnowledgeText(document.lastError),
-    reviewComment: sanitizeIncidentKnowledgeText(document.reviewComment),
+    sourceReference: hidesFileName ? null : sanitizeIncidentKnowledgeText(document.sourceReference),
+    originalFilename: canViewOriginal ? sanitizeIncidentKnowledgeText(document.originalFilename) : null,
+    incidentType: sanitizeIncidentKnowledgeText(document.incidentType),
+    lastError: null,
+    reviewComment: null,
     record: document.record ? {
       ...document.record,
+      incidentCode: sanitizeRecordText(document.record.incidentCode),
+      department: sanitizeRecordText(document.record.department),
+      workstation: sanitizeRecordText(document.record.workstation),
+      equipment: sanitizeRecordText(document.record.equipment),
+      shift: sanitizeRecordText(document.record.shift),
+      operationType: sanitizeRecordText(document.record.operationType),
       occurrenceDescription: sanitizeRecordText(document.record.occurrenceDescription),
       occurrenceMechanism: sanitizeRecordText(document.record.occurrenceMechanism),
+      injuryType: sanitizeRecordText(document.record.injuryType),
+      bodyPart: sanitizeRecordText(document.record.bodyPart),
       consequence: sanitizeRecordText(document.record.consequence),
       immediateCorrectiveAction: sanitizeRecordText(document.record.immediateCorrectiveAction),
       lessonsLearned: sanitizeRecordText(document.record.lessonsLearned),
       previousRelatedOccurrences: sanitizeRecordText(document.record.previousRelatedOccurrences),
+      sifPsifClassification: sanitizeRecordText(document.record.sifPsifClassification),
       causes: document.record.causes.map((cause) => ({
         ...cause,
+        originalCauseCode: sanitizeRecordText(cause.originalCauseCode),
+        originalCauseLabel: sanitizeRecordText(cause.originalCauseLabel),
+        normalizedCauseCode: sanitizeRecordText(cause.normalizedCauseCode),
+        normalizedCategory: sanitizeRecordText(cause.normalizedCategory),
         description: sanitizeRecordText(cause.description),
+        sourceSection: sanitizeRecordText(cause.sourceSection),
       })),
       actions: document.record.actions.map((action) => ({
         ...action,
         description: sanitizeIncidentKnowledgeText(action.description) ?? "",
-        responsible: sanitizeIncidentKnowledgeText(action.responsible),
+        actionType: sanitizeRecordText(action.actionType),
+        responsible: null,
+        sourceSection: sanitizeRecordText(action.sourceSection),
       })),
       evidences: [],
     } : null,

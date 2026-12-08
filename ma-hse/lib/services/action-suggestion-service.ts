@@ -4,10 +4,17 @@ import {
   ActionSuggestionStatus,
   ActionSuggestionTrigger,
   IncidentKnowledgeSourceType,
+  type ActionStatus,
   type Prisma,
 } from "@prisma/client";
 import { ZodError } from "zod";
-import { normalizeMeasureText, rankMeasureCandidates, scoreCandidate, type MeasureCandidate } from "@/lib/action-suggestion-scoring";
+import {
+  APPLIED_MEASURE_STATUS_WEIGHT,
+  normalizeMeasureText,
+  rankMeasureCandidates,
+  scoreCandidate,
+  type MeasureCandidate,
+} from "@/lib/action-suggestion-scoring";
 import { writeAuditLog } from "@/lib/audit";
 import { LINKABLE_COMMUNICATION_STATUSES } from "@/lib/communication-status";
 import { env } from "@/lib/env";
@@ -15,6 +22,7 @@ import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { sewoCauseCode } from "@/lib/sewo-cause-code";
 import { ActionService, ActionValidationError } from "@/lib/services/action-service";
+import { findSimilarActionKnowledge, loadAppliedMeasures } from "@/lib/services/action-knowledge-retrieval";
 import {
   anthropicSuggestionDrafter,
   SuggestionDrafterUnavailableError,
@@ -28,7 +36,8 @@ import {
 import { sanitizeIncidentKnowledgeEmbeddingText } from "@/lib/services/incident-knowledge-privacy";
 import { createActionInput } from "@/lib/validation/dtos";
 
-export const GENERATOR_VERSION = "A1-w45.20.25.10";
+// Phase + SUGGESTION_WEIGHTS (similarity/cause/effectiveness/adoption); "+am" = applied measures in the candidate pool.
+export const GENERATOR_VERSION = "A1-w45.20.25.10+am";
 const MAX_CANDIDATES_FOR_DRAFT = 8;
 const RETRIEVAL_LIMIT = 10;
 
@@ -46,7 +55,7 @@ export type ActionSuggestionView = {
   decisionReason: string | null;
   createdActionId: string | null;
   createdAt: string;
-  sources: Array<{ sourceCode: string | null; sourcePlantName: string; measureText: string; similarity: number; matchedCause: boolean }>;
+  sources: Array<{ sourceCode: string | null; sourcePlantName: string; measureText: string; similarity: number; matchedCause: boolean; appliedStatus: ActionStatus | null }>;
 };
 export type GenerateSuggestionsResult = { suggestions: ActionSuggestionView[]; notice: SuggestionNotice };
 
@@ -74,6 +83,7 @@ type CaseContext = {
   summary: string;
   causeCodes: string[];
   existingTitles: Set<string>;
+  caseActionIds: string[];
 };
 
 function targetWhere(target: SuggestionTarget) {
@@ -116,7 +126,7 @@ async function loadCaseContext(plantId: string, target: SuggestionTarget): Promi
     const sewo = await prisma.sEWO.findFirst({
       where: { id: target.sewoId, plantId, deletedAt: null },
       select: {
-        id: true, codigoSewo: true, eventClassification: true, whereText: true, howText: true, whichText: true,
+        id: true, communicationId: true, codigoSewo: true, eventClassification: true, whereText: true, howText: true, whichText: true,
         immediateCorrectiveActionText: true, templateData: true,
         causeSelections: { select: { selected: true, isRootCause: true, causeItem: { select: { label: true } } } },
         actions: { select: { title: true } },
@@ -126,6 +136,18 @@ async function loadCaseContext(plantId: string, target: SuggestionTarget): Promi
     if (!sewo) throw new ActionSuggestionError("NOT_FOUND", "S-EWO not found for this plant");
     const template = isPlainRecord(sewo.templateData) ? sewo.templateData : {};
     const causeLabels = sewoRootCauseLabels(template, sewo.causeSelections);
+    // Actions of the originating communication are created after its provisional S-EWO and are never
+    // linked to it, so they must be excluded explicitly (as applied measures and as duplicate titles).
+    const caseActions = await prisma.action.findMany({
+      where: {
+        OR: [
+          { sewoId: sewo.id },
+          { sewoLinks: { some: { sewoId: sewo.id } } },
+          ...(sewo.communicationId ? [{ communicationId: sewo.communicationId }] : []),
+        ],
+      },
+      select: { id: true, title: true },
+    });
     return {
       target,
       sewoId: sewo.id,
@@ -140,7 +162,8 @@ async function loadCaseContext(plantId: string, target: SuggestionTarget): Promi
         causeLabels.length ? `Root causes: ${causeLabels.join("; ")}` : null,
       ].filter(Boolean).join("\n"),
       causeCodes: [...new Set(causeLabels.flatMap((label) => sewoCauseCode(label) ?? []))],
-      existingTitles: new Set([...sewo.actions, ...sewo.actionLinks.map((link) => link.action)].map((action) => normalizeMeasureText(action.title))),
+      existingTitles: new Set([...sewo.actions, ...sewo.actionLinks.map((link) => link.action), ...caseActions].map((action) => normalizeMeasureText(action.title))),
+      caseActionIds: caseActions.map((action) => action.id),
     };
   }
 
@@ -149,6 +172,7 @@ async function loadCaseContext(plantId: string, target: SuggestionTarget): Promi
     select: { id: true, type: true, description: true, suggestedAction: true, actions: { select: { title: true } }, sewoRecords: { select: { id: true }, take: 1 } },
   });
   if (!communication) throw new ActionSuggestionError("NOT_FOUND", "Validated communication not found for this plant");
+  const caseActions = await prisma.action.findMany({ where: { communicationId: communication.id }, select: { id: true } });
   return {
     target,
     sewoId: null,
@@ -160,13 +184,14 @@ async function loadCaseContext(plantId: string, target: SuggestionTarget): Promi
     ].filter(Boolean).join("\n"),
     causeCodes: [],
     existingTitles: new Set(communication.actions.map((action) => normalizeMeasureText(action.title))),
+    caseActionIds: caseActions.map((action) => action.id),
   };
 }
 
 const SUGGESTION_SELECT = {
   id: true, title: true, description: true, category: true, rationale: true, score: true, status: true,
   decisionReason: true, createdActionId: true, createdAt: true,
-  sources: { select: { sourceCode: true, sourcePlantName: true, measureText: true, similarity: true, matchedCauseCode: true } },
+  sources: { select: { sourceCode: true, sourcePlantName: true, measureText: true, similarity: true, matchedCauseCode: true, sourceActionStatus: true } },
 } satisfies Prisma.ActionSuggestionSelect;
 
 function toView(row: Prisma.ActionSuggestionGetPayload<{ select: typeof SUGGESTION_SELECT }>): ActionSuggestionView {
@@ -187,6 +212,7 @@ function toView(row: Prisma.ActionSuggestionGetPayload<{ select: typeof SUGGESTI
       measureText: source.measureText,
       similarity: source.similarity,
       matchedCause: Boolean(source.matchedCauseCode),
+      appliedStatus: source.sourceActionStatus ?? null,
     })),
   };
 }
@@ -203,13 +229,26 @@ export async function listActionSuggestions(input: { plantId: string; target: Su
 
 async function collectCandidates(context: CaseContext) {
   let notice: SuggestionNotice = null;
+  let appliedUnavailable = false;
+  // Both searches embed the same summary: run them concurrently.
+  const [semanticResult, appliedResult] = await Promise.allSettled([
+    findSimilarKnowledgeDocumentIds({ text: context.summary, excludeSewoId: context.excludeSewoId, limit: RETRIEVAL_LIMIT }),
+    findSimilarActionKnowledge({ text: context.summary, excludeActionIds: context.caseActionIds, limit: RETRIEVAL_LIMIT }),
+  ]);
   let semanticHits: Array<{ documentId: string; similarity: number }> = [];
-  try {
-    semanticHits = await findSimilarKnowledgeDocumentIds({ text: context.summary, excludeSewoId: context.excludeSewoId, limit: RETRIEVAL_LIMIT });
-  } catch (error) {
+  if (semanticResult.status === "fulfilled") {
+    semanticHits = semanticResult.value;
+  } else {
     // Never log the case text: only the error.
-    logger.warn({ err: error }, "action_suggestion_semantic_search_failed");
+    logger.warn({ err: semanticResult.reason }, "action_suggestion_semantic_search_failed");
     notice = "SEMANTIC_UNAVAILABLE";
+  }
+  let appliedHits: Array<{ actionId: string; similarity: number }> = [];
+  if (appliedResult.status === "fulfilled") {
+    appliedHits = appliedResult.value;
+  } else {
+    logger.warn({ err: appliedResult.reason }, "action_suggestion_applied_measure_search_failed");
+    appliedUnavailable = true;
   }
   const causeHits = await findKnowledgeDocumentIdsByCauseCodes({
     causeCodes: context.causeCodes,
@@ -236,7 +275,34 @@ async function collectCandidates(context: CaseContext) {
       score: scoreCandidate({ similarity, causeMatch: Boolean(matchedCauseCode) }),
     }));
   });
-  return { ranked: rankMeasureCandidates(candidates, MAX_CANDIDATES_FOR_DRAFT), notice };
+
+  let appliedCandidates: MeasureCandidate[] = [];
+  try {
+    const appliedSimilarity = new Map(appliedHits.map((hit) => [hit.actionId, hit.similarity]));
+    const appliedMeasures = await loadAppliedMeasures(appliedHits.map((hit) => hit.actionId));
+    appliedCandidates = appliedMeasures.map((measure) => {
+      const similarity = appliedSimilarity.get(measure.actionId) ?? 0;
+      const weight = measure.status === "CLOSED" ? APPLIED_MEASURE_STATUS_WEIGHT.CLOSED : APPLIED_MEASURE_STATUS_WEIGHT.ONGOING;
+      return {
+        id: `applied-${measure.actionId}`,
+        recordId: null,
+        measure: measure.measureText,
+        actionType: null,
+        sourcePlantId: measure.plantId,
+        sourcePlantName: measure.plantName,
+        sourceCode: measure.actionCode,
+        similarity,
+        matchedCauseCode: null,
+        score: Number((scoreCandidate({ similarity, causeMatch: false }) * weight).toFixed(4)),
+        sourceActionId: measure.actionId,
+        sourceActionStatus: measure.status,
+      };
+    });
+  } catch (error) {
+    logger.warn({ err: error }, "action_suggestion_applied_measure_load_failed");
+    appliedUnavailable = true;
+  }
+  return { ranked: rankMeasureCandidates([...candidates, ...appliedCandidates], MAX_CANDIDATES_FOR_DRAFT), notice, appliedUnavailable };
 }
 
 export async function generateActionSuggestions(input: {
@@ -248,13 +314,13 @@ export async function generateActionSuggestions(input: {
   drafter?: SuggestionDrafter;
 }): Promise<GenerateSuggestionsResult> {
   const context = await loadCaseContext(input.plantId, input.target);
-  const { ranked, notice } = await collectCandidates(context);
+  const { ranked, notice, appliedUnavailable } = await collectCandidates(context);
   const where = { plantId: input.plantId, ...targetWhere(input.target), status: ActionSuggestionStatus.PENDING };
 
   if (!ranked.length) {
-    if (notice === "SEMANTIC_UNAVAILABLE") {
+    if (notice === "SEMANTIC_UNAVAILABLE" || appliedUnavailable) {
       // Outage, not absence of similar cases: keep what the user already has.
-      return { suggestions: await listActionSuggestions({ plantId: input.plantId, target: input.target }), notice };
+      return { suggestions: await listActionSuggestions({ plantId: input.plantId, target: input.target }), notice: "SEMANTIC_UNAVAILABLE" };
     }
     await prisma.actionSuggestion.updateMany({ where, data: { status: ActionSuggestionStatus.EXPIRED } });
     return { suggestions: [], notice: notice ?? "NO_SIMILAR_CASES" };
@@ -268,7 +334,9 @@ export async function generateActionSuggestions(input: {
       candidates: ranked.map((candidate) => ({
         id: candidate.id,
         measure: candidate.measure,
-        sourceLabel: [candidate.sourcePlantName || "Historical report", candidate.sourceCode].filter(Boolean).join(" · "),
+        sourceLabel: candidate.sourceActionStatus
+          ? [candidate.sourceActionStatus === "CLOSED" ? "Applied measure (closed)" : "Applied measure (in progress)", candidate.sourcePlantName, candidate.sourceCode].filter(Boolean).join(" · ")
+          : [candidate.sourcePlantName || "Historical report", candidate.sourceCode].filter(Boolean).join(" · "),
         matchedCause: Boolean(candidate.matchedCauseCode),
       })),
     });
@@ -310,7 +378,9 @@ export async function generateActionSuggestions(input: {
           sources: {
             create: sources.map((source) => ({
               incidentKnowledgeRecordId: source.recordId,
-              incidentKnowledgeActionId: source.id,
+              incidentKnowledgeActionId: source.sourceActionId ? null : source.id,
+              sourceActionId: source.sourceActionId ?? null,
+              sourceActionStatus: source.sourceActionStatus ?? null,
               sourcePlantId: source.sourcePlantId,
               sourcePlantName: source.sourcePlantName,
               sourceCode: source.sourceCode,

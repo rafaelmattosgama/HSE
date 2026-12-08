@@ -124,6 +124,63 @@ describe("agent incident knowledge tools", () => {
     expect(JSON.stringify(agentAuditMock.writeAgentAuditEvent.mock.calls)).not.toContain("John Smith");
   });
 
+  it.each([RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N3_SAFETY])("links %s to the Knowledge Base page it can open", async (role) => {
+    prismaMock.prisma.incidentKnowledgeDocument.findMany.mockResolvedValue([{
+      id: "doc-1",
+      sourceType: "HISTORICAL_PDF",
+      plant: { code: "pl02", name: "Plant Two" },
+      sourceReference: "S-EWO-05.pdf",
+      incidentDate: null,
+      incidentType: "Near miss",
+      record: { incidentCode: "S-EWO-05", department: null, equipment: null, lessonsLearned: null, evidences: [], causes: [], actions: [] },
+    }]);
+
+    const result = await getTool("get_incident_root_causes", role).invoke(null, JSON.stringify({ documentId: "doc-1" }));
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: { incident: { sourceUrl: "/app/corporate/knowledge-base?documentId=doc-1" } },
+    });
+  });
+
+  it.each([
+    [RoleCode.N0_ADMIN, "s-ewo-05 ana silva.pdf"],
+    [RoleCode.N1_CORPORATE, "s-ewo-05 ana silva.pdf"],
+    [RoleCode.N3_SAFETY, "Historical report"],
+  ])("cites a historical PDF for %s without its file name unless original access is allowed", async (role, expected) => {
+    prismaMock.prisma.incidentKnowledgeDocument.findMany.mockResolvedValue([{
+      id: "doc-1",
+      sourceType: "HISTORICAL_PDF",
+      plant: { code: "pl02", name: "Plant Two" },
+      sourceReference: "s-ewo-05 ana silva.pdf",
+      incidentDate: null,
+      incidentType: null,
+      record: { incidentCode: null, department: null, equipment: null, lessonsLearned: "Inspect.", evidences: [], causes: [], actions: [] },
+    }]);
+
+    for (const name of ["get_incident_root_causes", "get_incident_corrective_actions", "get_incident_lessons_learned"]) {
+      const result = await getTool(name, role).invoke(null, JSON.stringify({ documentId: "doc-1" }));
+      expect(result).toMatchObject({ ok: true, data: { incident: { code: expected } } });
+      if (role === RoleCode.N3_SAFETY) expect(JSON.stringify(result)).not.toContain("ana silva");
+    }
+  });
+
+  it("keeps the reference of a current S-EWO for N3", async () => {
+    prismaMock.prisma.incidentKnowledgeDocument.findMany.mockResolvedValue([{
+      id: "doc-2",
+      sourceType: "CURRENT_SEWO",
+      plant: { code: "pl02", name: "Plant Two" },
+      sourceReference: "MAAP-SEWO-2026-001",
+      incidentDate: null,
+      incidentType: null,
+      record: { incidentCode: null, department: null, equipment: null, lessonsLearned: null, evidences: [], causes: [], actions: [] },
+    }]);
+
+    const result = await getTool("get_incident_root_causes", RoleCode.N3_SAFETY).invoke(null, JSON.stringify({ documentId: "doc-2" }));
+
+    expect(result).toMatchObject({ ok: true, data: { incident: { code: "MAAP-SEWO-2026-001" } } });
+  });
+
   it("skips searches that consist of a standalone personal name", async () => {
     const result = await getTool("search_historical_incidents").invoke(null, JSON.stringify({ query: "Ana Silva" }));
 

@@ -1,9 +1,9 @@
 import { IncidentKnowledgeCauseAssessment, IncidentKnowledgeReviewStatus, Prisma } from "@prisma/client";
 import { z } from "zod";
 import { fail, ok } from "@/lib/api";
-import { INCIDENT_KNOWLEDGE_VIEW_ROLES } from "@/lib/incident-knowledge-access";
-import { requirePlantAccess } from "@/lib/rbac/guards";
-import { getPlantByCode } from "@/lib/plant";
+import { canViewIncidentKnowledgeOriginal } from "@/lib/incident-knowledge-access";
+import { requireIncidentKnowledgeReadAccess } from "@/lib/rbac/incident-knowledge";
+import { findPlantByCode } from "@/lib/plant";
 import { prisma } from "@/lib/prisma";
 import { createIncidentKnowledgeEmbeddings } from "@/lib/services/incident-knowledge-index-service";
 import { isStandalonePersonName, sanitizeIncidentKnowledgeEmbeddingText, sanitizeIncidentKnowledgeText } from "@/lib/services/incident-knowledge-privacy";
@@ -68,7 +68,8 @@ function textCondition(value: string) {
 
 export async function GET(request: Request, context: { params: Promise<{ plantCode: string }> }) {
   const { plantCode } = await context.params;
-  const auth = await requirePlantAccess(plantCode, INCIDENT_KNOWLEDGE_VIEW_ROLES);
+  // Search always returns approved, unarchived knowledge of every plant.
+  const auth = await requireIncidentKnowledgeReadAccess();
   if ("error" in auth) return auth.error;
 
   const params = new URL(request.url).searchParams;
@@ -86,7 +87,8 @@ export async function GET(request: Request, context: { params: Promise<{ plantCo
     return fail("SEARCH_TERM_REQUIRED", "Enter a search term or choose at least one filter.", 400);
   }
 
-  const plant = await getPlantByCode(plantCode);
+  const plant = await findPlantByCode(plantCode);
+  if (!plant) return fail("PLANT_NOT_FOUND", "Plant not found", 404);
   const recordWhere: Prisma.IncidentKnowledgeRecordWhereInput = {};
   if (filters.department) recordWhere.department = textCondition(filters.department);
   if (filters.equipment) recordWhere.equipment = textCondition(filters.equipment);
@@ -269,6 +271,9 @@ export async function GET(request: Request, context: { params: Promise<{ plantCo
     return { id, document, semantic, textIndex, score };
   }).sort((left, right) => right.score - left.score).slice(0, filters.limit);
   const maxScore = fused[0]?.score ?? 1;
+  // A historical PDF's reference is its uploaded file name, which can contain
+  // personal names; readers without original access (N3) do not get it.
+  const canViewOriginal = canViewIncidentKnowledgeOriginal(auth.session.user.plantRoles);
 
   const results = fused.flatMap((item) => {
     const document = item.document;
@@ -287,7 +292,7 @@ export async function GET(request: Request, context: { params: Promise<{ plantCo
       sourceType: document.sourceType,
       plantCode: document.plant.code,
       plantName: document.sourceType === "HISTORICAL_PDF" ? "Base transversal" : document.plant.name,
-      incidentCode: record.incidentCode,
+      incidentCode: sanitizeIncidentKnowledgeText(record.incidentCode),
       incidentDate: (record.incidentDate ?? document.incidentDate)?.toISOString().slice(0, 10) ?? null,
       incidentType: sanitizeIncidentKnowledgeText(document.incidentType),
       department: sanitizeIncidentKnowledgeText(record.department),
@@ -314,7 +319,7 @@ export async function GET(request: Request, context: { params: Promise<{ plantCo
       })),
       source: {
         documentId: document.id,
-        reference: sanitizeIncidentKnowledgeText(document.sourceReference),
+        reference: !canViewOriginal && document.sourceType === "HISTORICAL_PDF" ? null : sanitizeIncidentKnowledgeText(document.sourceReference),
         href: `/app/corporate/knowledge-base?documentId=${encodeURIComponent(document.id)}`,
       },
     }];

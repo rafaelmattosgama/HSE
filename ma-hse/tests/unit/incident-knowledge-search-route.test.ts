@@ -6,12 +6,12 @@ const prismaMock = vi.hoisted(() => ({
   incidentKnowledgeDocument: { findMany: vi.fn() },
   $queryRaw: vi.fn(),
 }));
-const authMock = vi.hoisted(() => ({ requirePlantAccess: vi.fn() }));
-const plantMock = vi.hoisted(() => ({ getPlantByCode: vi.fn() }));
+const authMock = vi.hoisted(() => ({ requireIncidentKnowledgeReadAccess: vi.fn() }));
+const plantMock = vi.hoisted(() => ({ findPlantByCode: vi.fn() }));
 const embeddingsMock = vi.hoisted(() => ({ createIncidentKnowledgeEmbeddings: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-vi.mock("@/lib/rbac/guards", () => authMock);
+vi.mock("@/lib/rbac/incident-knowledge", () => authMock);
 vi.mock("@/lib/plant", () => plantMock);
 vi.mock("@/lib/services/incident-knowledge-index-service", () => embeddingsMock);
 
@@ -63,20 +63,20 @@ function makeRequest(query: string) {
 describe("incident knowledge search route", () => {
   afterEach(() => vi.clearAllMocks());
 
-  it("requires plant access before querying knowledge data", async () => {
-    authMock.requirePlantAccess.mockResolvedValue({ error: NextResponse.json({ ok: false }, { status: 403 }) });
+  it("requires Knowledge Base read access before querying knowledge data", async () => {
+    authMock.requireIncidentKnowledgeReadAccess.mockResolvedValue({ error: NextResponse.json({ ok: false }, { status: 403 }) });
 
     const response = await GET(makeRequest("q=container"), { params: Promise.resolve({ plantCode: "MAAP" }) });
 
     if (!response) throw new Error("Expected an access response.");
     expect(response.status).toBe(403);
-    expect(plantMock.getPlantByCode).not.toHaveBeenCalled();
+    expect(plantMock.findPlantByCode).not.toHaveBeenCalled();
     expect(prismaMock.incidentKnowledgeDocument.findMany).not.toHaveBeenCalled();
   });
 
   it("keeps approved text search available when embeddings are unavailable and searches all plants", async () => {
-    authMock.requirePlantAccess.mockResolvedValue({ session: { user: { id: "user-1" } } });
-    plantMock.getPlantByCode.mockResolvedValue({ id: "plant-1" });
+    authMock.requireIncidentKnowledgeReadAccess.mockResolvedValue({ session: { user: { id: "user-1", plantRoles: [{ role: "N0_ADMIN", plantCode: null }] } } });
+    plantMock.findPlantByCode.mockResolvedValue({ id: "plant-1" });
     embeddingsMock.createIncidentKnowledgeEmbeddings.mockRejectedValue(new Error("offline"));
     prismaMock.incidentKnowledgeDocument.findMany.mockResolvedValue([approvedDocument]);
     prismaMock.incidentKnowledgeAudit.create.mockResolvedValue({});
@@ -97,8 +97,8 @@ describe("incident knowledge search route", () => {
   });
 
   it("returns semantically matched approved documents with source pages", async () => {
-    authMock.requirePlantAccess.mockResolvedValue({ session: { user: { id: "user-1" } } });
-    plantMock.getPlantByCode.mockResolvedValue({ id: "plant-1" });
+    authMock.requireIncidentKnowledgeReadAccess.mockResolvedValue({ session: { user: { id: "user-1", plantRoles: [{ role: "N0_ADMIN", plantCode: null }] } } });
+    plantMock.findPlantByCode.mockResolvedValue({ id: "plant-1" });
     embeddingsMock.createIncidentKnowledgeEmbeddings.mockResolvedValue([Array.from({ length: 1536 }, () => 0.01)]);
     prismaMock.$queryRaw.mockResolvedValue([{ documentId: "doc-1", content: "Confirmed cause: structural failure.", pageStart: 4, score: 0.82 }]);
     prismaMock.incidentKnowledgeDocument.findMany
@@ -121,8 +121,8 @@ describe("incident knowledge search route", () => {
   });
 
   it("does not send a standalone person name to the embedding service or include it in audit data", async () => {
-    authMock.requirePlantAccess.mockResolvedValue({ session: { user: { id: "user-1" } } });
-    plantMock.getPlantByCode.mockResolvedValue({ id: "plant-1" });
+    authMock.requireIncidentKnowledgeReadAccess.mockResolvedValue({ session: { user: { id: "user-1", plantRoles: [{ role: "N0_ADMIN", plantCode: null }] } } });
+    plantMock.findPlantByCode.mockResolvedValue({ id: "plant-1" });
     prismaMock.incidentKnowledgeDocument.findMany.mockResolvedValue([]);
     prismaMock.incidentKnowledgeAudit.create.mockResolvedValue({});
 

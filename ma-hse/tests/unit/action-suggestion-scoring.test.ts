@@ -1,7 +1,7 @@
 import { RoleCode } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { canUseActionSuggestions } from "@/lib/action-suggestion-access";
-import { normalizeMeasureText, rankMeasureCandidates, scoreCandidate, smoothedRate, type MeasureCandidate } from "@/lib/action-suggestion-scoring";
+import { APPLIED_MEASURE_STATUS_WEIGHT, normalizeMeasureText, rankMeasureCandidates, scoreCandidate, smoothedRate, type MeasureCandidate } from "@/lib/action-suggestion-scoring";
 
 function candidate(overrides: Partial<MeasureCandidate>): MeasureCandidate {
   return {
@@ -22,6 +22,10 @@ describe("action suggestion scoring", () => {
     expect(scoreCandidate({ similarity: 1, causeMatch: true })).toBeCloseTo(1 * 0.45 + 0.2 + 0.25 * 0.5 + 0.1 * 0.5, 4);
     expect(scoreCandidate({ similarity: 0, causeMatch: false })).toBe(0.175);
     expect(scoreCandidate({ similarity: 2, causeMatch: false, effectiveness: -1 })).toBeCloseTo(0.45 + 0.05, 4);
+  });
+
+  it("weights applied measures by status", () => {
+    expect(APPLIED_MEASURE_STATUS_WEIGHT).toEqual({ CLOSED: 1, ONGOING: 0.8 });
   });
 
   it("normalizes measure text for duplicate detection", () => {

@@ -19,6 +19,7 @@ import {
 import { DEFAULT_NEAR_MISS_TYPE_CODES } from "@/lib/defaults/near-miss-types";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { enqueueActionKnowledgeSync } from "@/lib/services/action-knowledge-queue";
 import { RecordCodeService } from "@/lib/services/record-code-service";
 import { calculateLeaveFields, initialStatusForCommunicationCreation, nextStatusAfterValidation } from "@/lib/services/workflow";
 import { NotificationService } from "@/lib/services/notification-service";
@@ -1086,6 +1087,25 @@ export const CommunicationService = {
       plantId: updated.plantId,
       diff: buildDiff(before as unknown as Record<string, unknown>, updated as unknown as Record<string, unknown>),
     });
+
+    // Action knowledge entries copy the communication description and location.
+    if (
+      before.description !== updated.description
+      || before.areaId !== updated.areaId
+      || before.workstationId !== updated.workstationId
+      || before.type !== updated.type
+    ) {
+      // Never fail the already committed update because of the knowledge sync.
+      try {
+        const linkedActions = await prisma.action.findMany({
+          where: { communicationId: input.communicationId },
+          select: { id: true },
+        });
+        await enqueueActionKnowledgeSync(linkedActions.map((action) => action.id));
+      } catch (error) {
+        logger.warn({ err: error, communicationId: input.communicationId }, "action_knowledge_communication_sync_failed");
+      }
+    }
 
     return updated;
   },

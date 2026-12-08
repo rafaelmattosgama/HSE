@@ -19,6 +19,7 @@ import type { SystemBackupJobData, SystemBackupJobResult } from "@/lib/backup/ba
 import { handleSystemBackup } from "@/jobs/handlers/system-backup";
 import { handleIncidentKnowledgeSewoSync, type IncidentKnowledgeSewoSyncJob } from "@/jobs/handlers/incident-knowledge-sewo-sync";
 import { handleLeaveRecalculation } from "@/jobs/handlers/leave-recalculation";
+import { handleActionKnowledgeSync, type ActionKnowledgeJob } from "@/jobs/handlers/action-knowledge-sync";
 
 const connection = getQueueConnection();
 const scheduledReportQueues: ReadonlySet<string> = new Set([
@@ -44,6 +45,8 @@ const workerMap: [string, (data: unknown) => Promise<void>, number][] = [
   [QUEUE_NAMES.INCIDENT_KNOWLEDGE_INDEX, (data) => handleIncidentKnowledgeIndex(data as IncidentKnowledgeIndexJob), 1],
   [QUEUE_NAMES.INCIDENT_KNOWLEDGE_SEWO_SYNC, (data) => handleIncidentKnowledgeSewoSync(data as IncidentKnowledgeSewoSyncJob), 1],
   [QUEUE_NAMES.LEAVE_RECALCULATION, (data) => handleLeaveRecalculation(data as { plantId: string }).then(() => undefined), 1],
+  // Concurrency 1 keeps syncs of the same action in order (jobs have no fixed id, so duplicates can exist).
+  [QUEUE_NAMES.ACTION_KNOWLEDGE_SYNC, (data) => handleActionKnowledgeSync(data as ActionKnowledgeJob), 1],
 ];
 
 for (const [queueName, handler, concurrency] of workerMap) {

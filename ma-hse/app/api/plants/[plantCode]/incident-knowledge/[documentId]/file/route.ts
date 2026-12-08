@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { IncidentKnowledgeReviewStatus } from "@prisma/client";
 import { fail } from "@/lib/api";
-import { canManageIncidentKnowledge, INCIDENT_KNOWLEDGE_VIEW_ROLES } from "@/lib/incident-knowledge-access";
-import { getPlantByCode } from "@/lib/plant";
+import { canViewIncidentKnowledgeOriginal, canViewUnapprovedIncidentKnowledge } from "@/lib/incident-knowledge-access";
+import { findPlantByCode } from "@/lib/plant";
 import { prisma } from "@/lib/prisma";
-import { requirePlantAccess } from "@/lib/rbac/guards";
+import { requireIncidentKnowledgeReadAccess } from "@/lib/rbac/incident-knowledge";
 import { StorageService } from "@/lib/services/storage-service";
 
 export async function GET(
@@ -12,19 +12,23 @@ export async function GET(
   context: { params: Promise<{ plantCode: string; documentId: string }> },
 ) {
   const { plantCode, documentId } = await context.params;
-  const auth = await requirePlantAccess(plantCode, INCIDENT_KNOWLEDGE_VIEW_ROLES);
+  const auth = await requireIncidentKnowledgeReadAccess();
   if ("error" in auth) return auth.error;
-  if (!canManageIncidentKnowledge(auth.session.user.plantRoles, plantCode)) {
+  if (!canViewIncidentKnowledgeOriginal(auth.session.user.plantRoles)) {
     return fail("FORBIDDEN", "Only HSE reviewers can access original incident PDFs.", 403);
   }
 
-  const plant = await getPlantByCode(plantCode);
+  const plant = await findPlantByCode(plantCode);
+  if (!plant) return fail("PLANT_NOT_FOUND", "Plant not found", 404);
+  const canSeeAll = canViewUnapprovedIncidentKnowledge(auth.session.user.plantRoles, plantCode);
   const document = await prisma.incidentKnowledgeDocument.findFirst({
     where: {
       id: documentId,
       plantId: plant.id,
       archivedAt: null,
-      reviewStatus: { in: [IncidentKnowledgeReviewStatus.PENDING, IncidentKnowledgeReviewStatus.APPROVED, IncidentKnowledgeReviewStatus.REJECTED] },
+      reviewStatus: canSeeAll
+        ? { in: [IncidentKnowledgeReviewStatus.PENDING, IncidentKnowledgeReviewStatus.APPROVED, IncidentKnowledgeReviewStatus.REJECTED] }
+        : IncidentKnowledgeReviewStatus.APPROVED,
     },
     select: { originalFileKey: true, originalFilename: true, reviewStatus: true },
   });

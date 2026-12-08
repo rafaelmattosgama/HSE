@@ -54,6 +54,7 @@ export function buildDrafterSystemPrompt(languageName: string) {
   return [
     "You help a workplace safety team decide corrective and preventive measures.",
     "You receive one current case and a list of measures that were taken in similar past cases across the group's plants.",
+    "Sources labelled 'Applied measure' are actions recorded in other cases without a confirmed root-cause investigation; one marked 'in progress' is not yet completed, so never present it as done or proven effective.",
     "Propose between 2 and 4 concrete measures for the current case, adapted to its location, equipment and event.",
     "Every proposal must be based on one or more of the listed measures and cite their ids in sourceCandidateIds. Never propose anything without a listed source.",
     "Do not invent facts, people, dates or results. Avoid generic measures such as 'give training' unless tied to a specific cause and task.",

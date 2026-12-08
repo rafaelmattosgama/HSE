@@ -74,6 +74,7 @@ model Plant {
   workerCompetenceStates             WorkerCompetenceState[]
   workstations                       Workstation[]
   actionSuggestions                  ActionSuggestion[]
+  actionKnowledgeEntries             ActionKnowledgeEntry[]
 }
 
 model User {
@@ -1451,6 +1452,7 @@ model Action {
   fireEquipmentLinks       FireEquipmentActionLink[]
   incidentKnowledgeActions IncidentKnowledgeAction[]
   suggestion               ActionSuggestion?
+  knowledgeEntry           ActionKnowledgeEntry?
 
   @@unique([plantId, sequenceNumber])
   @@index([plantId, status, dueDate])
@@ -2674,8 +2676,11 @@ model ActionSuggestionSource {
   suggestionId              String
   // No foreign keys into the knowledge base: the S-EWO sync rewrites its rows,
   // so ids and a text snapshot are kept instead.
+  // Applied measures (ActionKnowledgeEntry) keep the action id and status snapshot.
   incidentKnowledgeRecordId String?
   incidentKnowledgeActionId String?
+  sourceActionId            String?
+  sourceActionStatus        ActionStatus?
   sourcePlantId             String
   sourcePlantName           String
   sourceCode                String?
@@ -2686,4 +2691,34 @@ model ActionSuggestionSource {
 
   @@index([suggestionId])
   @@index([incidentKnowledgeActionId])
+  @@index([sourceActionId])
+}
+
+model ActionKnowledgeEntry {
+  id              String                       @id @default(uuid())
+  actionId        String                       @unique
+  plantId         String
+  sourceType      ActionSourceType
+  actionCode      String?
+  status          ActionStatus
+  originLabel     String
+  measureText     String                       @db.Text
+  closureText     String?                      @db.Text
+  contextText     String?                      @db.Text
+  areaName        String?
+  workstationName String?
+  content         String                       @db.Text
+  contentHash     String                       @db.Char(64)
+  embedding       Unsupported("vector(1536)")?
+  embeddingModel  String?
+  indexedAt       DateTime?
+  actionCreatedAt DateTime
+  actionClosedAt  DateTime?
+  createdAt       DateTime                     @default(now())
+  updatedAt       DateTime                     @updatedAt
+  action          Action                       @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  plant           Plant                        @relation(fields: [plantId], references: [id], onDelete: Cascade)
+
+  @@index([plantId, status])
+  @@index([sourceType])
 }
