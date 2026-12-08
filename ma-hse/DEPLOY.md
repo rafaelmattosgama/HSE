@@ -617,7 +617,15 @@ em português (e noutras línguas) continuam a ver exatamente o mesmo texto: o
 script guarda o nome português como tradução manual dos riscos, e os tipos de
 lesão continuam a ser traduzidos por código. Só são renomeadas as linhas que
 ainda têm o nome português por defeito; nomes personalizados não são tocados.
-Os códigos não mudam. Em `/opt/ma-hse`:
+Os códigos não mudam.
+
+O serviço `migrate` corre o script automaticamente em cada deploy
+(`npm run db:catalogs:english -- --apply`, depois das migrações). O log do deploy
+mostra as contagens. O script é idempotente: depois da primeira vez, as
+contagens ficam a 0. Se falhar, o deploy continua e o log mostra
+`AVISO: catalogos base em ingles falharam`, com o erro antes.
+
+Para correr à mão, em `/opt/ma-hse`:
 
 ```bash
 DC="docker compose --env-file .env.production -f docker-compose.prod.yml"
@@ -625,11 +633,9 @@ DC="docker compose --env-file .env.production -f docker-compose.prod.yml"
 # Modo de teste: nao altera nada. Mostra as contagens.
 $DC exec -T app npx tsx scripts/default-catalogs-english.ts
 
-# Rever as contagens. Se estiverem corretas, aplicar:
+# Aplicar:
 $DC exec -T app npx tsx scripts/default-catalogs-english.ts --apply
 ```
-
-O script e idempotente: uma segunda execucao nao altera nada.
 
 ## Nginx Opcional
 
