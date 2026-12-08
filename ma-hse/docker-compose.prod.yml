@@ -140,7 +140,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ["sh", "-lc", "npm run db:repair:pgvector-migration && npm run db:migrate:deploy && npm run db:repair:encoding -- --apply"]
+    # The English default catalogs step is idempotent and must not block a deploy: on failure it only logs a warning.
+    command: ["sh", "-lc", "npm run db:repair:pgvector-migration && npm run db:migrate:deploy && npm run db:repair:encoding -- --apply && (npm run db:catalogs:english -- --apply || echo 'AVISO: catalogos base em ingles falharam; ver o erro acima.')"]
 
   scheduler:
     image: ma-hse-app

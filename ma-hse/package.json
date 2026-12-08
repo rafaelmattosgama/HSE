@@ -23,6 +23,7 @@
     "db:repair:encoding": "node scripts/repair-db-mojibake.mjs",
     "db:repair:pgvector-migration": "node scripts/repair-failed-pgvector-migration.mjs",
     "db:backfill-master-data-translations": "tsx scripts/backfill-master-data-translations.ts",
+    "db:catalogs:english": "tsx scripts/default-catalogs-english.ts",
     "knowledge:resync-sewo": "tsx scripts/resync-sewo-knowledge.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
