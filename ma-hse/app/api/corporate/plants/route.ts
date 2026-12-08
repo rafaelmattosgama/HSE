@@ -131,8 +131,8 @@ async function ensurePlantDefaults(plantId: string) {
     for (const row of DEFAULT_MASTER_DATA.riskThemes) {
       await tx.riskTheme.upsert({
         where: { plantId_code: { plantId, code: row.code } },
-        update: { category: row.category, name: row.name, sourceLanguage: "pt", categorySourceLanguage: "en", isActive: true },
-        create: { plantId, ...row, sourceLanguage: "pt", categorySourceLanguage: "en" },
+        update: { category: row.category, name: row.name, sourceLanguage: "en", categorySourceLanguage: "en", isActive: true },
+        create: { plantId, ...row, sourceLanguage: "en", categorySourceLanguage: "en" },
       });
     }
 

@@ -270,7 +270,7 @@ export function ProfessionalRisksManager({
               value={name}
               onChange={(event) => setName(event.target.value)}
               className="h-10 w-full rounded-[10px] border border-slate-300 px-3 text-sm"
-              placeholder="Esmagamento"
+              placeholder="Crushing"
               required
             />
           </label>

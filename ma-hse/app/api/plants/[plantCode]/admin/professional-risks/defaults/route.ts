@@ -26,7 +26,7 @@ export async function POST(_request: Request, context: { params: Promise<{ plant
         update: {
           category: risk.category,
           name: risk.name,
-          sourceLanguage: "pt",
+          sourceLanguage: "en",
           categorySourceLanguage: "en",
           isActive: true,
         },
@@ -35,7 +35,7 @@ export async function POST(_request: Request, context: { params: Promise<{ plant
           code: risk.code,
           category: risk.category,
           name: risk.name,
-          sourceLanguage: "pt",
+          sourceLanguage: "en",
           categorySourceLanguage: "en",
         },
       }),

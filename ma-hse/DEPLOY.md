@@ -609,6 +609,28 @@ $DC exec -T app npx tsx scripts/action-knowledge-backfill.ts --apply
 4. `OPENAI_API_KEY` tem de estar definida. Sem ela, as medidas so tem pesquisa
    por texto.
 
+## Catálogos base em inglês (riscos profissionais e tipos de lesão)
+
+Os 54 riscos profissionais e os 59 tipos de lesão por defeito passam a ter o
+texto base (guardado) em inglês, como os restantes catálogos base. Os utilizadores
+em português (e noutras línguas) continuam a ver exatamente o mesmo texto: o
+script guarda o nome português como tradução manual dos riscos, e os tipos de
+lesão continuam a ser traduzidos por código. Só são renomeadas as linhas que
+ainda têm o nome português por defeito; nomes personalizados não são tocados.
+Os códigos não mudam. Em `/opt/ma-hse`:
+
+```bash
+DC="docker compose --env-file .env.production -f docker-compose.prod.yml"
+
+# Modo de teste: nao altera nada. Mostra as contagens.
+$DC exec -T app npx tsx scripts/default-catalogs-english.ts
+
+# Rever as contagens. Se estiverem corretas, aplicar:
+$DC exec -T app npx tsx scripts/default-catalogs-english.ts --apply
+```
+
+O script e idempotente: uma segunda execucao nao altera nada.
+
 ## Nginx Opcional
 
 Se usares Nginx/HTTPS, podes manter a porta `3004` apenas local alterando o

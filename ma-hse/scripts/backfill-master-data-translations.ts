@@ -67,7 +67,7 @@ async function preserveKnownDefaultRiskLanguages(entityType: MasterDataEntityTyp
   await prisma.riskTheme.update({
     where: { id: entityId },
     data: {
-      sourceLanguage: risk.sourceLanguage ?? "pt",
+      sourceLanguage: risk.sourceLanguage ?? "en",
       categorySourceLanguage: risk.categorySourceLanguage ?? "en",
     },
   });
