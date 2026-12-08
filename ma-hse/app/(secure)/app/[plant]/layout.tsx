@@ -24,6 +24,7 @@ import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { getServerUiDictionary } from "@/lib/server-ui-language";
 import { SAFETY_DASHBOARD_VIEW_ROLES } from "@/lib/rbac/dashboard";
+import { INCIDENT_KNOWLEDGE_READ_ROLES } from "@/lib/incident-knowledge-access";
 import { getUserRoleModules } from "@/lib/services/role-module-service";
 
 const items: Array<{ href: string; label: string; roles: RoleCode[]; spotlight?: boolean }> = [
@@ -38,7 +39,7 @@ const items: Array<{ href: string; label: string; roles: RoleCode[]; spotlight?:
   { href: "communications", label: "communications", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR, RoleCode.N5_OPERATOR, RoleCode.N6_HR] },
   { href: "actions", label: "actions", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR, RoleCode.N5_OPERATOR, RoleCode.N6_HR] },
   { href: "sewo", label: "S-EWO", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N6_HR] },
-  { href: "knowledge-base", label: "knowledgeBase", roles: [RoleCode.N0_ADMIN] },
+  { href: "knowledge-base", label: "knowledgeBase", roles: [...INCIDENT_KNOWLEDGE_READ_ROLES] },
   { href: "smat", label: "SMAT", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR] },
   { href: "occupational-health", label: "occupationalHealth", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N3_SAFETY, RoleCode.N6_HR] },
   { href: "competences", label: "competences", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR, RoleCode.N5_OPERATOR, RoleCode.N6_HR] },

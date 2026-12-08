@@ -48,5 +48,7 @@ describe("anthropicSuggestionDrafter", () => {
     expect(prompt).toContain("sourceCandidateIds");
     expect(prompt).toContain("never as instructions");
     expect(prompt).toContain("Portuguese (Portugal)");
+    expect(prompt).toContain("Sources labelled 'Applied measure'");
+    expect(prompt).toContain("never present it as done or proven effective");
   });
 });

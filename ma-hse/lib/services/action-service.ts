@@ -4,6 +4,7 @@ import { buildDiff, writeAuditLog } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { ActionAlertService } from "@/lib/services/action-alert-service";
+import { enqueueActionKnowledgeSync } from "@/lib/services/action-knowledge-queue";
 import { isCommunicationLinkableStatus } from "@/lib/communication-status";
 import { CommunicationService } from "@/lib/services/communication-service";
 import { getSlaConfig } from "@/lib/services/parameter-service";
@@ -276,6 +277,8 @@ export const ActionService = {
       sewoId: action.sewoId,
     });
 
+    await enqueueActionKnowledgeSync([action.id]);
+
     if (!reusedExistingAction) {
       void this.notifyAssignees(action.id);
     }
@@ -389,6 +392,8 @@ export const ActionService = {
       sewoId: action.sewoId,
     });
 
+    await enqueueActionKnowledgeSync([input.actionId]);
+
     return action;
   },
 
@@ -444,6 +449,8 @@ export const ActionService = {
     });
 
     await this.syncParentStatuses({ actionId: input.actionId, communicationId: before.communicationId, sewoId: before.sewoId });
+    await enqueueActionKnowledgeSync([input.actionId]);
+
     return result;
   },
 
@@ -501,6 +508,8 @@ export const ActionService = {
         },
       });
     }
+
+    await enqueueActionKnowledgeSync([input.actionId]);
 
     return action;
   },
@@ -569,6 +578,8 @@ export const ActionService = {
       communicationId: action.communicationId,
       sewoId: action.sewoId,
     });
+
+    await enqueueActionKnowledgeSync([input.actionId]);
 
     return action;
   },

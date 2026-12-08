@@ -1,3 +1,6 @@
+import type { ActionStatus } from "@prisma/client";
+
+export const APPLIED_MEASURE_STATUS_WEIGHT = { CLOSED: 1, ONGOING: 0.8 } as const;
 export const SUGGESTION_WEIGHTS = { similarity: 0.45, causeMatch: 0.2, effectiveness: 0.25, adoption: 0.1 } as const;
 export const NEUTRAL_RATE = 0.5;
 
@@ -29,8 +32,8 @@ export function normalizeMeasureText(value: string) {
 }
 
 export type MeasureCandidate = {
-  id: string;               // IncidentKnowledgeAction.id
-  recordId: string;         // IncidentKnowledgeRecord.id
+  id: string;               // IncidentKnowledgeAction.id for KB measures, or "applied-<Action.id>" for applied measures
+  recordId: string | null;  // IncidentKnowledgeRecord.id; null for applied measures
   measure: string;          // sanitized measure text
   actionType: string | null;
   sourcePlantId: string;
@@ -39,6 +42,8 @@ export type MeasureCandidate = {
   similarity: number;       // 0-1 (0 when found only by cause)
   matchedCauseCode: string | null;
   score: number;
+  sourceActionId?: string | null;
+  sourceActionStatus?: ActionStatus | null;
 };
 
 export function rankMeasureCandidates(candidates: MeasureCandidate[], limit: number) {

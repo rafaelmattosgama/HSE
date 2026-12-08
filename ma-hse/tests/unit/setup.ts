@@ -37,3 +37,7 @@ vi.mock("@/lib/backup/platform-flags", () => ({
   enableOutboundEmail: vi.fn(async () => undefined),
   getOutboundEmailBlock: vi.fn(async () => null),
 }));
+vi.mock("@/lib/services/action-knowledge-queue", () => ({
+  enqueueActionKnowledgeSync: vi.fn(async () => undefined),
+  buildActionKnowledgeJobs: vi.fn(() => []),
+}));

@@ -33,7 +33,7 @@ describe("propose_actions agent tool", () => {
     prismaMock.prisma.sEWO.findFirst.mockResolvedValue({ id: "sewo-1" });
     serviceMock.generateActionSuggestions.mockResolvedValue({
       notice: null,
-      suggestions: [{ id: "sug-1", title: "Install guard", description: "Fit a guard.", category: "CORRECTIVE", rationale: "Worked.", status: "PENDING", sources: [{ sourceCode: "S-9", sourcePlantName: "Plant 2", measureText: "Guard", similarity: 0.8, matchedCause: true }] }],
+      suggestions: [{ id: "sug-1", title: "Install guard", description: "Fit a guard.", category: "CORRECTIVE", rationale: "Worked.", status: "PENDING", sources: [{ sourceCode: "S-9", sourcePlantName: "Plant 2", measureText: "Guard", similarity: 0.8, matchedCause: true, appliedStatus: "ONGOING" }] }],
     });
 
     const result = await tool(ctx()).invoke(null, JSON.stringify({ sewoId: "S-2026-1" }));
@@ -45,7 +45,7 @@ describe("propose_actions agent tool", () => {
     expect(serviceMock.generateActionSuggestions).toHaveBeenCalledWith(expect.objectContaining({
       plantId: "plant-1", actorUserId: "user-1", target: { sewoId: "sewo-1" }, trigger: "AGENT",
     }));
-    expect(result).toMatchObject({ ok: true, data: { pageUrl: "/app/pl01/sewo?sewoId=sewo-1", suggestions: [{ title: "Install guard" }] } });
+    expect(result).toMatchObject({ ok: true, data: { pageUrl: "/app/pl01/sewo?sewoId=sewo-1", suggestions: [{ title: "Install guard", sources: [{ code: "S-9", plant: "Plant 2", sameCause: true, appliedStatus: "ONGOING" }] }] } });
   });
 
   it("is not available to N5", async () => {

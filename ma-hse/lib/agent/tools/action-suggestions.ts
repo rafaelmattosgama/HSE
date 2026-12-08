@@ -73,6 +73,7 @@ export function createActionSuggestionTools(ctx: AgentToolContext) {
                       plant: source.sourcePlantName || null,
                       measure: source.measureText,
                       sameCause: source.matchedCause,
+                      appliedStatus: source.appliedStatus ?? null,
                     })),
                   })),
               };

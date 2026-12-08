@@ -46,6 +46,18 @@ describe("ActionSuggestionsPanel", () => {
     expect(await screen.findByRole("link", { name: "Open action" })).toBeTruthy();
   });
 
+  it("labels applied-measure sources with their status", async () => {
+    const applied = { ...pending, sources: [{ sourceCode: "AC-7", sourcePlantName: "Plant 3", measureText: "Add a light curtain", similarity: 0.6, matchedCause: false, appliedStatus: "CLOSED" }] };
+    vi.mocked(fetch).mockResolvedValueOnce(json({ ok: true, data: [applied] }));
+    render(createElement(ActionSuggestionsPanel, { plantCode: "pl01", target: { sewoId: SEWO_ID }, owners: [], locale: "en" }));
+    expect(await screen.findByText(/Applied measure \(closed\) · Plant 3 · AC-7/)).toBeTruthy();
+    cleanup();
+
+    vi.mocked(fetch).mockResolvedValueOnce(json({ ok: true, data: [applied] }));
+    render(createElement(ActionSuggestionsPanel, { plantCode: "pl01", target: { sewoId: SEWO_ID }, owners: [], locale: "pt" }));
+    expect(await screen.findByText(/Medida aplicada \(fechada\) · Plant 3 · AC-7/)).toBeTruthy();
+  });
+
   it("shows the notice when there are no similar cases", async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(json({ ok: true, data: [] }))

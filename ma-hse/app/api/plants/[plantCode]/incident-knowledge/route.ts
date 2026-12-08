@@ -5,11 +5,17 @@ import {
   IncidentKnowledgeSourceType,
 } from "@prisma/client";
 import { fail, ok } from "@/lib/api";
-import { canManageIncidentKnowledge, canViewUnapprovedIncidentKnowledge, INCIDENT_KNOWLEDGE_VIEW_ROLES } from "@/lib/incident-knowledge-access";
+import {
+  canManageIncidentKnowledge,
+  canViewIncidentKnowledgeOriginal,
+  canViewUnapprovedIncidentKnowledge,
+  INCIDENT_KNOWLEDGE_VIEW_ROLES,
+} from "@/lib/incident-knowledge-access";
 import { logger } from "@/lib/logger";
-import { getPlantByCode } from "@/lib/plant";
+import { findPlantByCode, getPlantByCode } from "@/lib/plant";
 import { prisma } from "@/lib/prisma";
 import { requirePlantAccess } from "@/lib/rbac/guards";
+import { requireIncidentKnowledgeReadAccess } from "@/lib/rbac/incident-knowledge";
 import { incidentKnowledgeExtractionQueue } from "@/jobs/queues";
 import { StorageService } from "@/lib/services/storage-service";
 import { getIncidentPdfSha256, validateIncidentPdfBuffer } from "@/lib/services/incident-knowledge-pdf-service";
@@ -31,10 +37,11 @@ function safeFileName(fileName: string) {
 
 export async function GET(request: Request, context: { params: Promise<{ plantCode: string }> }) {
   const { plantCode } = await context.params;
-  const auth = await requirePlantAccess(plantCode, INCIDENT_KNOWLEDGE_VIEW_ROLES);
+  const auth = await requireIncidentKnowledgeReadAccess();
   if ("error" in auth) return auth.error;
 
-  const plant = await getPlantByCode(plantCode);
+  const plant = await findPlantByCode(plantCode);
+  if (!plant) return fail("PLANT_NOT_FOUND", "Plant not found", 404);
   const canSeeAll = canViewUnapprovedIncidentKnowledge(auth.session.user.plantRoles, plantCode);
   const params = new URL(request.url).searchParams;
   const search = params.get("q")?.trim().slice(0, 120);
@@ -85,14 +92,22 @@ export async function GET(request: Request, context: { params: Promise<{ plantCo
   });
 
   const canManage = canManageIncidentKnowledge(auth.session.user.plantRoles, plantCode);
+  const canViewOriginal = canViewIncidentKnowledgeOriginal(auth.session.user.plantRoles);
+  // Uploaded file names (also the reference of historical PDFs) can contain
+  // personal names, so readers without the original PDF do not get them.
+  const hidesFileName = (sourceType: IncidentKnowledgeSourceType) => !canViewOriginal && sourceType === IncidentKnowledgeSourceType.HISTORICAL_PDF;
   const visibleDocuments = canManage ? documents : documents.map((document) => ({
     ...document,
-    sourceReference: sanitizeIncidentKnowledgeText(document.sourceReference),
-    originalFilename: sanitizeIncidentKnowledgeText(document.originalFilename),
-    lastError: sanitizeIncidentKnowledgeText(document.lastError),
-    reviewComment: sanitizeIncidentKnowledgeText(document.reviewComment),
+    sourceReference: hidesFileName(document.sourceType) ? null : sanitizeIncidentKnowledgeText(document.sourceReference),
+    originalFilename: canViewOriginal ? sanitizeIncidentKnowledgeText(document.originalFilename) : null,
+    incidentType: sanitizeIncidentKnowledgeText(document.incidentType),
+    // Extraction errors and review notes stay with the N0 reviewers.
+    lastError: null,
+    reviewComment: null,
     record: document.record ? {
       ...document.record,
+      incidentCode: sanitizeIncidentKnowledgeText(document.record.incidentCode),
+      department: sanitizeIncidentKnowledgeText(document.record.department),
       occurrenceDescription: sanitizeIncidentKnowledgeText(document.record.occurrenceDescription),
     } : null,
   }));

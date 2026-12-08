@@ -190,6 +190,7 @@ export function IncidentKnowledgeWorkspace({
   storagePlantCode,
   locale,
   canManage,
+  canViewOriginal,
   initialDocumentId,
   initialDocumentPlantCode,
 }: {
@@ -197,6 +198,8 @@ export function IncidentKnowledgeWorkspace({
   storagePlantCode: string;
   locale: string;
   canManage: boolean;
+  // Original PDFs are N0/N1 only; the file API refuses everyone else.
+  canViewOriginal: boolean;
   initialDocumentId: string | null;
   initialDocumentPlantCode: string;
 }) {
@@ -514,7 +517,11 @@ export function IncidentKnowledgeWorkspace({
     <main className="space-y-5">
       <header data-onboarding="knowledge-base" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h1 className="text-xl font-bold text-slate-900">{t.title}</h1><p className="mt-1 text-sm text-slate-500">{locale === "pt" ? "N0 · Base transversal a todas as plantas" : "N0 · Shared across all plants"}</p><p className="mt-2 text-sm text-slate-600">{t.subtitle}</p></div>
+          <div><h1 className="text-xl font-bold text-slate-900">{t.title}</h1><p className="mt-1 text-sm text-slate-500">{canManage
+            ? locale === "pt" ? "N0 · Base transversal a todas as plantas" : "N0 · Shared across all plants"
+            : locale === "pt" ? "Consulta · Base transversal a todas as plantas do grupo" : "Read-only · Shared across all plants in the group"}</p><p className="mt-2 text-sm text-slate-600">{canManage
+            ? t.subtitle
+            : locale === "pt" ? "Consulte as ocorrências aprovadas de todas as plantas, com causas, ações e lições aprendidas." : "Browse approved incidents from every plant, with their causes, actions and lessons learned."}</p></div>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{t.files}: {documents.length}{hasMoreDocuments ? "+" : ""}</span>
         </div>
         {canManage ? <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3">
@@ -566,7 +573,7 @@ export function IncidentKnowledgeWorkspace({
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           {!detail ? <div className="flex min-h-96 items-center justify-center text-sm text-slate-500">{documents.length ? t.loading : emptyMessage}</div> : <>
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div className="min-w-0"><h2 className="truncate font-semibold text-slate-900">{activeDocument?.record?.incidentCode || detail.sourceReference || detail.originalFilename || t.document}</h2><p className="mt-1 text-sm text-slate-500">{detail.sourceType === "HISTORICAL_PDF" ? globalOriginLabel : `${activeDocument?.plantName || activePlant?.name} · ${activeDocument?.plantCode || activePlantCode}`} · {detail.originalFilename}</p></div>
+              <div className="min-w-0"><h2 className="truncate font-semibold text-slate-900">{activeDocument?.record?.incidentCode || detail.sourceReference || detail.originalFilename || t.document}</h2><p className="mt-1 text-sm text-slate-500">{detail.sourceType === "HISTORICAL_PDF" ? globalOriginLabel : `${activeDocument?.plantName || activePlant?.name} · ${activeDocument?.plantCode || activePlantCode}`}{detail.originalFilename ? ` · ${detail.originalFilename}` : null}</p></div>
               <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">{statusLabel(detail.extractionStatus)}</span>
             </div>
             {detail.lastError ? <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{detail.lastError}</p> : null}
@@ -582,7 +589,7 @@ export function IncidentKnowledgeWorkspace({
             <div className="mt-4 grid min-w-0 gap-4 2xl:grid-cols-2">
               <section className="min-w-0">
                 <h3 className="mb-2 text-sm font-semibold text-slate-800">{t.pdf}</h3>
-                {canManage ? <iframe title={t.pdf} src={`${base}/${encodeURIComponent(detail.id)}/file`} className="h-[70vh] min-h-[38rem] w-full rounded-lg border border-slate-300 bg-slate-100" /> : <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-slate-300 text-sm text-slate-500">{t.noPdf}</div>}
+                {canViewOriginal ? <iframe title={t.pdf} src={`${base}/${encodeURIComponent(detail.id)}/file`} className="h-[70vh] min-h-[38rem] w-full rounded-lg border border-slate-300 bg-slate-100" /> : <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-slate-300 text-sm text-slate-500">{t.noPdf}</div>}
               </section>
 
               <section className="min-w-0 space-y-4 2xl:max-h-[70vh] 2xl:overflow-y-auto 2xl:pr-2">

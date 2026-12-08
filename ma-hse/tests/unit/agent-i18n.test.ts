@@ -10,7 +10,7 @@ import {
 import type { AgentToolContext } from "@/lib/agent/permissions";
 import { locales } from "@/lib/i18n/routing";
 
-function context(language: string): AgentToolContext {
+function context(language: string, role: RoleCode = RoleCode.N3_SAFETY): AgentToolContext {
   return {
     session: {
       user: {
@@ -20,14 +20,14 @@ function context(language: string): AgentToolContext {
         image: null,
         language,
         mustChangePassword: false,
-        plantRoles: [{ plantId: "plant-1", plantCode: "de01", role: RoleCode.N3_SAFETY, canSeeClinical: true }],
+        plantRoles: [{ plantId: "plant-1", plantCode: "de01", role, canSeeClinical: true }],
       },
       expires: "2099-01-01T00:00:00.000Z",
     },
     userId: "user-1",
     plantId: "plant-1",
     plantCode: "de01",
-    role: RoleCode.N3_SAFETY,
+    role,
   };
 }
 
@@ -65,6 +65,19 @@ describe("internal agent language", () => {
     const agent = createInternalHseAgent(context("pt"), "qwen3:1.7b", "LIST_OPEN_ACTIONS");
 
     expect(agent.tools.map((agentTool) => agentTool.name)).toEqual(["list_actions"]);
+  });
+
+  it("registers find_applied_measures only for roles that may use it and includes it in the historical scope", () => {
+    const names = (role: RoleCode) => createInternalHseAgent(context("en", role)).tools.map((agentTool) => agentTool.name);
+    expect(names(RoleCode.N3_SAFETY)).toContain("find_applied_measures");
+    expect(names(RoleCode.N2_PLANT_MANAGER)).not.toContain("find_applied_measures");
+    expect(createInternalHseAgent(context("en"), "qwen3:1.7b", "HISTORICAL_KNOWLEDGE").tools.map((agentTool) => agentTool.name)).toContain("find_applied_measures");
+  });
+
+  it("tells the agent how to present applied measures", () => {
+    const instructions = String(createInternalHseAgent(context("en")).instructions);
+    expect(instructions).toContain("find_applied_measures returns actions recorded in other cases");
+    expect(instructions).toContain("when a source has appliedStatus");
   });
 
   it("normalizes regional variants and localizes known API errors", () => {

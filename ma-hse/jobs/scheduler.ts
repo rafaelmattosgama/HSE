@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { prisma } from "@/lib/prisma";
 import {
+  actionKnowledgeSyncQueue,
   actionsOverdueQueue,
   alertsRepetitiveQueue,
   competenceExpiryQueue,
@@ -40,6 +41,16 @@ async function upsertPlantJobs() {
   }, {
     name: "annual-report",
     data: { scope: "CORPORATE" },
+  });
+
+  // Global task (not per plant): re-queue applied measures whose knowledge entry drifted.
+  await actionKnowledgeSyncQueue.upsertJobScheduler("action-knowledge-reconcile", {
+    pattern: "0 3 * * *",
+    tz: "UTC",
+  }, {
+    name: "reconcile",
+    data: { reconcile: true },
+    opts: { attempts: 3, backoff: { type: "exponential", delay: 60_000 } },
   });
 
   for (const plant of plants) {
