@@ -3,7 +3,9 @@ import { ActionStatus, CommunicationStatus, CommunicationType } from "@prisma/cl
 import { createRandom } from "../../prisma/demo-data/random";
 import { DEMO_WORKERS } from "../../prisma/demo-data/people";
 import { buildDemoHistory } from "../../prisma/demo-data/history";
-import { COMPETENCE_TYPE_EN, RISK_THEME_EN } from "../../prisma/demo-data/master-data-en";
+import { COMPETENCE_TYPE_EN } from "../../prisma/demo-data/master-data-en";
+import { DEFAULT_INJURY_TYPES } from "@/lib/defaults/injury-types";
+import { DEFAULT_PROFESSIONAL_RISKS } from "@/lib/defaults/professional-risks";
 import { DEMO_ACCOUNTS, DEMO_PLANTS } from "@/lib/demo-mode";
 
 const now = new Date("2026-11-18T10:00:00Z");
@@ -51,7 +53,8 @@ describe("demo data generators", () => {
     const texts = [
       ...history.communications.map((c) => c.description),
       ...history.actions.map((a) => a.title),
-      ...Object.values(RISK_THEME_EN),
+      ...DEFAULT_PROFESSIONAL_RISKS.map((risk) => risk.name),
+      ...DEFAULT_INJURY_TYPES,
       ...Object.values(COMPETENCE_TYPE_EN),
       ...DEMO_PLANTS.map((plant) => plant.name),
       ...DEMO_ACCOUNTS.map((account) => account.name),

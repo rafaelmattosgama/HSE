@@ -31,7 +31,7 @@ export async function ensureDefaultProfessionalRisks(plantId: string) {
         update: {
           category: risk.category,
           name: risk.name,
-          sourceLanguage: "pt",
+          sourceLanguage: "en",
           categorySourceLanguage: "en",
           isActive: true,
         },
@@ -40,7 +40,7 @@ export async function ensureDefaultProfessionalRisks(plantId: string) {
           code: risk.code,
           category: risk.category,
           name: risk.name,
-          sourceLanguage: "pt",
+          sourceLanguage: "en",
           categorySourceLanguage: "en",
         },
       }),
