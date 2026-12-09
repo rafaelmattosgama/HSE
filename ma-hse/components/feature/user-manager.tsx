@@ -361,11 +361,9 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
               {assignedPlant.name}
             </label>)}</div>
           </fieldset> : null}
-          <input type="password" required={Boolean(endpoint && !editingUserId)} value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" placeholder={editingUserId ? labels.users.newPasswordPlaceholder : labels.users.passwordPlaceholder} />
+          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" placeholder={editingUserId ? labels.users.newPasswordPlaceholder : labels.users.passwordPlaceholder} />
           <p className="text-xs text-slate-500 md:col-span-2">
-            {editingUserId
-              ? labels.users.keepPasswordHelp
-              : endpoint ? labels.initialPasswordHelp : labels.users.generatedPasswordHelp}
+            {editingUserId ? labels.users.keepPasswordHelp : labels.users.generatedPasswordHelp}
           </p>
 
           <label className="flex items-center gap-2 text-sm text-slate-700">

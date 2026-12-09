@@ -1,0 +1,45 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+(node:26648) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Error: Missing lock for job repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790701200000. moveToFinished
+    at Scripts.finishedErrors (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:1865:17)
+    at Scripts.moveToFinished (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:855:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\job.ts:747:24)
+    at async Worker.handleCompleted (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1101:25)
+    at async Worker.retryIfFailed (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1409:16)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1027:18) {
+  code: -2
+}
+Error: Missing lock for job repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790701200000. moveToFinished
+    at Scripts.finishedErrors (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:1865:17)
+    at Scripts.moveToFinished (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:855:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\job.ts:871:20)
+    at async Worker.handleFailed (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1152:22)
+    at async Worker.retryIfFailed (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1409:16)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1045:26) {
+  code: -2
+}
+Error: Missing lock for job repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790701200000. moveToFinished
+    at Scripts.finishedErrors (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:1865:17)
+    at Scripts.moveToFinished (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:855:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\job.ts:747:24)
+    at async Worker.handleCompleted (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1101:25)
+    at async Worker.retryIfFailed (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1409:16)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1027:18) {
+  code: -2
+}
+Error: Missing lock for job repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790701200000. moveToFinished
+    at Scripts.finishedErrors (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:1865:17)
+    at Scripts.moveToFinished (C:\HSE\ma-hse\node_modules\bullmq\src\classes\scripts.ts:855:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\job.ts:871:20)
+    at async Worker.handleFailed (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1152:22)
+    at async Worker.retryIfFailed (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1409:16)
+    at async <anonymous> (C:\HSE\ma-hse\node_modules\bullmq\src\classes\worker.ts:1045:26) {
+  code: -2
+}

@@ -1,0 +1,242 @@
+<div id="hse-safety-proposal" aria-label="Proposta do dashboard de segurança">
+  <style>
+    #hse-safety-proposal { --hse-bg:light-dark(#f3f5fa,#101723); --hse-panel:light-dark(#ffffff,#192333); --hse-ink:light-dark(#14233e,#e6edf8); --hse-muted:light-dark(#596981,#a8b6cc); --hse-line:light-dark(#dce3ee,#344259); --hse-brand:light-dark(#002663,#aecaff); --hse-soft:light-dark(#eaf0fb,#243653); --hse-warn:light-dark(#9b4b15,#ffbf89); --hse-warning-bg:light-dark(#fff3e8,#392b22); color:var(--hse-ink); background:var(--hse-bg); font:14px/1.45 'Segoe UI',Arial,sans-serif; border-radius:14px; overflow:clip; color-scheme:light dark; }
+    #hse-safety-proposal * { box-sizing:border-box; }
+    #hse-safety-proposal h1,#hse-safety-proposal h2,#hse-safety-proposal h3,#hse-safety-proposal p { margin:0; }
+    #hse-safety-proposal button,#hse-safety-proposal select { font:inherit; color:inherit; }
+    #hse-safety-proposal button { cursor:pointer; }
+    #hse-safety-proposal button:focus-visible,#hse-safety-proposal select:focus-visible { outline:3px solid var(--hse-brand); outline-offset:3px; }
+    #hse-safety-proposal [hidden] { display:none !important; }
+    #hse-safety-proposal .hse-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 22px; background:var(--hse-panel); border-bottom:1px solid var(--hse-line); flex-wrap:wrap; }
+    #hse-safety-proposal .hse-logo { color:var(--hse-brand); font-size:18px; font-weight:600; letter-spacing:-.4px; display:flex; align-items:center; gap:9px; }
+    #hse-safety-proposal .hse-monogram { background:var(--hse-brand); color:var(--hse-panel); padding:5px 7px; border-radius:7px; font-size:15px; letter-spacing:-1px; }
+    #hse-safety-proposal .hse-meta { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--hse-muted); }
+    #hse-safety-proposal .hse-badge { display:inline-flex; align-items:center; gap:5px; background:var(--hse-soft); color:var(--hse-brand); padding:4px 9px; border-radius:6px; font-size:12px; font-weight:500; }
+    #hse-safety-proposal .hse-shell { display:grid; grid-template-columns:148px minmax(0,1fr); }
+    #hse-safety-proposal .hse-sidebar { background:var(--hse-panel); border-right:1px solid var(--hse-line); padding:23px 12px; }
+    #hse-safety-proposal .hse-sidebar-label { margin:0 9px 13px; font-size:11px; color:var(--hse-muted); letter-spacing:1.4px; text-transform:uppercase; }
+    #hse-safety-proposal .hse-nav-item { display:flex; align-items:center; gap:8px; padding:11px 9px; margin:3px 0; color:var(--hse-muted); font-size:12px; border-radius:7px; }
+    #hse-safety-proposal .hse-nav-item svg { flex:none; width:16px; height:16px; }
+    #hse-safety-proposal .hse-nav-current { background:var(--hse-soft); color:var(--hse-brand); font-weight:600; }
+    #hse-safety-proposal .hse-main { padding:24px; min-width:0; }
+    #hse-safety-proposal .hse-page-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+    #hse-safety-proposal .hse-eyebrow { font-size:11px; letter-spacing:1.2px; color:var(--hse-muted); text-transform:uppercase; margin-bottom:5px; }
+    #hse-safety-proposal h1 { font-size:25px; font-weight:600; letter-spacing:-.7px; }
+    #hse-safety-proposal .hse-subtitle { color:var(--hse-muted); font-size:12px; margin-top:4px; }
+    #hse-safety-proposal .hse-period { display:flex; align-items:center; gap:7px; border:1px solid var(--hse-line); background:var(--hse-panel); border-radius:8px; padding:9px 12px; font-size:12px; }
+    #hse-safety-proposal .hse-section-title { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    #hse-safety-proposal h2 { font-size:15px; font-weight:600; letter-spacing:-.2px; }
+    #hse-safety-proposal .hse-scope { color:var(--hse-muted); font-size:12px; display:flex; gap:5px; align-items:center; }
+    #hse-safety-proposal .hse-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; }
+    #hse-safety-proposal .hse-kpi { padding:14px 12px; background:var(--hse-panel); border:1px solid var(--hse-line); border-radius:10px; min-width:0; }
+    #hse-safety-proposal .hse-kpi-label { font-size:12px; color:var(--hse-muted); min-height:35px; }
+    #hse-safety-proposal .hse-kpi-value { font-size:27px; font-weight:600; letter-spacing:-.6px; line-height:1.25; margin:5px 0; font-variant-numeric:tabular-nums; }
+    #hse-safety-proposal .hse-kpi-note { font-size:11px; color:var(--hse-muted); }
+    #hse-safety-proposal .hse-attention { background:var(--hse-warning-bg); }
+    #hse-safety-proposal .hse-attention .hse-kpi-value { color:var(--hse-warn); }
+    #hse-safety-proposal .hse-days { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 20px; padding:13px 2px 20px; font-size:12px; color:var(--hse-muted); }
+    #hse-safety-proposal .hse-days strong { color:var(--hse-brand); font-size:18px; font-weight:600; margin-right:4px; font-variant-numeric:tabular-nums; }
+    #hse-safety-proposal .hse-filter { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:18px 0; border-top:1px solid var(--hse-line); }
+    #hse-safety-proposal .hse-field { display:grid; gap:4px; font-size:11px; color:var(--hse-muted); min-width:200px; max-width:100%; }
+    #hse-safety-proposal select { border:1px solid var(--hse-line); background:var(--hse-panel); padding:8px 32px 8px 10px; border-radius:7px; color:var(--hse-ink); min-width:0; width:100%; font-size:13px; }
+    #hse-safety-proposal .hse-analysis { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); align-items:start; gap:14px; }
+    #hse-safety-proposal .hse-panel { background:var(--hse-panel); border:1px solid var(--hse-line); border-radius:12px; padding:18px; min-width:0; }
+    #hse-safety-proposal .hse-panel-heading { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    #hse-safety-proposal h3 { font-size:14px; font-weight:600; }
+    #hse-safety-proposal .hse-small { font-size:11px; color:var(--hse-muted); }
+    #hse-safety-proposal .hse-pyramid { display:grid; gap:5px; margin:17px 0 12px; }
+    #hse-safety-proposal .hse-layer { position:relative; isolation:isolate; width:100%; border:0; background:transparent; padding:12px 10px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; text-align:left; min-height:43px; font-size:12px; }
+    #hse-safety-proposal .hse-layer::before { content:''; position:absolute; z-index:-1; inset:0; clip-path:polygon(var(--hse-inset) 0,calc(100% - var(--hse-inset)) 0,calc(103% - var(--hse-inset)) 100%,calc(var(--hse-inset) - 3%) 100%); background:var(--hse-layer-color); }
+    #hse-safety-proposal .hse-layer:hover { text-decoration:underline; }
+    #hse-safety-proposal .hse-layer-name { padding-left:var(--hse-inset); font-weight:500; }
+    #hse-safety-proposal .hse-layer-number { display:flex; align-items:baseline; gap:6px; padding-right:var(--hse-inset); font-weight:600; font-variant-numeric:tabular-nums; }
+    #hse-safety-proposal .hse-layer-number small { font-size:11px; font-weight:400; }
+    #hse-safety-proposal .hse-pyramid-total { padding-top:10px; border-top:1px solid var(--hse-line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:7px; font-size:12px; }
+    #hse-safety-proposal .hse-segments { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:16px; }
+    #hse-safety-proposal .hse-segment { border:1px solid var(--hse-line); background:var(--hse-panel); padding:6px 9px; border-radius:6px; font-size:11px; }
+    #hse-safety-proposal .hse-segment[aria-pressed="true"] { background:var(--hse-brand); color:var(--hse-panel); border-color:var(--hse-brand); }
+    #hse-safety-proposal .hse-ranking-heading { display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap; font-size:12px; margin-bottom:6px; }
+    #hse-safety-proposal .hse-rank { display:block; width:100%; border:0; background:transparent; text-align:left; padding:12px 0; color:var(--hse-ink); }
+    #hse-safety-proposal .hse-rank-line { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; font-size:12px; }
+    #hse-safety-proposal .hse-rank-value { flex:none; font-variant-numeric:tabular-nums; font-weight:600; }
+    #hse-safety-proposal .hse-rank-name { overflow-wrap:anywhere; }
+    #hse-safety-proposal .hse-rank small { font-size:11px; font-weight:400; color:var(--hse-muted); }
+    #hse-safety-proposal .hse-track { height:5px; border-radius:9px; background:var(--hse-soft); margin-top:8px; }
+    #hse-safety-proposal .hse-fill { height:100%; border-radius:9px; background:var(--hse-brand); }
+    #hse-safety-proposal .hse-rank:hover .hse-rank-name { text-decoration:underline; }
+    #hse-safety-proposal .hse-more { margin-top:16px; width:100%; padding:10px; border:1px solid var(--hse-line); border-radius:8px; background:var(--hse-panel); color:var(--hse-brand); font-size:12px; }
+    #hse-safety-proposal .hse-extras { margin-top:12px; display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #hse-safety-proposal .hse-detail { margin-top:14px; border-left:3px solid var(--hse-brand); }
+    #hse-safety-proposal .hse-close { border:0; background:var(--hse-soft); border-radius:5px; color:var(--hse-brand); padding:5px 9px; font-size:12px; }
+    #hse-safety-proposal .hse-detail-list { list-style:none; margin:0; padding:0; }
+    #hse-safety-proposal .hse-detail-list li { padding:10px 0; border-top:1px solid var(--hse-line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px; font-size:12px; }
+    #hse-safety-proposal .hse-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:18px; color:var(--hse-muted); font-size:11px; }
+    #hse-safety-proposal[data-density="compact"] .hse-main { padding:18px; }
+    #hse-safety-proposal[data-density="compact"] .hse-panel { padding:13px; }
+    #hse-safety-proposal[data-density="compact"] .hse-rank { padding:9px 0; }
+    #hse-safety-proposal[data-layout="stacked"] .hse-analysis { grid-template-columns:1fr; }
+    #hse-safety-proposal[data-layout="stacked"] .hse-pyramid { max-width:440px; margin-left:auto; margin-right:auto; }
+    @media(max-width:900px) { #hse-safety-proposal .hse-shell { grid-template-columns:1fr; } #hse-safety-proposal .hse-sidebar { display:none; } }
+    @media(max-width:640px) { #hse-safety-proposal .hse-main { padding:16px; } #hse-safety-proposal .hse-analysis,#hse-safety-proposal .hse-extras { grid-template-columns:1fr; } #hse-safety-proposal .hse-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } #hse-safety-proposal .hse-attention { grid-column:1 / -1; display:flex; gap:12px; align-items:center; flex-wrap:wrap; } #hse-safety-proposal .hse-attention .hse-kpi-label { min-height:0; } #hse-safety-proposal .hse-panel { padding:15px; } #hse-safety-proposal .hse-top { padding:12px 16px; } #hse-safety-proposal .hse-layer { font-size:11px; } #hse-safety-proposal .hse-field { width:100%; } }
+    @media(pointer:coarse) { #hse-safety-proposal button,#hse-safety-proposal select { min-height:44px; } #hse-safety-proposal select { font-size:16px; } }
+  </style>
+  <header class="hse-top">
+    <div class="hse-logo"><span class="hse-monogram">MA</span> MaxSafety</div>
+    <div class="hse-meta"><span>Valença · MAAP</span><span class="hse-badge">Pré-visualização</span><span>N2 · Produção</span></div>
+  </header>
+  <div class="hse-shell">
+    <aside class="hse-sidebar" aria-label="Menu ilustrativo da fábrica">
+      <div class="hse-sidebar-label">Fábrica</div>
+      <div class="hse-nav-item hse-nav-current"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Dashboard</div>
+      <div class="hse-nav-item"><i data-lucide="messages-square" aria-hidden="true"></i>Comunicações</div>
+      <div class="hse-nav-item"><i data-lucide="clipboard-check" aria-hidden="true"></i>Ações</div>
+      <div class="hse-nav-item"><i data-lucide="graduation-cap" aria-hidden="true"></i>Formação</div>
+      <div class="hse-nav-item"><i data-lucide="database" aria-hidden="true"></i>Master Data</div>
+    </aside>
+    <main class="hse-main">
+      <div class="hse-page-heading">
+        <div><div class="hse-eyebrow">Valença — MAAP</div><h1>Segurança</h1><p class="hse-subtitle">Dashboard da fábrica</p></div>
+        <div class="hse-period"><i data-lucide="calendar-days" aria-hidden="true"></i>01 jan — 17 set 2026</div>
+      </div>
+      <section aria-label="Resumo de toda a fábrica">
+        <div class="hse-section-title"><h2>Visão geral</h2><span class="hse-scope"><i data-lucide="factory" aria-hidden="true"></i>Toda a fábrica</span></div>
+        <div class="hse-kpis">
+          <div class="hse-kpi"><div class="hse-kpi-label">Acidentes com baixa</div><div class="hse-kpi-value">0</div><div class="hse-kpi-note">Homólogo: 1</div></div>
+          <div class="hse-kpi"><div class="hse-kpi-label">SIF / PSIF</div><div class="hse-kpi-value">0 / 2</div><div class="hse-kpi-note">Homólogo: 0 / 3</div></div>
+          <div class="hse-kpi"><div class="hse-kpi-label">Índice de frequência</div><div class="hse-kpi-value">0,00</div><div class="hse-kpi-note">Homólogo: 2,41</div></div>
+          <div class="hse-kpi"><div class="hse-kpi-label">Índice de gravidade</div><div class="hse-kpi-value">0,00</div><div class="hse-kpi-note">Homólogo: 0,06</div></div>
+          <div class="hse-kpi hse-attention"><div class="hse-kpi-label">Ações em atraso</div><div class="hse-kpi-value">7</div><div class="hse-kpi-note">de 32 ações abertas</div></div>
+        </div>
+        <div class="hse-days"><span><strong>442</strong> dias sem acidentes com baixa</span><span>Recorde: <b>823 dias</b> · Último acidente: 02 jul 2025</span></div>
+      </section>
+      <section aria-label="Comunicações por departamento">
+        <div class="hse-filter">
+          <div><h2>Comunicações de segurança</h2><p class="hse-subtitle" id="hse-filter-note">Departamento associado ao utilizador</p></div>
+          <label class="hse-field" for="hse-department">Departamento<select id="hse-department"><option value="all">Todos os departamentos</option><option value="production" selected>Produção</option><option value="quality">Qualidade</option><option value="logistics">Logística</option></select></label>
+        </div>
+        <div class="hse-analysis">
+          <section class="hse-panel" aria-label="Pirâmide de comunicações">
+            <div class="hse-panel-heading"><div><h3>Pirâmide de segurança</h3><div class="hse-subtitle" data-scope-label>Produção</div></div><span class="hse-badge" id="hse-total">120 comunicações</span></div>
+            <div class="hse-pyramid" id="hse-pyramid"></div>
+            <div class="hse-pyramid-total"><span id="hse-validation"></span><span class="hse-small">% do total do âmbito</span></div>
+            <p class="hse-small" style="margin-top:9px">Largura das camadas representa gravidade.</p>
+          </section>
+          <section class="hse-panel" aria-label="Rankings dos indicadores da planta">
+            <div class="hse-panel-heading"><div><h3>Indicadores da planta</h3><div class="hse-subtitle" data-scope-label>Produção</div></div><span class="hse-small">Top 5</span></div>
+            <div class="hse-segments" aria-label="Tipo de ranking">
+              <button type="button" class="hse-segment" data-ranking="causes" aria-pressed="true">Causas raiz</button>
+              <button type="button" class="hse-segment" data-ranking="acts" aria-pressed="false">Atos inseguros</button>
+              <button type="button" class="hse-segment" data-ranking="conditions" aria-pressed="false">Condições perigosas</button>
+              <button type="button" class="hse-segment" data-ranking="near" aria-pressed="false">Quase acidentes</button>
+            </div>
+            <div class="hse-ranking-heading"><span id="hse-ranking-label"></span><span class="hse-small" id="hse-ranking-base"></span></div>
+            <div id="hse-ranks"></div>
+            <p class="hse-small">Quantidade · percentagem da base classificada</p>
+          </section>
+        </div>
+        <button class="hse-more" id="hse-more" type="button" aria-expanded="false" aria-controls="hse-extras">Mais rankings · postos de trabalho e participação</button>
+        <div id="hse-extras" class="hse-extras" hidden></div>
+        <section id="hse-detail" class="hse-panel hse-detail" aria-label="Detalhe da seleção" hidden>
+          <div class="hse-panel-heading"><div><h3 id="hse-detail-title"></h3><div class="hse-subtitle" id="hse-detail-scope"></div></div><button class="hse-close" id="hse-close" type="button">Fechar</button></div>
+          <ul class="hse-detail-list" id="hse-detail-list"></ul>
+        </section>
+      </section>
+      <div class="hse-footer"><span>Proposta de layout · dados ilustrativos</span><span id="hse-status" role="status" aria-live="polite">Âmbito: Produção</span></div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('hse-safety-proposal');
+      const get = id => root.querySelector('#' + id);
+      const data = {
+        all:{ name:'Todos os departamentos', counts:[0,0,0,8,5,88,195], pending:18, causes:[2,1,1,1,1], acts:[64,41,17,15,3], conditions:[24,13,9,6,6], near:[2,1,1,1], stations:[43,32,24], people:[38,24,17] },
+        production:{ name:'Produção', counts:[0,0,0,3,2,35,80], pending:7, causes:[2,1,1,0,0], acts:[27,18,8,6,1], conditions:[10,6,4,3,2], near:[1,1,0,0], stations:[25,18,12], people:[19,14,8] },
+        quality:{ name:'Qualidade', counts:[0,0,0,1,1,16,30], pending:3, causes:[0,0,0,1,0], acts:[8,5,3,2,1], conditions:[5,2,2,1,1], near:[1,0,0,0], stations:[11,8,4], people:[8,7,5] },
+        logistics:{ name:'Logística', counts:[0,0,0,4,2,37,85], pending:8, causes:[0,0,0,0,1], acts:[29,18,6,7,1], conditions:[9,5,3,2,3], near:[0,0,1,1], stations:[7,6,4], people:[11,3,4] }
+      };
+      const types = {
+        causes:{ name:'Causas raiz', base:6, labels:['Falta de concentração','Incumprimento das regras de segurança','Não utilização de EPI','Deficiência de conceção','Fabrico / instalação incorretos'] },
+        acts:{ name:'Atos inseguros', base:140, labels:['Incumprimento de procedimentos','Incumprimento das regras de segurança','Não utilização de EPI','Falta de concentração','Circunstâncias duvidosas'] },
+        conditions:{ name:'Condições perigosas', base:67, labels:['Instalações inadequadas','Deficiência de conceção','Funcionamento anómalo de equipamentos','Falta de limpeza','Falta de manutenção'] },
+        near:{ name:'Quase acidentes', base:5, labels:['Tipo não definido','Segurança no transporte','Queda de objetos','Contacto com equipamentos'] }
+      };
+      const layerNames = ['Fatal','Lesão grave','Lesão ligeira','Primeiros socorros','Quase acidente','Condição perigosa','Ato inseguro'];
+      const colors = ['light-dark(#efaaa7,#68383d)','light-dark(#f7c9a8,#644532)','light-dark(#f5d5b7,#574335)','light-dark(#fff0b4,#544c2b)','light-dark(#f7e8dd,#4b403a)','light-dark(#c7dfb0,#334932)','light-dark(#d9ecc1,#3b5031)'];
+      const state = { department:'production', ranking:'causes', expanded:false };
+      const design = { layout:'side', density:'comfortable' };
+      let lastTrigger = null;
+      const sum = values => values.reduce((a,b) => a+b,0);
+      const percent = (value,base) => (base ? value/base*100 : 0).toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1}) + '%';
+      function detail(label,count,trigger) {
+        lastTrigger = trigger;
+        get('hse-detail-title').textContent = label + ' · ' + count + (count===1 ? ' registo' : ' registos');
+        get('hse-detail-scope').textContent = data[state.department].name + ' · 01 jan — 17 set 2026 · amostra ilustrativa';
+        const list = get('hse-detail-list'); list.replaceChildren();
+        if (!count) { const li = document.createElement('li'); li.textContent = 'Sem comunicações neste âmbito.'; list.append(li); }
+        for(let i=0;i<Math.min(count,3);i++) {
+          const li = document.createElement('li');
+          const id = document.createElement('span'); id.textContent = 'CS-2026-' + String(128-i*7).padStart(4,'0');
+          const text = document.createElement('span'); text.className='hse-small'; text.textContent = (15-i*3) + ' set · Validada';
+          li.append(id,text); list.append(li);
+        }
+        get('hse-detail').hidden=false;
+        get('hse-status').textContent='Detalhe aberto: '+label+' · '+data[state.department].name;
+        get('hse-close').focus({preventScroll:true});
+        get('hse-detail').scrollIntoView({block:'nearest',behavior:'instant'});
+      }
+      function rankRow(label,count,base) {
+        const button=document.createElement('button'); button.type='button'; button.className='hse-rank';
+        const row=document.createElement('span'); row.className='hse-rank-line';
+        const name=document.createElement('span'); name.className='hse-rank-name'; name.textContent=label;
+        const value=document.createElement('span'); value.className='hse-rank-value'; value.textContent=count+' ';
+        const pct=document.createElement('small'); pct.textContent='· '+percent(count,base); value.append(pct); row.append(name,value);
+        const track=document.createElement('div'); track.className='hse-track'; track.setAttribute('aria-hidden','true');
+        const fill=document.createElement('div'); fill.className='hse-fill'; fill.style.width=(base?count/base*100:0)+'%'; track.append(fill);
+        button.append(row,track); button.addEventListener('click',()=>detail(label,count,button)); return button;
+      }
+      function render() {
+        const scope=data[state.department], total=sum(scope.counts), type=types[state.ranking];
+        root.dataset.layout=design.layout; root.dataset.density=design.density;
+        root.querySelectorAll('[data-scope-label]').forEach(el=>el.textContent=scope.name);
+        get('hse-filter-note').textContent=state.department==='production'?'Departamento associado ao utilizador':'Âmbito selecionado para a pirâmide e os rankings';
+        get('hse-total').textContent=total+' comunicações';
+        get('hse-validation').textContent=(total-scope.pending)+' validadas · '+scope.pending+' por validar';
+        get('hse-status').textContent='Âmbito: '+scope.name;
+        const pyramid=get('hse-pyramid'); pyramid.replaceChildren();
+        scope.counts.forEach((count,i)=>{
+          const b=document.createElement('button'); b.type='button'; b.className='hse-layer'; b.style.setProperty('--hse-inset',(22-i*3.5)+'%'); b.style.setProperty('--hse-layer-color',colors[i]);
+          const label=document.createElement('span'); label.className='hse-layer-name'; label.textContent=layerNames[i];
+          const amount=document.createElement('span'); amount.className='hse-layer-number'; amount.textContent=count;
+          const ratio=document.createElement('small'); ratio.textContent=percent(count,total); amount.append(ratio);
+          b.append(label,amount); b.setAttribute('aria-label',layerNames[i]+': '+count+' comunicações, '+percent(count,total)+'. Ver detalhe.');
+          b.addEventListener('click',()=>detail(layerNames[i],count,b)); pyramid.append(b);
+        });
+        root.querySelectorAll('[data-ranking]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ranking===state.ranking)));
+        const base=state.ranking==='conditions'?({all:67,production:29,quality:13,logistics:25}[state.department]):sum(scope[state.ranking]);
+        get('hse-ranking-label').textContent=type.name;
+        get('hse-ranking-base').textContent='Base: '+base+' '+(state.ranking==='causes'?'causas':'comunicações');
+        const ranks=get('hse-ranks'); ranks.replaceChildren();
+        scope[state.ranking].map((count,i)=>({count,label:type.labels[i]})).filter(row=>row.count>0).sort((a,b)=>b.count-a.count).forEach(row=>ranks.append(rankRow(row.label,row.count,base)));
+        get('hse-extras').hidden=!state.expanded; get('hse-more').setAttribute('aria-expanded',String(state.expanded));
+        get('hse-more').textContent=state.expanded?'Ocultar rankings adicionais':'Mais rankings · postos de trabalho e participação';
+        const extras=get('hse-extras'); extras.replaceChildren();
+        [['Postos com mais comunicações','stations',['Posto A','Posto B','Posto C']],['Trabalhadores com mais comunicações','people',['Trabalhador 01','Trabalhador 02','Trabalhador 03']]].forEach(([heading,key,labels])=>{
+          const section=document.createElement('section'); section.className='hse-panel';
+          const title=document.createElement('h3'); title.textContent=heading;
+          const sub=document.createElement('div'); sub.className='hse-subtitle'; sub.textContent=scope.name+' · Top 3'; section.append(title,sub);
+          scope[key].map((n,i)=>({n,label:labels[i]})).sort((a,b)=>b.n-a.n).forEach(row=>section.append(rankRow(row.label,row.n,total))); extras.append(section);
+        });
+      }
+      get('hse-department').addEventListener('change',e=>{state.department=e.target.value;get('hse-detail').hidden=true;render();});
+      root.querySelectorAll('[data-ranking]').forEach(b=>b.addEventListener('click',()=>{state.ranking=b.dataset.ranking;get('hse-detail').hidden=true;render();}));
+      get('hse-more').addEventListener('click',()=>{state.expanded=!state.expanded;render();});
+      get('hse-close').addEventListener('click',()=>{get('hse-detail').hidden=true;if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true});});
+      render();
+      if(globalThis.Tweak) {
+        const tweak=new Tweak({container:root,onChange:render});
+        tweak.addSelect(design,'layout',{label:'Organização da análise',options:[{label:'Pirâmide e rankings lado a lado',value:'side'},{label:'Pirâmide acima dos rankings',value:'stacked'}]});
+        tweak.addSelect(design,'density',{label:'Espaçamento',options:[{label:'Confortável',value:'comfortable'},{label:'Compacto',value:'compact'}]});
+      }
+    })();
+  </script>
+</div>

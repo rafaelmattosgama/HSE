@@ -1,0 +1,140 @@
+<style>
+  .vp { border:1px solid var(--border,#3a3a3a); border-radius:6px; overflow:hidden; background:#0f172a08; }
+  .fold { border-top:2px dashed #e11d48; position:relative; margin-top:2px; }
+  .fold::after { content:"dobra do ecrã (1080px)"; position:absolute; right:6px; top:2px; font-size:9px; color:#e11d48; letter-spacing:.04em; }
+  .row { display:flex; gap:4px; padding:4px; }
+  .blk { border:1px solid #64748b66; border-radius:3px; background:#64748b1a; font-size:9px; padding:4px 5px; line-height:1.25; }
+  .kpi { flex:1; text-align:center; min-width:0; }
+  .hero { background:linear-gradient(120deg,#0e7490 0%,#1e1b4b 100%); color:#fff; border-color:#0e7490; }
+  .res { background:#15803d26; border-color:#15803d88; }
+  .sec { background:#b4530926; border-color:#b4530988; }
+  .lbl { font-size:9px; text-transform:uppercase; letter-spacing:.06em; opacity:.65; padding:3px 5px 0; }
+  .tall { min-height:70px; display:flex; align-items:center; justify-content:center; }
+  .legend { display:flex; gap:14px; font-size:11px; margin:10px 0 18px; flex-wrap:wrap; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+</style>
+
+<h2>Como reorganizar o Dashboard de Segurança</h2>
+<p class="subtitle">Todos os ~25 indicadores continuam visíveis. O que muda é a ordem, a densidade e o que cabe antes da dobra. Wireframes a 1920px.</p>
+
+<div class="legend">
+  <span><span class="sw" style="background:#15803d88"></span>Indicadores de resultado (o que pediste acima da dobra)</span>
+  <span><span class="sw" style="background:#b4530988"></span>Contexto e análise</span>
+  <span><span class="sw" style="background:#0e7490"></span>Dias sem acidentes</span>
+  <span><span class="sw" style="border:2px dashed #e11d48;background:none"></span>Dobra</span>
+</div>
+
+<div class="section">
+  <div class="label">Hoje — para referência</div>
+  <div class="vp" style="opacity:.75">
+    <div class="row"><div class="blk kpi">Filtros: Ano · Mês · De · Até · Aplicar</div></div>
+    <div class="row"><div class="blk hero kpi tall" style="flex:2.2">HERO · 442 dias sem acidentes &nbsp;(~340px de altura)</div><div class="blk kpi tall">Atual / Recorde / Faltam</div></div>
+    <div class="row"><div class="blk kpi tall" style="min-height:90px">PIRÂMIDE DE COMUNICAÇÕES (~380px)</div></div>
+    <div class="fold"></div>
+    <div class="lbl">Safety outcomes</div>
+    <div class="row">
+      <div class="blk kpi res">Eventos</div><div class="blk kpi res">Acidentes</div><div class="blk kpi res">IF</div><div class="blk kpi res">IG</div>
+    </div>
+    <div class="row">
+      <div class="blk kpi res">Dias perdidos</div><div class="blk kpi res">1ºs socorros</div><div class="blk kpi res">IF 1ºs socorros</div><div class="blk kpi" style="visibility:hidden">·</div>
+    </div>
+    <div class="lbl">SIF/PSIF · Leading · Exposure · Actions · Top 5 — tudo 4 por linha, mais 6 ecrãs de scroll</div>
+  </div>
+</div>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Faixa de resultados no topo + grelha fluida</h3>
+      <p>O hero encolhe para uma faixa horizontal fina. Os indicadores de resultado sobem para logo abaixo dos filtros. Todas as grelhas passam a <code>auto-fill minmax(260px,1fr)</code> — 6 a 7 cartões por linha a 1920px em vez de 4. Pirâmide e Top 5 descem para uma zona de análise.</p>
+      <div class="vp" style="margin-top:10px">
+        <div class="row"><div class="blk kpi">Filtros: Ano · Mês · De · Até · Aplicar</div></div>
+        <div class="row"><div class="blk hero kpi">442 dias sem acidentes</div><div class="blk hero kpi">Recorde 823</div><div class="blk hero kpi">Faltam 381</div><div class="blk hero kpi">Último acidente 2025-07-02</div></div>
+        <div class="lbl">Resultados</div>
+        <div class="row">
+          <div class="blk kpi res">Eventos</div><div class="blk kpi res">Acidentes</div><div class="blk kpi res">IF</div><div class="blk kpi res">IG</div><div class="blk kpi res">Dias perd.</div><div class="blk kpi res">1ºs soc.</div><div class="blk kpi res">IF 1ºs soc.</div>
+        </div>
+        <div class="lbl">SIF / PSIF</div>
+        <div class="row">
+          <div class="blk kpi sec">% SIF/PSIF</div><div class="blk kpi sec">1ºs socorros</div><div class="blk kpi sec">Quase acid.</div><div class="blk kpi sec">C/ lesão</div><div class="blk kpi sec">Quase acid.</div><div class="blk kpi sec">Ato inseg.</div><div class="blk kpi sec">Cond. perig.</div>
+        </div>
+        <div class="lbl">Leading · Exposição · Ações</div>
+        <div class="row">
+          <div class="blk kpi sec">Causas S-EWO</div><div class="blk kpi sec">Horas trab.</div><div class="blk kpi sec">Plantas</div><div class="blk kpi sec">Período</div><div class="blk kpi sec">Minhas ações</div><div class="blk kpi sec">Em atraso</div><div class="blk kpi sec">Abertas</div>
+        </div>
+        <div class="fold"></div>
+        <div class="row"><div class="blk kpi tall">PIRÂMIDE</div><div class="blk kpi tall">Backlog / envelhecimento</div><div class="blk kpi tall">Top 5 causas</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Duas colunas: resultados à esquerda, contexto à direita</h3>
+      <p>A largura extra passa a servir <em>dois fluxos a correr em paralelo</em> em vez de esticar cartões. Coluna principal com os indicadores de resultado densos; coluna lateral fixa com dias sem acidentes, pirâmide e exposição. Cabe muito mais antes da dobra sem comprimir nada.</p>
+      <div class="vp" style="margin-top:10px">
+        <div class="row"><div class="blk kpi">Filtros: Ano · Mês · De · Até · Aplicar</div></div>
+        <div class="row" style="align-items:flex-start">
+          <div style="flex:2.4;min-width:0">
+            <div class="lbl">Resultados</div>
+            <div class="row" style="padding:2px 0">
+              <div class="blk kpi res">Eventos</div><div class="blk kpi res">Acidentes</div><div class="blk kpi res">IF</div><div class="blk kpi res">IG</div><div class="blk kpi res">Dias perd.</div>
+            </div>
+            <div class="row" style="padding:2px 0">
+              <div class="blk kpi res">1ºs socorros</div><div class="blk kpi res">IF 1ºs soc.</div><div class="blk kpi res">% SIF/PSIF</div><div class="blk kpi res">SIF 1ºs soc.</div><div class="blk kpi res">SIF c/ lesão</div>
+            </div>
+            <div class="lbl">Leading</div>
+            <div class="row" style="padding:2px 0">
+              <div class="blk kpi sec">Quase acid.</div><div class="blk kpi sec">Ato inseguro</div><div class="blk kpi sec">Cond. perig.</div><div class="blk kpi sec">Causas S-EWO</div><div class="blk kpi sec">SIF quase ac.</div>
+            </div>
+            <div class="lbl">Ações</div>
+            <div class="row" style="padding:2px 0">
+              <div class="blk kpi sec">Minhas</div><div class="blk kpi sec">Em atraso</div><div class="blk kpi sec">Abertas</div><div class="blk kpi sec">Fechadas a tempo</div><div class="blk kpi sec">Backlog</div>
+            </div>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="lbl">Contexto</div>
+            <div class="row" style="padding:2px 0"><div class="blk hero kpi tall">442 dias sem acidentes<br>recorde 823</div></div>
+            <div class="row" style="padding:2px 0"><div class="blk kpi tall" style="min-height:95px">PIRÂMIDE</div></div>
+            <div class="row" style="padding:2px 0"><div class="blk kpi sec">Horas trab.</div><div class="blk kpi sec">Plantas</div></div>
+          </div>
+        </div>
+        <div class="fold"></div>
+        <div class="row"><div class="blk kpi tall">Top 5 causas · atos · condições · quase acidentes</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Tabuleiro denso — cartões pequenos, painéis sem moldura</h3>
+      <p>O ganho vem de tirar peso a cada cartão, não de os reorganizar. Cada grupo perde o painel com moldura e cabeçalho grande, passa a uma etiqueta fina. O rodapé de cada cartão ("Período: 2026-01-01 — 2026-12-31 · Planta: …") sai para tooltip. Cartões de ~200px, 9 por linha, quase tudo antes da dobra.</p>
+      <div class="vp" style="margin-top:10px">
+        <div class="row"><div class="blk kpi">Filtros: Ano · Mês · De · Até · Aplicar</div></div>
+        <div class="row"><div class="blk hero kpi">442 dias sem acidentes · recorde 823 · faltam 381</div></div>
+        <div class="lbl">Resultados</div>
+        <div class="row" style="padding:2px 4px">
+          <div class="blk kpi res">Eventos</div><div class="blk kpi res">Acid.</div><div class="blk kpi res">IF</div><div class="blk kpi res">IG</div><div class="blk kpi res">Dias p.</div><div class="blk kpi res">1ºs soc.</div><div class="blk kpi res">IF 1ºs</div><div class="blk kpi res">%SIF</div><div class="blk kpi res">SIF 1ºs</div>
+        </div>
+        <div class="lbl">SIF/PSIF · Leading</div>
+        <div class="row" style="padding:2px 4px">
+          <div class="blk kpi sec">SIF q.ac.</div><div class="blk kpi sec">SIF lesão</div><div class="blk kpi sec">Q. acid.</div><div class="blk kpi sec">Ato ins.</div><div class="blk kpi sec">Cond.</div><div class="blk kpi sec">S-EWO</div><div class="blk kpi sec">Horas</div><div class="blk kpi sec">Plantas</div><div class="blk kpi sec">Período</div>
+        </div>
+        <div class="lbl">Ações e conformidade</div>
+        <div class="row" style="padding:2px 4px">
+          <div class="blk kpi sec">Minhas</div><div class="blk kpi sec">Atraso</div><div class="blk kpi sec">Abertas</div><div class="blk kpi sec">A tempo</div><div class="blk kpi sec">Compet.</div><div class="blk kpi sec">Incêndio</div><div class="blk kpi sec">Valid.</div><div class="blk kpi sec">Coms.</div><div class="blk kpi sec">Backlog</div>
+        </div>
+        <div class="row"><div class="blk kpi tall">PIRÂMIDE</div><div class="blk kpi tall">Top 5 causas</div><div class="blk kpi tall">Top 5 atos</div><div class="blk kpi tall">Top 5 condições</div></div>
+        <div class="fold"></div>
+        <div class="lbl">quase nada fica abaixo da dobra</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:20px">A minha recomendação é <strong>A</strong>: é o que responde diretamente ao que disseste (resultados primeiro, mais cartões por linha) sem inventar uma estrutura nova que depois custa a replicar no Ambiente e no Group KPI. O <strong>C</strong> cabe mais no ecrã mas esconde o período e a planta de cada cartão em tooltip — informação que hoje está à vista. O <strong>B</strong> é o mais bonito em ecrã largo mas trata a pirâmide como acessório.</p>

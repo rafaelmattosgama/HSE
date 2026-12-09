@@ -1,8 +1,13 @@
+import crypto from "node:crypto";
 import { hash } from "bcryptjs";
 import { RoleCode } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
+import { env } from "@/lib/env";
+import { logger } from "@/lib/logger";
+import { hashSensitiveValue } from "@/lib/security";
+import { EmailService } from "@/lib/services/email-service";
 import { GeneralSettingsError } from "@/lib/services/general-settings-service";
 
 export const GENERAL_USER_ROLES = [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N3_SAFETY] as const;
@@ -27,12 +32,14 @@ export async function listGeneralUsers() {
 }
 
 export async function saveGeneralUser(input: z.infer<typeof generalUserInput>, actorUserId: string, userId?: string) {
-  if (!userId && !input.password) throw new GeneralSettingsError("Set an initial password for the new user.", 422);
   if (actorUserId === userId && (input.role !== RoleCode.N0_ADMIN || !input.isActive)) {
     throw new GeneralSettingsError("You cannot remove your own administrator access.", 422);
   }
-  const passwordHash = input.password ? await hash(input.password, 12) : undefined;
-  return prisma.$transaction(async tx => {
+  // Same flow as the plant user screen: a new user without a password gets a temporary one by email.
+  const generatedPassword = !userId && !input.password ? crypto.randomBytes(9).toString("base64url") : null;
+  const password = input.password ?? generatedPassword;
+  const passwordHash = password ? await hash(password, 12) : undefined;
+  const savedUserId = await prisma.$transaction(async tx => {
     const existing = userId ? await tx.user.findUnique({ where: { id: userId }, include: { plantRoles: { include: { role: true } } } }) : null;
     if (userId && (!existing || !existing.plantRoles.some(entry => GENERAL_USER_ROLES.includes(entry.role.code as typeof GENERAL_USER_ROLES[number])))) {
       throw new GeneralSettingsError("User not found in general settings.", 404);
@@ -58,8 +65,30 @@ export async function saveGeneralUser(input: z.infer<typeof generalUserInput>, a
         after: { email: user.email, name: user.name, isActive: user.isActive, role: input.role, plantIds },
         fieldsChanged: ["email", "name", "isActive", "roles"],
       } }, tx);
-    return { user: { id: user.id }, passwordDelivery: passwordHash ? "CUSTOM_SET" : "UNCHANGED" };
+    return user.id;
   });
+
+  const result = (passwordDelivery: "UNCHANGED" | "CUSTOM_SET" | "TEMP_EMAILED" | "TEMP_MANUAL", manualPassword: string | null = null) =>
+    ({ user: { id: savedUserId }, passwordDelivery, generatedPassword: manualPassword });
+  if (!generatedPassword) return result(passwordHash ? "CUSTOM_SET" : "UNCHANGED");
+  try {
+    await EmailService.sendTemporaryPassword({
+      to: input.email,
+      userName: input.name,
+      temporaryPassword: generatedPassword,
+      loginUrl: `${env.APP_URL}/login`,
+      language: input.language,
+      scenario: "create",
+    });
+    return result("TEMP_EMAILED");
+  } catch (error) {
+    // The user exists: hand the temporary password to the N0 instead of failing the request.
+    logger.error(
+      { errorName: error instanceof Error ? error.name : "UnknownError", emailHash: hashSensitiveValue(input.email), userId: savedUserId },
+      "failed_to_send_temporary_password_email",
+    );
+    return result("TEMP_MANUAL", generatedPassword);
+  }
 }
 
 export async function changeGeneralUserStatus(userId: string, isActive: boolean, actorUserId: string) {
