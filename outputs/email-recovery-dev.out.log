@@ -1,0 +1,973 @@
+
+> ma-hse@0.1.0 dev:all
+> node scripts/dev-all.mjs
+
+[dev:all] Using app port 3000
+[dev:all] APP_URL=http://localhost:3000
+[dev:all] Regenerating Prisma client
+
+> ma-hse@0.1.0 db:generate
+> prisma generate
+
+[dotenv@17.2.4] injecting env (25) from .env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 1.47s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+
+> ma-hse@0.1.0 scheduler:dev
+> tsx jobs/scheduler.ts
+
+Schedulers upserted successfully
+
+> ma-hse@0.1.0 worker:dev
+> tsx jobs/worker.ts
+
+
+> ma-hse@0.1.0 dev:server
+> next dev --port 3000
+
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.70.248.134:3000
+- Environments: .env
+✓ Ready in 1192ms
+Creating turbopack project { dir: 'C:\\HSE\\ma-hse', testMode: true }
+
+[12:46:36.195] [32mINFO[39m: [36mBullMQ workers started[39m
+[12:46:36.799] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790636400000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:36.803] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790636400000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:36.843] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:overdue-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790665200000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:36.848] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:overdue-6acaa892-0007-48a9-858d-9749515adb7c:1790665200000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:36.848] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:overdue-b3dfa993-b7ac-4616-a6f4-61bb68ffa4a4:1790665200000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:36.848] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:overdue-3b36479f-c874-47d5-8548-08feb0b79779:1790679600000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:37.144] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790636400000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:37.146] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790636400000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:37.158] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:overdue-b3dfa993-b7ac-4616-a6f4-61bb68ffa4a4:1790665200000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:37.159] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:overdue-6acaa892-0007-48a9-858d-9749515adb7c:1790665200000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:37.160] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:overdue-3b36479f-c874-47d5-8548-08feb0b79779:1790679600000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:37.161] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:overdue-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790665200000"
+    [35mqueueName[39m: "actions-overdue"
+[12:46:37.232] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-b3dfa993-b7ac-4616-a6f4-61bb68ffa4a4:1790636400000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:37.234] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-3b36479f-c874-47d5-8548-08feb0b79779:1790650800000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:37.238] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-b3dfa993-b7ac-4616-a6f4-61bb68ffa4a4:1790636400000"
+    [35mqueueName[39m: "alerts-repetitive"
+[12:46:37.239] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-3b36479f-c874-47d5-8548-08feb0b79779:1790650800000"
+    [35mqueueName[39m: "alerts-repetitive"
+○ Compiling /api/health/ready ...
+ GET /api/health/ready 200 in 11.3s (next.js: 10.9s, application-code: 432ms)
+✓ Finished filesystem cache database compaction in 11.9s
+ GET / 307 in 1101ms (next.js: 966ms, application-code: 134ms)
+ GET /login 200 in 280ms (next.js: 139ms, application-code: 140ms)
+[14:33:38.963] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:33:40.173] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/auth/providers 200 in 657ms (next.js: 610ms, application-code: 46ms)
+ GET /api/auth/csrf 200 in 36ms (next.js: 19ms, application-code: 18ms)
+ GET /api/auth/session 200 in 1890ms (next.js: 1645ms, application-code: 245ms)
+[14:33:40.448] [34mDEBUG[39m: [36muser_exists_without_n0_role_skipping[39m
+    [35memail[39m: "l.santos@pt.ma.gruppocln.com"
+[14:33:40.803] [32mINFO[39m: [36mlogin_success[39m
+    [35mip[39m: "::1"
+    [35muserAgent[39m: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 Edg/154.0.0.0"
+    [35morigin[39m: "http://localhost:3000"
+    [35muserId[39m: "dc9ec181-5131-496e-819b-6968046c0ee9"
+ POST /api/auth/callback/credentials 200 in 470ms (next.js: 5ms, application-code: 465ms)
+ GET /api/auth/session 200 in 52ms (next.js: 4ms, application-code: 48ms)
+ GET /api/auth/session 200 in 34ms (next.js: 4ms, application-code: 30ms)
+ POST /api/locale 200 in 186ms (next.js: 112ms, application-code: 75ms)
+[14:33:41.443] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:33:42.875] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:33:42.688] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/me/onboarding 200 in 9.0s (next.js: 269ms, application-code: 8.7s)
+ GET /api/notifications/actions 200 in 9.0s (next.js: 195ms, application-code: 8.8s)
+[14:33:48.506] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:33:48.679] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:33:48.847] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/auth/session 200 in 218ms (next.js: 28ms, application-code: 190ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 9.5s (next.js: 9.0s, proxy.ts: 23ms, application-code: 537ms)
+ GET /api/plants/maap/notifications/competences 200 in 9.6s (next.js: 9.0s, proxy.ts: 22ms, application-code: 556ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 9.6s (next.js: 9.0s, proxy.ts: 21ms, application-code: 578ms)
+ GET /app/maap/dashboards 200 in 12.9s (next.js: 1513ms, proxy.ts: 143ms, application-code: 11.3s)
+ POST /api/ui/translations 200 in 1709ms (next.js: 210ms, application-code: 1499ms)
+[14:33:55.579] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:33:56.102] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /app/maap/actions 200 in 4.2s (next.js: 2.2s, proxy.ts: 18ms, application-code: 2.0s)
+ POST /api/ui/translations 200 in 4.8s (next.js: 7ms, application-code: 4.7s)
+○ Compiling /api/plants/[plantCode]/notifications/acknowledge ...
+[14:34:02.020] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ POST /api/ui/translations 200 in 3.4s (next.js: 4ms, application-code: 3.4s)
+ POST /api/ui/translations 200 in 1298ms (next.js: 5ms, application-code: 1293ms)
+ POST /api/ui/translations 200 in 1922ms (next.js: 45ms, application-code: 1877ms)
+[14:34:07.208] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ POST /api/plants/maap/notifications/acknowledge 200 in 8.5s (next.js: 8.4s, proxy.ts: 8ms, application-code: 96ms)
+ GET /app/maap/communications/f234e3a1-f250-4551-84bf-d852d77cf779 200 in 11.4s (next.js: 1917ms, proxy.ts: 7ms, application-code: 9.5s)
+ GET /api/notifications/actions 200 in 145ms (next.js: 9ms, application-code: 136ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 252ms (next.js: 117ms, application-code: 134ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 288ms (next.js: 211ms, proxy.ts: 22ms, application-code: 55ms)
+ GET /api/plants/maap/notifications/competences 200 in 294ms (next.js: 182ms, proxy.ts: 20ms, application-code: 92ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 300ms (next.js: 158ms, proxy.ts: 18ms, application-code: 124ms)
+ POST /api/ui/translations 200 in 3.0s (next.js: 5ms, application-code: 3.0s)
+[14:34:15.892] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:34:15.910] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:34:15.910] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ POST /api/ui/translations 200 in 3.1s (next.js: 5ms, application-code: 3.1s)
+ POST /api/ui/translations 200 in 3.1s (next.js: 3ms, application-code: 3.0s)
+ POST /api/ui/translations 200 in 691ms (next.js: 7ms, application-code: 684ms)
+[14:34:28.052] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ POST /api/plants/maap/communications/f234e3a1-f250-4551-84bf-d852d77cf779/validate 400 in 4.0s (next.js: 3.9s, proxy.ts: 18ms, application-code: 49ms)
+ POST /api/ui/translations 200 in 695ms (next.js: 4ms, application-code: 691ms)
+ GET /app/corporate 200 in 214ms (next.js: 66ms, proxy.ts: 4ms, application-code: 143ms)
+ POST /api/ui/translations 200 in 722ms (next.js: 4ms, application-code: 718ms)
+ POST /api/ui/translations 200 in 2.4s (next.js: 3ms, application-code: 2.4s)
+ GET /api/plants/maap/notifications/safety-communications 200 in 178ms (next.js: 46ms, proxy.ts: 27ms, application-code: 106ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 179ms (next.js: 81ms, proxy.ts: 22ms, application-code: 76ms)
+ GET /api/plants/maap/notifications/competences 200 in 186ms (next.js: 62ms, proxy.ts: 23ms, application-code: 100ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 181ms (next.js: 83ms, proxy.ts: 20ms, application-code: 79ms)
+ GET /api/plants/maap/notifications/competences 200 in 181ms (next.js: 88ms, proxy.ts: 17ms, application-code: 75ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 186ms (next.js: 93ms, proxy.ts: 17ms, application-code: 76ms)
+[14:34:42.610] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:34:42.649] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:34:42.681] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 44ms (next.js: 3ms, application-code: 41ms)
+ GET /api/notifications/actions 200 in 77ms (next.js: 9ms, application-code: 67ms)
+[14:34:46.707] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /app/maap/admin 200 in 1530ms (next.js: 1175ms, proxy.ts: 7ms, application-code: 349ms)
+ GET /api/plants/maap/admin/users/departments 200 in 146ms (proxy.ts: 7ms)
+[14:34:48.679] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/admin/users/departments 200 in 1289ms (next.js: 1185ms, proxy.ts: 20ms, application-code: 85ms)
+ POST /api/ui/translations 200 in 3.1s (next.js: 12ms, application-code: 3.0s)
+ GET /r/maap/report?t=64e1ba25f63613fb46edf3dd5275771c2e2eec61daf03f3147af8557ac593438 200 in 1300ms (next.js: 1010ms, application-code: 290ms)
+ POST /api/ui/translations 200 in 4.1s (next.js: 3ms, application-code: 4.1s)
+ POST /api/ui/translations 200 in 3.3s (next.js: 2ms, application-code: 3.3s)
+ POST /api/ui/translations 200 in 628ms (next.js: 1999µs, application-code: 626ms)
+ GET /api/plants/maap/notifications/competences 200 in 103ms (next.js: 42ms, proxy.ts: 9ms, application-code: 52ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 113ms (next.js: 25ms, proxy.ts: 10ms, application-code: 78ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 127ms (next.js: 58ms, proxy.ts: 9ms, application-code: 61ms)
+[14:35:13.324] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:35:13.352] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:35:13.361] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 46ms (next.js: 3ms, application-code: 44ms)
+ GET /api/notifications/actions 200 in 43ms (next.js: 3ms, application-code: 41ms)
+ POST /r/maap/report?t=64e1ba25f63613fb46edf3dd5275771c2e2eec61daf03f3147af8557ac593438 201 in 294ms (next.js: 19ms, application-code: 276ms)
+[14:35:34.012] [32mINFO[39m: [36mpublic report created[39m
+    [35mplantCode[39m: "maap"
+    [35mroute[39m: "report-submit"
+    [35mcommunicationId[39m: "645877e3-0f1b-48f2-b25a-a353bebadad4"
+[14:35:34.918] [32mINFO[39m: [36msystem_email_sent[39m
+    [35mtype[39m: "NOTIFICATION"
+    [35mlanguage[39m: "pt-PT"
+    [35mrecipients[39m: [
+      "48f10b9e96936d12ec454747d2cd818100c0a281ac4fcfa75086317efcb2b084"
+    ]
+[14:35:34.927] [32mINFO[39m: [36mdispatched_n3_communication_created_alerts[39m
+    [35mcommunicationId[39m: "645877e3-0f1b-48f2-b25a-a353bebadad4"
+    [35mplantId[39m: "e9748c33-b368-44fa-892c-7bd434d1d74b"
+    [35mrecipients[39m: [
+      "dc9ec181-5131-496e-819b-6968046c0ee9"
+    ]
+    [35msoftwareAlertType[39m: "N3_NEAR_MISS_SOFTWARE_ALERT"
+[14:35:34.934] [32mINFO[39m: [36msystem_email_sent[39m
+    [35mtype[39m: "NOTIFICATION"
+    [35mlanguage[39m: "pt-PT"
+    [35mrecipients[39m: [
+      "a41a7cc448de9a9ba2f379751d851e14339614ff80731e42be4a66d8171839b0"
+    ]
+[14:35:34.935] [32mINFO[39m: [36msystem_email_sent[39m
+    [35mtype[39m: "NOTIFICATION"
+    [35mlanguage[39m: "pt-PT"
+    [35mrecipients[39m: [
+      "48f10b9e96936d12ec454747d2cd818100c0a281ac4fcfa75086317efcb2b084"
+    ]
+ GET /api/plants/maap/notifications/safety-communications 200 in 71ms (next.js: 12ms, proxy.ts: 3ms, application-code: 55ms)
+ GET /api/plants/maap/notifications/competences 200 in 61ms (next.js: 19ms, proxy.ts: 5ms, application-code: 38ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 66ms (next.js: 7ms, application-code: 60ms)
+ GET /api/notifications/actions 200 in 70ms (next.js: 12ms, application-code: 58ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 110ms (next.js: 43ms, proxy.ts: 22ms, application-code: 45ms)
+[14:35:54.381] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:35:54.458] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ POST /api/ui/translations 200 in 685ms (next.js: 5ms, application-code: 680ms)
+[14:35:55.104] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/safety-communications 200 in 94ms (next.js: 20ms, proxy.ts: 6ms, application-code: 67ms)
+ GET /api/plants/maap/notifications/competences 200 in 81ms (next.js: 24ms, proxy.ts: 6ms, application-code: 51ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 57ms (next.js: 5ms, application-code: 53ms)
+ GET /api/notifications/actions 200 in 176ms (next.js: 9ms, application-code: 166ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 196ms (next.js: 28ms, proxy.ts: 17ms, application-code: 152ms)
+[14:36:48.400] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:36:48.450] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:36:49.390] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/safety-communications 200 in 87ms (next.js: 25ms, proxy.ts: 6ms, application-code: 56ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 74ms (next.js: 4ms, application-code: 70ms)
+ GET /api/notifications/actions 200 in 77ms (next.js: 11ms, application-code: 66ms)
+ GET /api/plants/maap/notifications/competences 200 in 99ms (next.js: 29ms, proxy.ts: 22ms, application-code: 48ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 102ms (next.js: 44ms, proxy.ts: 21ms, application-code: 37ms)
+[14:37:49.008] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:37:49.380] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:37:49.407] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/fire-equipment 200 in 107ms (next.js: 52ms, proxy.ts: 8ms, application-code: 46ms)
+ GET /api/plants/maap/notifications/competences 200 in 111ms (next.js: 40ms, proxy.ts: 7ms, application-code: 64ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 120ms (next.js: 24ms, proxy.ts: 10ms, application-code: 86ms)
+[14:38:13.321] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:38:13.323] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:38:13.382] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/fire-equipment 200 in 96ms (next.js: 51ms, proxy.ts: 9ms, application-code: 36ms)
+ GET /api/plants/maap/notifications/competences 200 in 102ms (next.js: 33ms, proxy.ts: 9ms, application-code: 61ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 107ms (next.js: 21ms, proxy.ts: 8ms, application-code: 78ms)
+[14:38:43.151] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:38:43.209] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:38:43.287] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 59ms (next.js: 4ms, application-code: 55ms)
+ GET /api/notifications/actions 200 in 73ms (next.js: 8ms, application-code: 64ms)
+ GET /api/plants/maap/notifications/competences 200 in 115ms (next.js: 40ms, proxy.ts: 9ms, application-code: 66ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 127ms (next.js: 24ms, proxy.ts: 12ms, application-code: 91ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 133ms (next.js: 59ms, proxy.ts: 9ms, application-code: 65ms)
+[14:39:22.350] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:39:22.413] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:39:22.413] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 88ms (next.js: 8ms, application-code: 80ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 103ms (next.js: 4ms, application-code: 98ms)
+ GET /api/plants/maap/notifications/competences 200 in 151ms (next.js: 45ms, proxy.ts: 7ms, application-code: 99ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 153ms (next.js: 54ms, proxy.ts: 15ms, application-code: 84ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 160ms (next.js: 34ms, proxy.ts: 7ms, application-code: 119ms)
+[14:40:22.244] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:40:22.310] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:40:22.321] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 118ms (next.js: 8ms, application-code: 111ms)
+ GET /api/notifications/actions 200 in 124ms (next.js: 18ms, application-code: 106ms)
+ GET /api/plants/maap/notifications/competences 200 in 159ms (next.js: 67ms, proxy.ts: 9ms, application-code: 83ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 167ms (next.js: 56ms, proxy.ts: 5ms, application-code: 105ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 183ms (next.js: 107ms, proxy.ts: 10ms, application-code: 65ms)
+[14:41:22.428] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:41:22.475] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:41:22.521] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 110ms (next.js: 5ms, application-code: 105ms)
+ GET /api/notifications/actions 200 in 115ms (next.js: 12ms, application-code: 103ms)
+ GET /api/plants/maap/notifications/competences 200 in 157ms (next.js: 55ms, proxy.ts: 11ms, application-code: 92ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 166ms (next.js: 91ms, proxy.ts: 15ms, application-code: 60ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 178ms (next.js: 45ms, proxy.ts: 8ms, application-code: 126ms)
+[14:42:22.503] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:42:22.529] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:42:22.550] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 98ms (next.js: 8ms, application-code: 90ms)
+ GET /api/notifications/actions 200 in 230ms (next.js: 44ms, application-code: 186ms)
+ GET /api/plants/maap/notifications/competences 200 in 256ms (next.js: 55ms, proxy.ts: 5ms, application-code: 196ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 261ms (next.js: 43ms, proxy.ts: 5ms, application-code: 213ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 268ms (next.js: 159ms, proxy.ts: 55ms, application-code: 54ms)
+[14:43:22.397] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:43:22.438] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:43:22.591] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 63ms (next.js: 7ms, application-code: 56ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 253ms (next.js: 4ms, application-code: 249ms)
+ GET /api/plants/maap/notifications/competences 200 in 288ms (next.js: 60ms, proxy.ts: 6ms, application-code: 222ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 301ms (next.js: 49ms, proxy.ts: 5ms, application-code: 247ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 299ms (next.js: 233ms, proxy.ts: 17ms, application-code: 48ms)
+[14:44:22.343] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:44:22.326] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:44:22.566] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 165ms (next.js: 9ms, application-code: 157ms)
+ GET /api/notifications/actions 200 in 163ms (next.js: 4ms, application-code: 159ms)
+ GET /api/plants/maap/notifications/competences 200 in 220ms (next.js: 103ms, proxy.ts: 10ms, application-code: 107ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 218ms (next.js: 124ms, proxy.ts: 28ms, application-code: 67ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 242ms (next.js: 63ms, proxy.ts: 10ms, application-code: 169ms)
+[14:45:22.542] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:45:22.551] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:45:22.609] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 60ms (next.js: 4ms, application-code: 56ms)
+ GET /api/notifications/actions 200 in 101ms (next.js: 7ms, application-code: 93ms)
+ GET /api/plants/maap/notifications/competences 200 in 130ms (next.js: 44ms, proxy.ts: 6ms, application-code: 79ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 133ms (next.js: 55ms, proxy.ts: 6ms, application-code: 72ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 144ms (next.js: 29ms, proxy.ts: 5ms, application-code: 110ms)
+[14:46:22.346] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:46:22.329] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:46:22.347] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 76ms (next.js: 6ms, application-code: 70ms)
+ GET /api/notifications/actions 200 in 78ms (next.js: 11ms, application-code: 68ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 165ms (next.js: 58ms, proxy.ts: 14ms, application-code: 93ms)
+ GET /api/plants/maap/notifications/competences 200 in 164ms (next.js: 70ms, proxy.ts: 20ms, application-code: 74ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 155ms (next.js: 81ms, proxy.ts: 25ms, application-code: 50ms)
+[14:47:22.596] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:47:22.604] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:47:22.640] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 109ms (next.js: 6ms, application-code: 103ms)
+ GET /api/notifications/actions 200 in 111ms (next.js: 10ms, application-code: 102ms)
+ GET /api/plants/maap/notifications/competences 200 in 152ms (next.js: 67ms, proxy.ts: 19ms, application-code: 66ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 158ms (next.js: 44ms, proxy.ts: 19ms, application-code: 96ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 149ms (next.js: 75ms, proxy.ts: 21ms, application-code: 53ms)
+[14:48:22.474] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:48:22.535] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:48:22.544] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 101ms (next.js: 8ms, application-code: 93ms)
+ GET /api/notifications/actions 200 in 90ms (next.js: 6ms, application-code: 84ms)
+ GET /api/plants/maap/notifications/competences 200 in 148ms (next.js: 63ms, proxy.ts: 20ms, application-code: 65ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 153ms (next.js: 52ms, proxy.ts: 16ms, application-code: 86ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 149ms (next.js: 67ms, proxy.ts: 33ms, application-code: 49ms)
+[14:49:22.481] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:49:22.498] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[14:49:22.499] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/auth/session 200 in 245ms (next.js: 54ms, application-code: 191ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 537ms (next.js: 92ms, application-code: 445ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 392ms (next.js: 58ms, application-code: 334ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 563ms (next.js: 208ms, proxy.ts: 233ms, application-code: 121ms)
+ GET /api/plants/maap/notifications/competences 200 in 570ms (next.js: 204ms, proxy.ts: 212ms, application-code: 154ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 596ms (next.js: 162ms, proxy.ts: 220ms, application-code: 214ms)
+ GET /api/notifications/actions 200 in 79ms (next.js: 9ms, application-code: 70ms)
+ POST /api/plants/maap/notifications/acknowledge 200 in 411ms (next.js: 116ms, proxy.ts: 26ms, application-code: 269ms)
+[15:48:33.992] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:48:33.964] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:48:33.971] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:48:33.962] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ POST /api/ui/translations 200 in 1034ms (next.js: 25ms, application-code: 1009ms)
+[15:48:34.588] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/competences 200 in 122ms (next.js: 53ms, proxy.ts: 16ms, application-code: 54ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 123ms (next.js: 64ms, proxy.ts: 16ms, application-code: 42ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 133ms (next.js: 35ms, proxy.ts: 16ms, application-code: 82ms)
+[15:48:43.350] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:48:43.352] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:48:43.345] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 45ms (next.js: 7ms, application-code: 38ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 48ms (next.js: 2ms, application-code: 46ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 291ms (next.js: 154ms, proxy.ts: 28ms, application-code: 109ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 311ms (next.js: 60ms, proxy.ts: 28ms, application-code: 223ms)
+ GET /api/plants/maap/notifications/competences 200 in 301ms (next.js: 182ms, proxy.ts: 28ms, application-code: 91ms)
+[15:49:14.503] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:49:14.503] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:49:14.505] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 68ms (next.js: 7ms, application-code: 62ms)
+ GET /api/notifications/actions 200 in 36ms (next.js: 6ms, application-code: 31ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 117ms (next.js: 8ms, application-code: 109ms)
+ GET /api/auth/session 200 in 99ms (next.js: 33ms, application-code: 66ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 165ms (next.js: 41ms, application-code: 124ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 282ms (next.js: 111ms, proxy.ts: 28ms, application-code: 143ms)
+ GET /api/plants/maap/notifications/competences 200 in 285ms (next.js: 104ms, proxy.ts: 50ms, application-code: 132ms)
+ GET /api/notifications/actions 200 in 184ms (next.js: 58ms, application-code: 126ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 296ms (next.js: 141ms, proxy.ts: 63ms, application-code: 92ms)
+[15:49:55.367] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:49:55.412] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:49:55.464] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:49:55.534] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/auth/session 200 in 50ms (next.js: 18ms, application-code: 32ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 40ms (next.js: 4ms, application-code: 36ms)
+[15:50:01.277] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/safety-communications 200 in 96ms (next.js: 26ms, proxy.ts: 8ms, application-code: 62ms)
+ GET /api/plants/maap/notifications/competences 200 in 99ms (next.js: 36ms, proxy.ts: 10ms, application-code: 52ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 100ms (next.js: 50ms, proxy.ts: 10ms, application-code: 40ms)
+[15:50:12.410] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:50:12.409] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:50:12.429] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 37ms (next.js: 4ms, application-code: 32ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 40ms (next.js: 10ms, application-code: 30ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 80ms (next.js: 18ms, proxy.ts: 6ms, application-code: 56ms)
+ GET /api/plants/maap/notifications/competences 200 in 107ms (next.js: 39ms, proxy.ts: 6ms, application-code: 62ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 79ms (next.js: 23ms, proxy.ts: 7ms, application-code: 49ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 31ms (next.js: 3ms, application-code: 28ms)
+ GET /api/notifications/actions 200 in 39ms (next.js: 10ms, application-code: 29ms)
+[15:50:53.243] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:50:53.289] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:50:53.349] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 93ms (next.js: 14ms, application-code: 79ms)
+ GET /api/auth/session 200 in 94ms (next.js: 30ms, application-code: 64ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 153ms (next.js: 13ms, application-code: 140ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 241ms (next.js: 104ms, proxy.ts: 20ms, application-code: 117ms)
+ GET /api/notifications/actions 200 in 53ms (next.js: 7ms, application-code: 47ms)
+ GET /api/plants/maap/notifications/competences 200 in 241ms (next.js: 112ms, proxy.ts: 32ms, application-code: 96ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 242ms (next.js: 135ms, proxy.ts: 32ms, application-code: 75ms)
+[15:51:17.147] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:51:17.259] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:51:17.274] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:51:17.277] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/plants/maap/notifications/safety-communications 200 in 79ms (next.js: 17ms, proxy.ts: 5ms, application-code: 58ms)
+ GET /api/plants/maap/notifications/competences 200 in 82ms (next.js: 21ms, proxy.ts: 8ms, application-code: 53ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 617ms (next.js: 26ms, proxy.ts: 7ms, application-code: 584ms)
+[15:51:52.769] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:51:52.863] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:51:52.905] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 41ms (next.js: 3ms, application-code: 38ms)
+ GET /api/notifications/actions 200 in 42ms (next.js: 4ms, application-code: 37ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 112ms (next.js: 6ms, application-code: 106ms)
+ GET /api/notifications/actions 200 in 127ms (next.js: 13ms, application-code: 114ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 161ms (next.js: 50ms, proxy.ts: 13ms, application-code: 98ms)
+ GET /api/plants/maap/notifications/competences 200 in 168ms (next.js: 68ms, proxy.ts: 14ms, application-code: 86ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 171ms (next.js: 87ms, proxy.ts: 14ms, application-code: 70ms)
+[15:52:22.283] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:52:22.284] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:52:22.317] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 128ms (next.js: 5ms, application-code: 123ms)
+ GET /api/notifications/actions 200 in 136ms (next.js: 10ms, application-code: 126ms)
+ GET /api/plants/maap/notifications/competences 200 in 163ms (next.js: 59ms, proxy.ts: 28ms, application-code: 77ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 170ms (next.js: 39ms, proxy.ts: 28ms, application-code: 104ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 227ms (next.js: 79ms, proxy.ts: 28ms, application-code: 120ms)
+[15:53:22.276] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:53:22.291] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:53:22.307] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 111ms (next.js: 17ms, application-code: 93ms)
+ GET /api/notifications/actions 200 in 117ms (next.js: 22ms, application-code: 95ms)
+ GET /api/plants/maap/notifications/competences 200 in 139ms (next.js: 65ms, proxy.ts: 18ms, application-code: 56ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 140ms (next.js: 68ms, proxy.ts: 31ms, application-code: 41ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 158ms (next.js: 49ms, proxy.ts: 17ms, application-code: 92ms)
+[15:54:22.363] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:54:22.377] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:54:22.395] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 88ms (next.js: 8ms, application-code: 80ms)
+ GET /api/notifications/actions 200 in 90ms (next.js: 12ms, application-code: 78ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 124ms (next.js: 40ms, proxy.ts: 16ms, application-code: 67ms)
+ GET /api/plants/maap/notifications/competences 200 in 119ms (next.js: 47ms, proxy.ts: 22ms, application-code: 50ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 124ms (next.js: 63ms, proxy.ts: 24ms, application-code: 36ms)
+[15:55:22.259] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:55:22.301] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:55:22.329] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 94ms (next.js: 9ms, application-code: 86ms)
+ GET /api/notifications/actions 200 in 97ms (next.js: 13ms, application-code: 84ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 141ms (next.js: 51ms, proxy.ts: 13ms, application-code: 77ms)
+ GET /api/plants/maap/notifications/competences 200 in 140ms (next.js: 66ms, proxy.ts: 15ms, application-code: 58ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 140ms (next.js: 82ms, proxy.ts: 14ms, application-code: 44ms)
+[15:56:22.304] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:56:22.352] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:56:22.385] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 99ms (next.js: 12ms, application-code: 88ms)
+ GET /api/notifications/actions 200 in 110ms (next.js: 18ms, application-code: 91ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 155ms (next.js: 57ms, proxy.ts: 12ms, application-code: 87ms)
+ GET /api/plants/maap/notifications/competences 200 in 155ms (next.js: 67ms, proxy.ts: 18ms, application-code: 70ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 157ms (next.js: 74ms, proxy.ts: 29ms, application-code: 54ms)
+[15:57:22.314] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:57:22.358] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:57:22.376] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 234ms (next.js: 12ms, application-code: 222ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 245ms (next.js: 7ms, application-code: 237ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 277ms (next.js: 55ms, proxy.ts: 17ms, application-code: 205ms)
+ GET /api/plants/maap/notifications/competences 200 in 286ms (next.js: 75ms, proxy.ts: 17ms, application-code: 194ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 277ms (next.js: 220ms, proxy.ts: 13ms, application-code: 44ms)
+[15:58:22.373] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:58:22.386] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:58:22.510] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 122ms (next.js: 14ms, application-code: 108ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 133ms (next.js: 8ms, application-code: 124ms)
+ GET /api/plants/maap/notifications/competences 200 in 166ms (next.js: 71ms, proxy.ts: 23ms, application-code: 72ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 194ms (next.js: 56ms, proxy.ts: 18ms, application-code: 120ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 198ms (next.js: 90ms, proxy.ts: 24ms, application-code: 84ms)
+[15:59:22.414] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:59:22.427] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[15:59:22.437] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:00:00.324] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-3b36479f-c874-47d5-8548-08feb0b79779:1790694000000"
+    [35mqueueName[39m: "alerts-repetitive"
+[16:00:00.352] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-2dd1fdb6-31d8-471a-8aea-04d58334e079:1790694000000"
+    [35mqueueName[39m: "alerts-repetitive"
+[16:00:00.414] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-3b36479f-c874-47d5-8548-08feb0b79779:1790694000000"
+    [35mqueueName[39m: "alerts-repetitive"
+[16:00:00.460] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-31fb13c8-a975-4610-9f00-3a05d6ca3b0f:1790694000000"
+    [35mqueueName[39m: "alerts-repetitive"
+[16:00:00.480] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-31fb13c8-a975-4610-9f00-3a05d6ca3b0f:1790694000000"
+    [35mqueueName[39m: "alerts-repetitive"
+[16:00:00.489] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-2dd1fdb6-31d8-471a-8aea-04d58334e079:1790694000000"
+    [35mqueueName[39m: "alerts-repetitive"
+ GET /api/notifications/profile-alerts?mode=count 200 in 103ms (next.js: 9ms, application-code: 95ms)
+ GET /api/notifications/actions 200 in 114ms (next.js: 14ms, application-code: 100ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 153ms (next.js: 55ms, proxy.ts: 15ms, application-code: 83ms)
+ GET /api/plants/maap/notifications/competences 200 in 152ms (next.js: 65ms, proxy.ts: 17ms, application-code: 69ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 150ms (next.js: 73ms, proxy.ts: 28ms, application-code: 49ms)
+[16:00:22.339] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:00:22.359] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:00:22.381] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 121ms (next.js: 10ms, application-code: 111ms)
+ GET /api/notifications/actions 200 in 170ms (next.js: 16ms, application-code: 154ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 197ms (next.js: 57ms, proxy.ts: 8ms, application-code: 132ms)
+ GET /api/plants/maap/notifications/competences 200 in 202ms (next.js: 74ms, proxy.ts: 8ms, application-code: 120ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 200ms (next.js: 84ms, proxy.ts: 12ms, application-code: 105ms)
+[16:01:22.354] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:01:22.382] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:01:22.411] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 105ms (next.js: 18ms, application-code: 87ms)
+ GET /api/notifications/actions 200 in 111ms (next.js: 25ms, application-code: 86ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 142ms (next.js: 50ms, proxy.ts: 10ms, application-code: 82ms)
+ GET /api/plants/maap/notifications/competences 200 in 144ms (next.js: 65ms, proxy.ts: 10ms, application-code: 69ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 142ms (next.js: 72ms, proxy.ts: 25ms, application-code: 46ms)
+[16:02:22.254] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:02:22.310] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:02:22.356] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 96ms (next.js: 9ms, application-code: 87ms)
+ GET /api/notifications/actions 200 in 109ms (next.js: 13ms, application-code: 96ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 143ms (next.js: 54ms, proxy.ts: 8ms, application-code: 81ms)
+ GET /api/plants/maap/notifications/competences 200 in 145ms (next.js: 67ms, proxy.ts: 8ms, application-code: 69ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 142ms (next.js: 82ms, proxy.ts: 12ms, application-code: 48ms)
+[16:03:22.301] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:03:22.318] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:03:22.362] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/actions 200 in 107ms (next.js: 16ms, application-code: 91ms)
+ GET /api/notifications/profile-alerts?mode=count 200 in 114ms (next.js: 11ms, application-code: 102ms)
+ GET /api/plants/maap/notifications/competences 200 in 139ms (next.js: 70ms, proxy.ts: 16ms, application-code: 53ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 151ms (next.js: 55ms, proxy.ts: 14ms, application-code: 81ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 163ms (next.js: 87ms, proxy.ts: 14ms, application-code: 62ms)
+[16:04:22.327] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:04:22.328] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:04:22.337] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+ GET /api/notifications/profile-alerts?mode=count 200 in 97ms (next.js: 8ms, application-code: 88ms)
+ GET /api/notifications/actions 200 in 101ms (next.js: 12ms, application-code: 89ms)
+ GET /api/plants/maap/notifications/competences 200 in 139ms (next.js: 61ms, proxy.ts: 15ms, application-code: 63ms)
+ GET /api/plants/maap/notifications/safety-communications 200 in 148ms (next.js: 49ms, proxy.ts: 15ms, application-code: 84ms)
+ GET /api/plants/maap/notifications/fire-equipment 200 in 143ms (next.js: 77ms, proxy.ts: 15ms, application-code: 51ms)
+[16:05:22.339] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:05:22.354] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[16:05:22.392] [32mINFO[39m: [36mensure_default_admin_config_loaded[39m
+    [35mdefaultAdminEmail[39m: "admin@maxsafety.com"
+    [35menvSource[39m: true
+[17:00:00.340] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-28ead0e0-998c-4ba1-9d87-5b72d920e3db:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.360] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-6ac95a41-5a90-4a23-ac0e-f06a460baacb:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.662] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-28ead0e0-998c-4ba1-9d87-5b72d920e3db:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.664] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-6ac95a41-5a90-4a23-ac0e-f06a460baacb:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.698] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-6d593906-aeb6-4705-9922-7d2d1fd51cda:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.698] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-40a498a6-03c7-4d8c-bc45-0ec2ba4bab74:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.706] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-6d593906-aeb6-4705-9922-7d2d1fd51cda:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.707] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-40a498a6-03c7-4d8c-bc45-0ec2ba4bab74:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.747] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-38feed0b-fa9f-410a-8fb4-ba6853c82bf5:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.748] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-d4dfe3f9-320b-4f36-b18f-418ff147e605:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.756] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-38feed0b-fa9f-410a-8fb4-ba6853c82bf5:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.756] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-d4dfe3f9-320b-4f36-b18f-418ff147e605:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.801] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-13a059fb-c8ac-46f6-bf81-9a0f39f87a4d:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.847] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-d30c1378-580c-4472-ab4a-5d5180754f91:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.859] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-13a059fb-c8ac-46f6-bf81-9a0f39f87a4d:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.883] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-d30c1378-580c-4472-ab4a-5d5180754f91:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.885] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-ad92e215-2994-45c7-9ca6-6ed199540448:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.929] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-b9d291be-461b-4fa0-9f8b-3fde146eba2b:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.935] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-ad92e215-2994-45c7-9ca6-6ed199540448:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.956] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-b9d291be-461b-4fa0-9f8b-3fde146eba2b:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.958] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-ef711654-8cb5-4364-b9ba-2a37c358e676:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.976] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-fbfe3819-f237-4c4b-b834-28ac60d49d80:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.979] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-ef711654-8cb5-4364-b9ba-2a37c358e676:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.996] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-fbfe3819-f237-4c4b-b834-28ac60d49d80:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:00.998] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-101baf4e-3ad8-4862-bdeb-d6e90c0d4e5b:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.017] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-18878cad-98e8-4d97-98b9-f1b4927f80a5:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.021] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-101baf4e-3ad8-4862-bdeb-d6e90c0d4e5b:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.034] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-18878cad-98e8-4d97-98b9-f1b4927f80a5:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.037] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-b97c8677-c9ad-4178-8225-ce6fe0c393eb:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.047] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-73417706-d65a-4e6e-9c75-d7b26b6042e4:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.051] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-b97c8677-c9ad-4178-8225-ce6fe0c393eb:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[17:00:01.055] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-73417706-d65a-4e6e-9c75-d7b26b6042e4:1790697600000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:49:59.652] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:49:59.652] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.194] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.671] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.706] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-b3dfa993-b7ac-4616-a6f4-61bb68ffa4a4:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.731] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-b3dfa993-b7ac-4616-a6f4-61bb68ffa4a4:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.743] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-e9748c33-b368-44fa-892c-7bd434d1d74b:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.744] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-4ad17cf2-99f3-4fd1-9618-0a83289088fd:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.786] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-4ad17cf2-99f3-4fd1-9618-0a83289088fd:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:00.804] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-e9748c33-b368-44fa-892c-7bd434d1d74b:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:58.618] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:58.618] [32mINFO[39m: [36mprocessing job[39m
+    [35mjobId[39m: "repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:58.627] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-f4922668-b4e1-4d59-b5fc-48cdce34023a:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+[21:50:58.627] [32mINFO[39m: [36mjob done[39m
+    [35mjobId[39m: "repeat:alerts-6acaa892-0007-48a9-858d-9749515adb7c:1790701200000"
+    [35mqueueName[39m: "alerts-repetitive"
+✓ Compiled in 10.6s
+✓ Compiled in 825ms

@@ -1,0 +1,98 @@
+<style>
+  .wrap { display:grid; grid-template-columns:1.55fr 1.15fr 0.75fr; gap:12px; align-items:start; }
+  .scr { border:1px solid #64748b55; border-radius:7px; background:#eef2f9; padding:6px; color:#0f172a; }
+  .scr h4 { margin:0 0 6px; font-size:11px; font-weight:800; color:#0f172a; }
+  .scrhead { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px }
+  .px { font-size:9px; color:#475569; font-weight:700 }
+  .nav { background:#fff; border:1px solid #cbd5e1; border-radius:5px; font-size:7px; color:#475569; padding:5px 3px; text-align:center; line-height:1.6 }
+  .p { background:#fff; border:1px solid #e2e8f0; border-radius:5px; padding:4px; }
+  .e { font-size:7px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; font-weight:700; margin-bottom:3px }
+  .g { display:grid; gap:3px }
+  .k { background:#f8fafc; border:1px solid #e2e8f0; border-radius:3px; height:26px; font-size:6.5px; color:#475569; display:flex; align-items:center; justify-content:center; text-align:center; padding:0 2px }
+  .kr { background:#f0fdf4; border-color:#bbf7d0 }
+  .hero3 { background:linear-gradient(135deg,#082f49,#0f172a 60%,#3f1d49); color:#fff; border:none; border-radius:5px; padding:5px; font-size:7px }
+  .rail3 { outline:2px solid #6366f1; outline-offset:2px; border-radius:6px }
+  .stick { font-size:6.5px; color:#6366f1; font-weight:700; text-align:center; padding:2px }
+  .note { font-size:10px; color:#94a3b8; margin-top:6px; line-height:1.5 }
+</style>
+
+<h2>Como o layout se comporta ao estreitar</h2>
+<p class="subtitle">A coluna de contexto (roxo) só existe quando há largura para ela. Abaixo disso o conteúdo volta ao fluxo único — nada desaparece, só muda de sítio.</p>
+
+<div class="wrap">
+
+  <div class="scr">
+    <div class="scrhead"><h4>Ecrã largo</h4><span class="px">≥ 1536px</span></div>
+    <div style="display:grid;grid-template-columns:34px minmax(0,1fr) 78px;gap:4px;align-items:start">
+      <div class="nav">Dash<br>Valid<br>Coms<br>Ações<br>S-EWO<br>SMAT<br>…</div>
+      <div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Filtros</div><div class="g" style="grid-template-columns:repeat(4,1fr)"><div class="k">Ano</div><div class="k">Mês</div><div class="k">De</div><div class="k">Até</div></div></div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Resultados</div><div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="k kr">Eventos</div><div class="k kr">Acid.</div><div class="k kr">IF</div><div class="k kr">IG</div><div class="k kr">Dias p.</div><div class="k kr">1ºs soc</div><div class="k kr">IF 1ºs</div><div class="k kr">%SIF</div><div class="k kr">SIF 1ºs</div><div class="k kr">SIF q.a.</div></div></div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Leading</div><div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="k">Q.acid</div><div class="k">Ato</div><div class="k">Cond.</div><div class="k">S-EWO</div><div class="k">SIF les.</div></div></div>
+        <div class="p"><div class="e">Ações</div><div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="k">Minhas</div><div class="k">Atraso</div><div class="k">Abertas</div><div class="k">A tempo</div><div class="k">Valid.</div></div></div>
+      </div>
+      <div class="rail3">
+        <div class="hero3" style="margin-bottom:4px"><div style="font-size:14px;font-weight:900">442</div>dias sem acidentes<br>recorde 823</div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Pirâmide</div><div style="height:40px;background:linear-gradient(#dc2626,#84cc16);border-radius:3px"></div></div>
+        <div class="p"><div class="e">Exposição</div><div class="g"><div class="k">Horas</div><div class="k">Plantas</div></div></div>
+        <div class="stick">↑ fixa no scroll</div>
+      </div>
+    </div>
+    <p class="note">Duas colunas. 5 cartões por linha no fluxo principal. O contador e a pirâmide ficam sempre à vista.</p>
+  </div>
+
+  <div class="scr">
+    <div class="scrhead"><h4>Portátil</h4><span class="px">1024 – 1536px</span></div>
+    <div style="display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px;align-items:start">
+      <div class="nav">Dash<br>Valid<br>Coms<br>Ações<br>…</div>
+      <div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Filtros</div><div class="g" style="grid-template-columns:repeat(4,1fr)"><div class="k">Ano</div><div class="k">Mês</div><div class="k">De</div><div class="k">Até</div></div></div>
+        <div class="hero3" style="margin-bottom:4px;display:flex;justify-content:space-between;align-items:center"><span><b style="font-size:13px">442</b> dias sem acidentes</span><span>recorde 823 · faltam 381</span></div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Resultados</div><div class="g" style="grid-template-columns:repeat(4,1fr)"><div class="k kr">Eventos</div><div class="k kr">Acid.</div><div class="k kr">IF</div><div class="k kr">IG</div><div class="k kr">Dias p.</div><div class="k kr">1ºs soc</div><div class="k kr">IF 1ºs</div><div class="k kr">%SIF</div></div></div>
+        <div class="p" style="margin-bottom:4px"><div class="e">Pirâmide</div><div style="height:34px;background:linear-gradient(90deg,#dc2626,#84cc16);border-radius:3px"></div></div>
+        <div class="p"><div class="e">Leading · Exposição · Ações</div><div class="g" style="grid-template-columns:repeat(4,1fr)"><div class="k">Q.acid</div><div class="k">Ato</div><div class="k">Cond.</div><div class="k">S-EWO</div><div class="k">Horas</div><div class="k">Plantas</div><div class="k">Minhas</div><div class="k">Atraso</div></div></div>
+      </div>
+    </div>
+    <p class="note">Coluna única. O contador vira faixa fina no topo, a pirâmide volta ao fluxo, a exposição regressa ao grupo dela. 4 por linha.</p>
+  </div>
+
+  <div class="scr">
+    <div class="scrhead"><h4>Tablet / telemóvel</h4><span class="px">&lt; 1024px</span></div>
+    <div>
+      <div class="p" style="margin-bottom:4px"><div class="e">☰ Menu</div></div>
+      <div class="p" style="margin-bottom:4px"><div class="e">Filtros</div><div class="g" style="grid-template-columns:1fr 1fr"><div class="k">Ano</div><div class="k">Mês</div></div></div>
+      <div class="hero3" style="margin-bottom:4px"><b style="font-size:13px">442</b> dias sem acidentes</div>
+      <div class="p" style="margin-bottom:4px"><div class="e">Resultados</div><div class="g" style="grid-template-columns:1fr 1fr"><div class="k kr">Eventos</div><div class="k kr">Acid.</div><div class="k kr">IF</div><div class="k kr">IG</div></div></div>
+      <div class="p"><div class="e">…</div><div class="g" style="grid-template-columns:1fr 1fr"><div class="k">Q.acid</div><div class="k">Ato</div></div></div>
+    </div>
+    <p class="note">Exatamente como hoje. 2 por linha, nada muda.</p>
+  </div>
+
+</div>
+
+<h3 style="margin-top:22px">O limiar dos 1536px está bem?</h3>
+<p class="subtitle">É a conta que manda: 1536 − 240 (menu) − 340 (contexto) − margens ≈ 860px para o fluxo principal, que dá 3 cartões legíveis. Abaixo disso a coluna de contexto espremia o resto.</p>
+
+<div class="options">
+  <div class="option" data-choice="1536" onclick="toggleSelect(this)">
+    <div class="letter">1</div>
+    <div class="content">
+      <h3>Sim, 1536px (o breakpoint 2xl do Tailwind)</h3>
+      <p>Usa um breakpoint que já existe, sem configuração nova. Num 1920 ganhas as duas colunas; num portátil de 1366 ficas no fluxo único, que é o que faz sentido nessa largura.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="1280" onclick="toggleSelect(this)">
+    <div class="letter">2</div>
+    <div class="content">
+      <h3>Mais cedo — 1280px (xl)</h3>
+      <p>Portáteis de 1366 e 1440 também ganham as duas colunas. Em troca o fluxo principal fica com ~610px nessas larguras, ou seja 2 cartões por linha. Só vale a pena se a maioria dos utilizadores estiver em portátil.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="1760" onclick="toggleSelect(this)">
+    <div class="letter">3</div>
+    <div class="content">
+      <h3>Mais tarde — só em monitores grandes (~1760px)</h3>
+      <p>Duas colunas só a partir de 1760px, onde sobra mesmo espaço. Obriga a declarar um breakpoint novo no tema do Tailwind v4, mas garante que a coluna nunca aperta o conteúdo.</p>
+    </div>
+  </div>
+</div>

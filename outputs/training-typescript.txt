@@ -1,0 +1,77 @@
+tests/unit/agent-audit-route.test.ts(107,32): error TS2345: Argument of type 'NextResponse<unknown> | undefined' is not assignable to parameter of type 'Response'.
+  Type 'undefined' is not assignable to type 'Response'.
+tests/unit/agent-audit-route.test.ts(109,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(110,12): error TS18046: 'payload.data' is of type 'unknown'.
+tests/unit/agent-audit-route.test.ts(126,32): error TS2345: Argument of type 'NextResponse<unknown> | undefined' is not assignable to parameter of type 'Response'.
+  Type 'undefined' is not assignable to type 'Response'.
+tests/unit/agent-audit-route.test.ts(128,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(129,12): error TS18046: 'payload.data' is of type 'unknown'.
+tests/unit/agent-audit-route.test.ts(143,32): error TS2345: Argument of type 'NextResponse<unknown> | undefined' is not assignable to parameter of type 'Response'.
+  Type 'undefined' is not assignable to type 'Response'.
+tests/unit/agent-audit-route.test.ts(145,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(146,12): error TS18046: 'payload.data' is of type 'unknown'.
+tests/unit/agent-audit-route.test.ts(158,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(167,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(179,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(210,32): error TS2345: Argument of type 'NextResponse<unknown> | undefined' is not assignable to parameter of type 'Response'.
+  Type 'undefined' is not assignable to type 'Response'.
+tests/unit/agent-audit-route.test.ts(213,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/agent-audit-route.test.ts(217,12): error TS18046: 'payload.data' is of type 'unknown'.
+tests/unit/agent-security-route.test.ts(209,28): error TS2339: Property 'requestId' does not exist on type '{ session: { user: { id: string; language: string; plantRoles: { plantId: string; plantCode: string; role: "N3_SAFETY"; }[]; }; expires: string; }; userId: string; plantId: string; plantCode: string; role: "N3_SAFETY"; }'.
+tests/unit/agent-security-route.test.ts(541,28): error TS2339: Property 'requestId' does not exist on type '{ session: { user: { id: string; language: string; plantRoles: { plantId: string; plantCode: string; role: "N3_SAFETY"; }[]; }; expires: string; }; userId: string; plantId: string; plantCode: string; role: "N3_SAFETY"; }'.
+tests/unit/communication-validate-route.test.ts(108,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/communication-validate-route.test.ts(142,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/communication-validate-route.test.ts(195,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/communication-validate-route.test.ts(196,24): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/communication-validate-route.test.ts(222,14): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/contractor-worker-route.test.ts(45,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/contractor-worker-route.test.ts(68,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/contractor-worker-route.test.ts(95,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/email-service-gateway-routing.test.ts(17,27): error TS2345: Argument of type '{ type: "CREDENTIALS" | "PASSWORD_RESET" | "SEWOALERT" | "NOTIFICATION" | "SAFETY_COMMUNICATION_REPORTED" | "ACTION_ASSIGNED" | "ACTION_DUE_SOON" | "SEWO_SUBMITTED_N1_VALIDATION" | "SEWO_VALIDATED_SUBMITTER" | "SEWO_VALIDATED_DISTRIBUTION" | "CONTRACTOR_INVITATION" | "CONTRACTOR_DOCUMENTATION_FOLLOWUP"; to: string; ...' is not assignable to parameter of type '{ type: any; to: any; language?: string | undefined; data?: {} | undefined; attachments: any; }'.
+  Property 'attachments' is missing in type '{ type: "CREDENTIALS" | "PASSWORD_RESET" | "SEWOALERT" | "NOTIFICATION" | "SAFETY_COMMUNICATION_REPORTED" | "ACTION_ASSIGNED" | "ACTION_DUE_SOON" | "SEWO_SUBMITTED_N1_VALIDATION" | "SEWO_VALIDATED_SUBMITTER" | "SEWO_VALIDATED_DISTRIBUTION" | "CONTRACTOR_INVITATION" | "CONTRACTOR_DOCUMENTATION_FOLLOWUP"; to: string; ...' but required in type '{ type: any; to: any; language?: string | undefined; data?: {} | undefined; attachments: any; }'.
+tests/unit/master-data-route.test.ts(149,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(243,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(287,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(314,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(372,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(415,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(451,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(479,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(519,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(551,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(572,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/master-data-route.test.ts(598,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/n0-master-data-manager.test.ts(187,28): error TS2345: Argument of type 'Element' is not assignable to parameter of type 'HTMLElement'.
+  Type 'Element' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 129 more.
+tests/unit/notifications-acknowledge-route.test.ts(61,24): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(63,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(64,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(84,24): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(86,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(108,24): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(110,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/notifications-acknowledge-route.test.ts(151,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/onboarding-routes.test.ts(57,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/onboarding-routes.test.ts(65,27): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/onboarding-routes.test.ts(84,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/onboarding-routes.test.ts(96,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/onboarding-routes.test.ts(106,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/onboarding-routes.test.ts(116,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/profile-route.test.ts(50,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/profile-route.test.ts(116,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/profile-route.test.ts(117,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/public-report-route.test.ts(3,23): error TS7016: Could not find a declaration file for module 'jsdom'. 'C:/HSE/ma-hse/node_modules/jsdom/lib/api.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/jsdom` if it exists or add a new declaration (.d.ts) file containing `declare module 'jsdom';`
+tests/unit/public-report-route.test.ts(190,40): error TS2339: Property 'textContent' does not exist on type '{}'.
+tests/unit/sewo-delete-route.test.ts(71,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/sewo-delete-route.test.ts(86,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/sewo-delete-route.test.ts(105,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/sewo-delete-route.test.ts(106,18): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/sewo-provisional-from-communication.test.ts(464,7): error TS2322: Type '{ sEWO: { create: Mock<Procedure>; updateMany: Mock<Procedure>; }; sewoAutoCreationSuppression: { deleteMany: Mock<Procedure>; upsert: Mock<...>; }; auditLog: { ...; }; communicationAttachment: { ...; }; sEWOAttachment: { ...; }; sEWOActionLink: { ...; }; }' is not assignable to type 'AttachmentSyncClient'.
+  Types of property 'communicationAttachment' are incompatible.
+    Type '{ findMany: Mock<Procedure>; }' is missing the following properties from type 'CommunicationAttachmentDelegate<DefaultArgs, PrismaClientOptions>': findUnique, findUniqueOrThrow, findFirst, findFirstOrThrow, and 13 more.
+tests/unit/sewo-provisional-from-communication.test.ts(470,7): error TS2322: Type '{ sEWO: { create: Mock<Procedure>; updateMany: Mock<Procedure>; }; sewoAutoCreationSuppression: { deleteMany: Mock<Procedure>; upsert: Mock<...>; }; auditLog: { ...; }; communicationAttachment: { ...; }; sEWOAttachment: { ...; }; sEWOActionLink: { ...; }; }' is not assignable to type 'AttachmentSyncClient'.
+  Types of property 'communicationAttachment' are incompatible.
+    Type '{ findMany: Mock<Procedure>; }' is missing the following properties from type 'CommunicationAttachmentDelegate<DefaultArgs, PrismaClientOptions>': findUnique, findUniqueOrThrow, findFirst, findFirstOrThrow, and 13 more.
+tests/unit/workers-route.test.ts(92,12): error TS18048: 'response' is possibly 'undefined'.
+tests/unit/workers-route.test.ts(120,12): error TS18048: 'response' is possibly 'undefined'.

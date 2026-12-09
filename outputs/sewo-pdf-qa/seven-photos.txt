@@ -1,0 +1,429 @@
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - COMPLETE 
+REPORT
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Event classification / communication type
+Fatal accident
+Serious Injury (> 30 days)
+Minor Injury (<=30 days)
+First Aid
+Near misses
+Unsafe condition
+Unsafe action
+LOST DAYS
+0
+1ST PROGNOSIS
+Not applicable
+COMMUNICATION TYPE
+ACCIDENT
+General information
+PLANT
+MA Automotive Portugal 
+(PT11)
+S-EWO REFERENCE
+PT11-SEWO-2026-001
+STATUS
+Approved
+DATE
+2026-09-24
+PERFORMED BY
+Luis Santos
+COMMUNICATION
+PT11-2026-001
+VALIDATED BY
+Not applicable
+REVIEWED AT
+Not applicable
+EVENT CLASSIFICATION
+Injury
+AREA
+Not applicable
+WORKSTATION
+Linha Stralis
+SHIFT
+Turno 1
+INVOLVED PERSON
+Operador de produção
+NATURE
+Corte / laceração
+USUAL JOB
+Yes
+WHICH OPERATION
+Verificação de componentes 
+Paredes Stralis
+Analysis - event description
+WHAT - NATURE AND BODY LOCATION
+Corte / laceração | Right Hand
+WHERE - WORKPLACE, MACHINE, PRESS, LINE, ETC.
+Linha Stralis
+WHO - USUAL JOB OF THE INJURED PERSON
+Operador de produção
+HOW - HOW DID THE ACCIDENT HAPPEN
+Durante a verificação de um componente, o trabalhador 
+tentou movimentar a peça manualmente e sofreu um corte 
+na mão direita.
+The worker attempted to move the component manually and 
+sustained a cut to the right hand.
+Immediate action and classification
+PART OF THE BODY
+FRONT
+BACK
+Affected zone: Right Hand
+Nature: Corte / laceração
+IMMEDIATE ACTION 
+A verificação de 
+componentes (Parete Stralis) 
+que não a primeira peça do 
+contentor, apenas pode ser 
+realizada na linha produtiva 
+através da utilização de 
+manipulador para elevação 
+das paredes anteriores.
+The inspection of 
+components (Stralis side 
+panels) other than the first 
+part of the container can only 
+be carried out on the 
+production line by using a 
+manipulator to lift the front 
+panels.
+UC / UA related to the event
+Have any UA/UC related to the dynamic and root causes been previously detected?
+Yes
+No
+Description:
+Não foram identificadas ocorrências anteriores.
+PLAN
+1/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - ANALYSIS
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Occurrence description
+HOW DID THE ACCIDENT HAPPEN?
+Durante a verificação de um componente, o trabalhador tentou 
+movimentar a peça manualmente e sofreu um corte na mão direita.
+The worker attempted to move the component manually and sustained a 
+cut to the right hand.
+IMMEDIATE CORRECTIVE ACTION PLAN
+A verificação de componentes (Parete Stralis) que não a primeira peça 
+do contentor, apenas pode ser realizada na linha produtiva através da 
+utilização de manipulador para elevação das paredes anteriores.
+The inspection of components (Stralis side panels) other than the first 
+part of the container can only be carried out on the production line by 
+using a manipulator to lift the front panels.
+Analysis
+ANALYSIS TEXT
+O trabalhador tentou levantar uma parede com aproximadamente 30 kg. 
+A posição do componente e o esforço manual contribuíram para a 
+ocorrência.
+The component position and manual handling contributed to the incident.
+HAVE PREVIOUS UA / UC 
+No
+DESCRIBE PREVIOUS 
+Não foram identificadas 
+ocorrências anteriores.
+5 Why
+WHY
+QUESTION
+ANSWER
+Why 1
+Porque foi movimentada a peça manualmente?
+O procedimento não foi cumprido.
+SIF / PSIF decision tree
+FIELD
+VALUE
+SIF / PSIF Decision Tree
+Pending
+PLAN
+2/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - ROOT CAUSE 
+& ACTION PLAN
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Root cause analysis
+CAUSE
+ROOT CAUSE
+COMMENT
+2.4 Failure to respect work cycles and procedure
+Yes
+Trabalhador quebrou procedimento, ao tentar movimentar peça 
+manualmente.
+The worker breached the procedure by attempting to move the part 
+manually.
+2.3 Breaking rules for safety
+Yes
+Trabalhador tentou levantar componente parede com aproximadamente 
+30 kg.
+A worker attempted to lift a wall component weighing approximately 30 
+kg.
+1  COMPETENCE / KNOWLEDGE
+Not applicable
+2  ATTITUDE / BEHAVIOR
+2.4 Failure to respect work cycles and procedure 
+3  MANAGEMENT
+Not applicable
+4  PRECAUTION / ATTENTION
+Not applicable
+5  PERSONAL CONDITION
+Not applicable
+6  FACILITIES / EQUIPMENT
+Not applicable
+7  PROCEDURE / SYSTEMS
+Not applicable
+Correction plan
+CORRECTION PLAN
+OWNER
+CLOSURE DATE
+STATUS
+Sensibilização - Apenas o controlo da peça inicial pode ser 
+realizado sem a utilização de manipulador.
+As restantes peças de parede Stralis devem ser revistas na 
+linha de produção.
+Luis Santos
+2026-09-24
+Open
+Inspeção de Paredes Stralis - Realizar Flash Informativo 
+para qualidade a informar como deve proceder à verificação 
+de componentes Paredes Stralis.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 1 - Verificar proteção e condições de 
+trabalho na linha 1.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 2 - Verificar proteção e condições de 
+trabalho na linha 2.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 3 - Verificar proteção e condições de 
+trabalho na linha 3.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 4 - Verificar proteção e condições de 
+trabalho na linha 4.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 5 - Verificar proteção e condições de 
+trabalho na linha 5.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 6 - Verificar proteção e condições de 
+trabalho na linha 6.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+PLAN
+DO
+3/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - ROOT CAUSE 
+& ACTION PLAN
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Correction plan
+CORRECTION PLAN
+OWNER
+CLOSURE DATE
+STATUS
+Ação complementar 7 - Verificar proteção e condições de 
+trabalho na linha 7.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 8 - Verificar proteção e condições de 
+trabalho na linha 8.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 9 - Verificar proteção e condições de 
+trabalho na linha 9.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 10 - Verificar proteção e condições de 
+trabalho na linha 10.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 11 - Verificar proteção e condições de 
+trabalho na linha 11.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 12 - Verificar proteção e condições de 
+trabalho na linha 12.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 13 - Verificar proteção e condições de 
+trabalho na linha 13.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 14 - Verificar proteção e condições de 
+trabalho na linha 14.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 15 - Verificar proteção e condições de 
+trabalho na linha 15.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 16 - Verificar proteção e condições de 
+trabalho na linha 16.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 17 - Verificar proteção e condições de 
+trabalho na linha 17.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Ação complementar 18 - Verificar proteção e condições de 
+trabalho na linha 18.
+Documentar a inspeção e comunicar os resultados à equipa.
+Verify the safety conditions and record the completed checks.
+Luis Santos
+2026-09-30
+Open
+Check of suitability for the planned activity
+In the last 3 months did any event occur due to the same root cause?
+Yes
+No
+CHECKED BY:
+DATE:
+SIGNATURE:
+Extension plan to areas with similar problems and plan timing
+Not applicable
+DO
+CHECK
+ACT
+4/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - PHOTO 
+EVIDENCE
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Photo evidence
+Image 2026-09-24T170425.696-evidence-1.png - Verificação 1: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+Image 2026-09-24T170425.696-evidence-2.png - Verificação 2: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+5/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - PHOTO 
+EVIDENCE
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Photo evidence
+Image 2026-09-24T170425.696-evidence-3.webp - Verificação 3: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+Image 2026-09-24T170425.696-evidence-4.png - Verificação 4: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+6/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - PHOTO 
+EVIDENCE
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Photo evidence
+Image 2026-09-24T170425.696-evidence-5.png - Verificação 5: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+Image 2026-09-24T170425.696-evidence-6.png - Verificação 6: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+7/8
+
+M A
+I N T E G R A T E D   S A F E T Y   P L A T F O R M
+MAx Safety
+SAFETY EWO - PHOTO 
+EVIDENCE
+PLANT: PT11
+Generated: 2026-09-28
+Exported by: Layout QA
+MA Srl  |  S-EWO_MA_CLN Group  |  Generated: 2026-09-28  |  Exported by: Layout QA
+Photo evidence
+Image 2026-09-24T170425.696-evidence-7.png - Verificação 7: condições observadas no equipamento e no posto de trabalho. 
+Legenda completa para confirmar o enquadramento dentro da secção de evidências fotográficas.
+DATE:
+SIGNATURE OF RESPONSIBLE:
+SIGNATURE OF PLANT MANAGER / HSE MANAGER:
+8/8

@@ -1,0 +1,15 @@
+{
+  "extends": "../../ma-hse/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "typeRoots": ["../../ma-hse/node_modules/@types"],
+    "types": ["node"]
+  },
+  "include": [
+    "../../ma-hse/components/layout/dashboard-width.tsx",
+    "../../ma-hse/components/feature/actions-table.tsx",
+    "../../ma-hse/components/feature/communications-table.tsx",
+    "../../ma-hse/components/feature/create-action-quick.tsx",
+    "../../ma-hse/components/feature/create-communication-quick.tsx"
+  ]
+}

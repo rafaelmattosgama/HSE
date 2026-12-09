@@ -1,0 +1,13 @@
+{
+  "extends": "../ma-hse/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "typeRoots": ["../ma-hse/node_modules/@types"],
+    "types": ["node"]
+  },
+  "include": [
+    "../ma-hse/components/feature/create-communication-quick.tsx",
+    "../ma-hse/tests/unit/create-communication-quick.test.ts",
+    "../ma-hse/tests/e2e/quick-communication.spec.ts"
+  ]
+}
