@@ -7,6 +7,7 @@ import { HelpPopover } from "@/components/ui/help-popover";
 import { DEFAULT_PROFESSIONAL_RISK_CATEGORIES } from "@/lib/defaults/professional-risks";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
 import { cn } from "@/lib/utils";
+import { FormMessage } from "@/components/ui/form-message";
 
 type ProfessionalRisk = {
   id: string;
@@ -311,13 +312,13 @@ export function ProfessionalRisksManager({
                       ) : null}
                     </p>
                     <div className="flex shrink-0 items-center gap-2">
-                      <button type="button" className="text-xs font-semibold text-slate-600 hover:text-slate-950" onClick={() => startEdit(risk)}>
+                      <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950" onClick={() => startEdit(risk)}>
                         {labels.edit}
                       </button>
                       {risk.isActive ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
+                          className="inline-flex min-h-6 items-center gap-1 rounded px-1.5 text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
                           onClick={() => void deactivateRisk(risk)}
                           disabled={Boolean(togglingId)}
                         >
@@ -327,7 +328,7 @@ export function ProfessionalRisksManager({
                       ) : (
                         <button
                           type="button"
-                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
+                          className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                           onClick={() => void activateRisk(risk)}
                           disabled={Boolean(togglingId)}
                         >
@@ -343,7 +344,7 @@ export function ProfessionalRisksManager({
         </div>
       </div>
 
-      {message ? <p className="text-sm font-medium text-slate-600">{message}</p> : null}
+      {message ? <FormMessage className="text-sm font-medium text-slate-600">{message}</FormMessage> : null}
     </section>
   );
 }

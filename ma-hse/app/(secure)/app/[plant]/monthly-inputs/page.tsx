@@ -1,7 +1,6 @@
 import { RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { PlantMonthlyInputsForm } from "@/components/feature/plant-monthly-inputs-form";
 import { SYSTEM_PARAMETER_KEYS } from "@/lib/constants";
@@ -9,6 +8,9 @@ import { getServerUiDictionary } from "@/lib/server-ui-language";
 import { resolveMonthlyInputLayout } from "@/lib/services/monthly-input-layout";
 import { buildMonthlyInputRows } from "@/lib/services/monthly-inputs";
 import { AppHero } from "@/components/ui/app-surface";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("monthlyInputs");
 
 export default async function PlantMonthlyInputsPage({
   params,
@@ -16,7 +18,7 @@ export default async function PlantMonthlyInputsPage({
   params: Promise<{ plant: string }>;
 }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
 
   if (!session?.user) {
     redirect("/login");

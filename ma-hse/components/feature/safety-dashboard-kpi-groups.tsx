@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Bandage, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, Eye, Flame, Gauge, HeartPulse, Inbox, ShieldCheck, Target, Users } from "lucide-react";
 import { AppPanel, AppSectionHeader } from "@/components/ui/app-surface";
 import { HelpPopover } from "@/components/ui/help-popover";
+import { formatNumber } from "@/lib/format";
 import type { DashboardUiDictionary } from "@/lib/ui-language";
 import type { SifPsifIndicatorBreakdown, SifPsifIndicatorCategory } from "@/lib/sif-psif-indicators";
 
@@ -113,11 +114,13 @@ function BacklogInsight({
   trend,
   ageing,
   labels,
+  locale,
 }: {
   total: number;
   trend: Array<{ label: string; value: number }>;
   ageing: { recent: number; aging: number; longRunning: number };
   labels: DashboardUiDictionary;
+  locale: string;
 }) {
   const maxValue = Math.max(1, ...trend.map((entry) => entry.value));
   const ageGroups = [
@@ -131,7 +134,7 @@ function BacklogInsight({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="app-section-eyebrow">{labels.kpiBacklogEvolutionAgeing}</p>
-          <h3 id="backlog-insight-heading" className="mt-1 text-base font-black text-slate-950">{labels.kpiBacklogTrend}: {total.toLocaleString()}</h3>
+          <h3 id="backlog-insight-heading" className="mt-1 text-base font-black text-slate-950">{labels.kpiBacklogTrend}: {formatNumber(total, locale)}</h3>
         </div>
         <HelpPopover title={labels.kpiBacklogEvolutionAgeing} body={labels.kpiBacklogEvolutionAgeingDefinition} buttonLabel={labels.help} />
       </div>
@@ -147,7 +150,7 @@ function BacklogInsight({
                 </div>
                 <div className="mt-1 flex items-baseline justify-between gap-2 text-xs">
                   <span className="truncate text-slate-600">{entry.label}</span>
-                  <span className="font-black tabular-nums text-slate-950">{entry.value.toLocaleString()}</span>
+                  <span className="font-black tabular-nums text-slate-950">{formatNumber(entry.value, locale)}</span>
                 </div>
               </li>
             ))}
@@ -159,7 +162,7 @@ function BacklogInsight({
             {ageGroups.map((group) => (
               <div key={group.label} className="rounded-lg border border-slate-200 bg-white p-2 text-center">
                 <dt className="text-[11px] font-semibold leading-4 text-slate-600">{group.label}</dt>
-                <dd className="mt-1 text-lg font-black tabular-nums text-slate-950">{group.value.toLocaleString()}</dd>
+                <dd className="mt-1 text-lg font-black tabular-nums text-slate-950">{formatNumber(group.value, locale)}</dd>
               </div>
             ))}
           </dl>
@@ -413,7 +416,7 @@ export function SafetyDashboardKpiGroups({
         {detailed ? <KpiCard metric={{ title: labels.kpiUnsafeConditionsClosed, value: metrics.unsafeConditionsClosedPercent, unit: "%", period: selectedPeriodCurrentStock, definition: labels.kpiUnsafeConditionsClosedDefinition, state: metrics.unsafeConditionsClosedPercent === null ? notApplicableState : metrics.unsafeConditionsClosedPercent >= 90 ? safeState : attentionState, icon: <ShieldCheck className="h-5 w-5" />, digits: 1, comparison: metrics.comparisons?.unsafeConditionsClosedPercent, emptyValueLabel: labels.kpiNotApplicable }} locale={locale} noDataLabel={noData} /> : null}
         {showPendingValidationKpi ? <KpiCard metric={{ title: labels.pendingValidation, value: metrics.pendingValidation, unit: labels.kpiUnitEvents, period: currentStock, definition: labels.kpiPendingValidationDefinition, state: metrics.pendingValidation === 0 ? safeState : attentionState, icon: <ClipboardCheck className="h-5 w-5" /> }} locale={locale} noDataLabel={noData} /> : null}
         {canViewOpenCommunications ? <KpiCard metric={{ title: labels.openCommunications, value: metrics.openCommunications, unit: labels.kpiUnitEvents, period: currentStock, definition: labels.kpiOpenCommunicationsDefinition, state: metrics.openCommunications === 0 ? safeState : informationState, icon: <Inbox className="h-5 w-5" /> }} locale={locale} noDataLabel={noData} /> : null}
-        {detailed && metrics.backlog ? <BacklogInsight {...metrics.backlog} labels={labels} /> : null}
+        {detailed && metrics.backlog ? <BacklogInsight {...metrics.backlog} labels={labels} locale={locale} /> : null}
       </KpiGroup> : null}
 
       {shows("competences") && metrics.competences ? <KpiGroup

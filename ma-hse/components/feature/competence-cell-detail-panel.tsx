@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { RoleCode } from "@prisma/client";
 import { CompetenceRecordEditForm } from "@/components/feature/competence-record-edit-form";
@@ -8,14 +8,19 @@ import { X } from "lucide-react";
 import { STATE_META } from "@/components/feature/competence-matrix-manager";
 import { CreateCompetenceAction, type CompetenceActionOwnerOption } from "@/components/feature/create-competence-action";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { actionStatusTone } from "@/lib/status-tone";
+import { Dialog } from "@/components/ui/dialog";
 import { ApiError, requireApiResponse } from "@/lib/client-api";
 import { formatCompetenceBlockedReason, formatCompetenceCellText } from "@/lib/competence-cell-text";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { groupCompetenceHistory } from "@/lib/competence-history-grouping";
 import {
   BLOCKED_REASON_MEDICAL_FITNESS_EXPIRED,
   BLOCKED_REASON_TRAINING_CERTIFICATE_EXPIRED,
 } from "@/lib/services/competence-state-service";
 import type { CompetencesUiDictionary } from "@/lib/ui-language";
+import { FormMessage } from "@/components/ui/form-message";
 
 type CompetenceRowWire = {
   competenceTypeId: string;
@@ -69,10 +74,6 @@ function todayInputValue() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function formatDateTime(value: string) {
-  return new Date(value).toLocaleString();
-}
-
 export function CompetenceCellDetailPanel({
   plant,
   labels,
@@ -86,6 +87,8 @@ export function CompetenceCellDetailPanel({
   assessorOptions,
   onClose,
   onChanged,
+  locale,
+  timeZone,
 }: {
   plant: string;
   labels: CompetencesUiDictionary;
@@ -99,13 +102,22 @@ export function CompetenceCellDetailPanel({
   assessorOptions: Array<{ id: string; name: string }>;
   onClose: () => void;
   onChanged: () => void;
+  locale: string;
+  /** The plant's time zone (Plant.timezone). */
+  timeZone: string;
 }) {
+  // Event times are instants (plant zone); validity, certificate and due dates are date-only values
+  // stored at midnight UTC.
+  const inPlantZone = { locale, timeZone };
+  const dateOnly = { locale, timeZone: "UTC" };
   const [profile, setProfile] = useState<ProfileWire | null>(null);
   const [loadError, setLoadError] = useState("");
   const [activeForm, setActiveForm] = useState<ActiveForm>(null);
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const titleId = useId();
+  const workerNameId = useId();
 
   useEffect(() => {
     let cancelled = false;
@@ -183,231 +195,237 @@ export function CompetenceCellDetailPanel({
       : null;
 
   return (
-    <div className="fixed inset-0 z-[95] flex justify-end bg-slate-950/40 backdrop-blur-[2px]" data-onboarding="competence-cell-panel" role="dialog" aria-modal="true">
-      <div className="app-panel flex h-full w-full max-w-lg flex-col overflow-y-auto rounded-l-2xl shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">{competenceTypeName}</h2>
-            <p className="mt-1 text-sm text-slate-600">{workerName}</p>
-          </div>
-          <button type="button" onClick={onClose} className="app-icon-button" aria-label={labels.cellPanelClose}>
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+    <Dialog
+      aria-labelledby={`${titleId} ${workerNameId}`}
+      onClose={onClose}
+      closeDisabled={saving}
+      overlayClassName="z-[95] justify-end bg-slate-950/40 backdrop-blur-[2px]"
+      className="app-panel flex h-full w-full max-w-lg flex-col overflow-y-auto rounded-l-2xl shadow-2xl"
+      data-onboarding="competence-cell-panel"
+    >
+      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <h2 id={titleId} className="text-lg font-semibold text-slate-900">{competenceTypeName}</h2>
+          <p id={workerNameId} data-no-translate className="mt-1 text-sm text-slate-600">{workerName}</p>
         </div>
-
-        <div className="flex-1 space-y-5 px-6 py-4">
-          {loadError ? <p className="text-sm font-medium text-rose-600">{loadError}</p> : null}
-
-          {currentRow && meta ? (
-            <section>
-              <h3 className="app-section-eyebrow">{labels.cellPanelCurrentStateTitle}</h3>
-              <div className="mt-2 flex items-center gap-2">
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}`}>
-                  {formatCompetenceCellText(currentRow, labels)}
-                </span>
-              </div>
-              {explainedBlockedReason ? (
-                <p className="mt-2 text-sm text-slate-600">{explainedBlockedReason}</p>
-              ) : currentRow.blockedReason ? (
-                <p className="mt-2 text-sm text-slate-600">{formatCompetenceBlockedReason(currentRow.blockedReason, labels)}</p>
-              ) : null}
-            </section>
-          ) : null}
-
-          <section>
-            <h3 className="app-section-eyebrow">{labels.cellPanelTimelineTitle}</h3>
-            {relevantHistory.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">{labels.cellPanelNoHistory}</p>
-            ) : (
-              <ol className="mt-2 space-y-3">
-                {historyGroups.map((group, groupIndex) => (
-                  <li key={group.entryGroupId ?? `legacy-${groupIndex}`} className="rounded-lg border border-slate-200 p-3 text-sm">
-                    {group.events.length > 1 ? <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{labels.entryGroupHistoryLabel}</p> : null}
-                    <ol className="space-y-2">
-                    {group.events.map((event) => (
-                  <li key={`${event.type}-${event.id}`} className="rounded-lg border border-slate-200 p-3 text-sm">
-                    <p className="font-semibold text-slate-900">
-                      {event.type === "TRAINING" && labels.eventTraining}
-                      {event.type === "ASSESSMENT" && labels.eventAssessment}
-                      {event.type === "AUTHORIZATION_GRANTED" && labels.eventAuthorizationGranted}
-                      {event.type === "AUTHORIZATION_SUSPENDED" && labels.eventAuthorizationSuspended}
-                      {event.type === "AUTHORIZATION_REACTIVATED" && labels.eventAuthorizationReactivated}
-                      {event.type === "AUTHORIZATION_REVOKED" && labels.eventAuthorizationRevoked}
-                    </p>
-                    <p className="text-slate-500">{formatDateTime(event.occurredAt)}</p>
-                    {event.type === "TRAINING" ? (
-                      <p className="mt-1 text-slate-700">
-                        {event.result === "PASSED" ? labels.trainingResultPassed : labels.trainingResultFailed}
-                        {event.provider ? ` · ${event.provider}` : ""}
-                      </p>
-                    ) : null}
-                    {event.type === "TRAINING" && event.certificateExpiresAt ? (
-                      <p className="mt-1 text-slate-700">{labels.recordCertificateValidity}: {new Date(event.certificateExpiresAt).toLocaleDateString()}</p>
-                    ) : null}
-                    {event.type === "ASSESSMENT" ? (
-                      <p className="mt-1 text-slate-700">
-                        {event.result === "COMPETENT" ? labels.assessmentResultCompetent : labels.assessmentResultNotYetCompetent}
-                      </p>
-                    ) : null}
-                    {event.type === "AUTHORIZATION_GRANTED" ? (
-                      <p className="mt-1 text-slate-700">
-                        {new Date(event.validFrom).toLocaleDateString()} → {new Date(event.validUntil).toLocaleDateString()}
-                        {event.grantedByName ? ` · ${event.grantedByName}` : ""}
-                      </p>
-                    ) : null}
-                    {(event.type === "AUTHORIZATION_SUSPENDED" || event.type === "AUTHORIZATION_REVOKED") ? (
-                      <p className="mt-1 text-slate-700">
-                        {event.reason}
-                        {event.actorName ? ` · ${event.actorName}` : ""}
-                      </p>
-                    ) : null}
-                    {event.type === "AUTHORIZATION_REACTIVATED" && event.actorName ? (
-                      <p className="mt-1 text-slate-700">{event.actorName}</p>
-                    ) : null}
-                    {(event.type === "TRAINING" || event.type === "ASSESSMENT" || event.type === "AUTHORIZATION_GRANTED") && (event.type === "AUTHORIZATION_GRANTED" ? canRevoke : canRegister) ? (
-                      editingRecordId === event.id ? <>
-                        <CompetenceRecordEditForm key={event.id} record={event} labels={labels} saving={saving}
-                          onCancel={() => { setEditingRecordId(null); setFormError(""); }}
-                          onSubmit={(data) => submit(`/api/plants/${plant}/competences/entries/${event.id}`, "PATCH", { kind: event.type, data })} />
-                        {formError ? <p role="alert" className="mt-2 text-sm text-rose-600">{formError}</p> : null}
-                      </> : <Button type="button" size="sm" variant="secondary" className="mt-2" disabled={saving}
-                        onClick={() => { setEditingRecordId(event.id); setActiveForm(null); setFormError(""); }}>{labels.recordEdit}</Button>
-                    ) : null}
-                    </li>
-                    ))}
-                    </ol>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-
-          <section>
-            <h3 className="app-section-eyebrow">{labels.actionLinkedTitle}</h3>
-            {relevantActionLinks.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">{labels.actionLinkedEmpty}</p>
-            ) : (
-              <ol className="mt-2 space-y-2">
-                {relevantActionLinks.map((link) => {
-                  const isResolved = link.status === "CLOSED";
-                  return (
-                    <li key={link.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-900">{link.title}</p>
-                        <p className="text-slate-500">{new Date(link.dueDate).toLocaleDateString()}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${isResolved ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"}`}>
-                          {isResolved ? labels.actionStatusResolved : labels.actionStatusOpen}
-                        </span>
-                        <Link href={`/app/${plant}/actions/${link.actionId}`} className="shrink-0 text-sm font-medium text-[var(--brand-700)] hover:underline">
-                          {labels.actionOpenLink}
-                        </Link>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-            <p className="mt-2 text-xs text-slate-500">{labels.actionResolvedNote}</p>
-          </section>
-
-          {formError ? <p className="text-sm font-medium text-rose-600">{formError}</p> : null}
-
-          {activeForm === "entry" ? (
-            <CompetenceEntryForm
-              labels={labels}
-              saving={saving}
-              competenceType={competenceType}
-              allowAuthorization={canRevoke}
-              existingEntry={
-                latestPassedTraining?.entryGroupId
-                  ? { entryGroupId: latestPassedTraining.entryGroupId, trainingCompletedAt: new Date(latestPassedTraining.occurredAt).toLocaleDateString() }
-                  : null
-              }
-              hasCompetentAssessment={Boolean(latestCompetentAssessment)}
-              assessorOptions={assessorOptions}
-              onCancel={() => setActiveForm(null)}
-              onSubmit={(payload) => submit(`/api/plants/${plant}/competences/entries`, "POST", { competenceWorkerId, competenceTypeId, ...payload })}
-            />
-          ) : activeForm === "suspend" || activeForm === "revoke" ? (
-            <ReasonForm
-              labels={labels}
-              saving={saving}
-              onCancel={() => setActiveForm(null)}
-              onSubmit={(reason) =>
-                submit(
-                  `/api/plants/${plant}/competences/authorizations/${currentRow?.currentAuthorizationId}/${activeForm}`,
-                  "POST",
-                  { reason },
-                )
-              }
-            />
-          ) : activeForm === "reactivate" ? (
-            <ReactivateForm
-              labels={labels}
-              saving={saving}
-              onCancel={() => setActiveForm(null)}
-              onSubmit={(note) =>
-                submit(`/api/plants/${plant}/competences/authorizations/${currentRow?.currentAuthorizationId}/reactivate`, "POST", { note })
-              }
-            />
-          ) : activeForm === "action" && currentRow ? (
-            <CreateCompetenceAction
-              plant={plant}
-              labels={labels}
-              competenceWorkerId={competenceWorkerId}
-              competenceTypeId={competenceTypeId}
-              owners={owners}
-              gap={{
-                competenceTypeName,
-                workerName,
-                state: currentRow.state,
-                isRequired: currentRow.isRequired,
-                validUntil: currentRow.validUntil,
-                daysToExpiry: currentRow.daysToExpiry,
-                roleName: profile?.worker.roleName ?? null,
-                departmentName: profile?.worker.areaName ?? null,
-                blockedReason: currentRow.blockedReason,
-              }}
-              onCreated={() => {
-                setActiveForm(null);
-                onChanged();
-              }}
-              onCancel={() => setActiveForm(null)}
-            />
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {canRegister ? (
-                <Button type="button" size="sm" onClick={() => setActiveForm("entry")}>
-                  {labels.entryFormOpenButton}
-                </Button>
-              ) : null}
-              {canSuspendOrReactivate && hasActiveAuthorization ? (
-                <Button type="button" size="sm" variant="destructive" onClick={() => setActiveForm("suspend")}>
-                  {labels.actionSuspend}
-                </Button>
-              ) : null}
-              {canSuspendOrReactivate && hasSuspendedAuthorization ? (
-                <Button type="button" size="sm" variant="secondary" onClick={() => setActiveForm("reactivate")}>
-                  {labels.actionReactivate}
-                </Button>
-              ) : null}
-              {canRevoke && (hasActiveAuthorization || hasSuspendedAuthorization) ? (
-                <Button type="button" size="sm" variant="destructive" onClick={() => setActiveForm("revoke")}>
-                  {labels.actionRevoke}
-                </Button>
-              ) : null}
-              {canCreateAction && currentRow && currentRow.state !== "VALID" && currentRow.state !== "NOT_APPLICABLE" ? (
-                <Button type="button" size="sm" variant="secondary" onClick={() => setActiveForm("action")}>
-                  {labels.actionCreateButton}
-                </Button>
-              ) : null}
-            </div>
-          )}
-        </div>
+        <button type="button" onClick={onClose} className="app-icon-button" aria-label={labels.cellPanelClose}>
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
-    </div>
+
+      <div className="flex-1 space-y-5 px-6 py-4">
+        {loadError ? <FormMessage tone="error" className="text-sm font-medium text-rose-600">{loadError}</FormMessage> : null}
+
+        {currentRow && meta ? (
+          <section>
+            <h3 className="app-section-eyebrow">{labels.cellPanelCurrentStateTitle}</h3>
+            <div className="mt-2 flex items-center gap-2">
+              <StatusBadge tone={meta.tone}>
+                {formatCompetenceCellText(currentRow, labels, locale)}
+              </StatusBadge>
+            </div>
+            {explainedBlockedReason ? (
+              <p className="mt-2 text-sm text-slate-600">{explainedBlockedReason}</p>
+            ) : currentRow.blockedReason ? (
+              <p className="mt-2 text-sm text-slate-600">{formatCompetenceBlockedReason(currentRow.blockedReason, labels)}</p>
+            ) : null}
+          </section>
+        ) : null}
+
+        <section>
+          <h3 className="app-section-eyebrow">{labels.cellPanelTimelineTitle}</h3>
+          {relevantHistory.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">{labels.cellPanelNoHistory}</p>
+          ) : (
+            <ol className="mt-2 space-y-3">
+              {historyGroups.map((group, groupIndex) => (
+                <li key={group.entryGroupId ?? `legacy-${groupIndex}`} className="rounded-lg border border-slate-200 p-3 text-sm">
+                  {group.events.length > 1 ? <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{labels.entryGroupHistoryLabel}</p> : null}
+                  <ol className="space-y-2">
+                  {group.events.map((event) => (
+                <li key={`${event.type}-${event.id}`} className="rounded-lg border border-slate-200 p-3 text-sm">
+                  <p className="font-semibold text-slate-900">
+                    {event.type === "TRAINING" && labels.eventTraining}
+                    {event.type === "ASSESSMENT" && labels.eventAssessment}
+                    {event.type === "AUTHORIZATION_GRANTED" && labels.eventAuthorizationGranted}
+                    {event.type === "AUTHORIZATION_SUSPENDED" && labels.eventAuthorizationSuspended}
+                    {event.type === "AUTHORIZATION_REACTIVATED" && labels.eventAuthorizationReactivated}
+                    {event.type === "AUTHORIZATION_REVOKED" && labels.eventAuthorizationRevoked}
+                  </p>
+                  <p className="text-slate-500">{formatDateTime(event.occurredAt, inPlantZone)}</p>
+                  {event.type === "TRAINING" ? (
+                    <p className="mt-1 text-slate-700">
+                      {event.result === "PASSED" ? labels.trainingResultPassed : labels.trainingResultFailed}
+                      {event.provider ? ` · ${event.provider}` : ""}
+                    </p>
+                  ) : null}
+                  {event.type === "TRAINING" && event.certificateExpiresAt ? (
+                    <p className="mt-1 text-slate-700">{labels.recordCertificateValidity}: {formatDate(event.certificateExpiresAt, dateOnly)}</p>
+                  ) : null}
+                  {event.type === "ASSESSMENT" ? (
+                    <p className="mt-1 text-slate-700">
+                      {event.result === "COMPETENT" ? labels.assessmentResultCompetent : labels.assessmentResultNotYetCompetent}
+                    </p>
+                  ) : null}
+                  {event.type === "AUTHORIZATION_GRANTED" ? (
+                    <p className="mt-1 text-slate-700">
+                      {formatDate(event.validFrom, dateOnly)} → {formatDate(event.validUntil, dateOnly)}
+                      {event.grantedByName ? ` · ${event.grantedByName}` : ""}
+                    </p>
+                  ) : null}
+                  {(event.type === "AUTHORIZATION_SUSPENDED" || event.type === "AUTHORIZATION_REVOKED") ? (
+                    <p className="mt-1 text-slate-700">
+                      {event.reason}
+                      {event.actorName ? ` · ${event.actorName}` : ""}
+                    </p>
+                  ) : null}
+                  {event.type === "AUTHORIZATION_REACTIVATED" && event.actorName ? (
+                    <p className="mt-1 text-slate-700">{event.actorName}</p>
+                  ) : null}
+                  {(event.type === "TRAINING" || event.type === "ASSESSMENT" || event.type === "AUTHORIZATION_GRANTED") && (event.type === "AUTHORIZATION_GRANTED" ? canRevoke : canRegister) ? (
+                    editingRecordId === event.id ? <>
+                      <CompetenceRecordEditForm key={event.id} record={event} labels={labels} saving={saving}
+                        onCancel={() => { setEditingRecordId(null); setFormError(""); }}
+                        onSubmit={(data) => submit(`/api/plants/${plant}/competences/entries/${event.id}`, "PATCH", { kind: event.type, data })} />
+                      {formError ? <p role="alert" className="mt-2 text-sm text-rose-600">{formError}</p> : null}
+                    </> : <Button type="button" size="sm" variant="secondary" className="mt-2" disabled={saving}
+                      onClick={() => { setEditingRecordId(event.id); setActiveForm(null); setFormError(""); }}>{labels.recordEdit}</Button>
+                  ) : null}
+                  </li>
+                  ))}
+                  </ol>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+
+        <section>
+          <h3 className="app-section-eyebrow">{labels.actionLinkedTitle}</h3>
+          {relevantActionLinks.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">{labels.actionLinkedEmpty}</p>
+          ) : (
+            <ol className="mt-2 space-y-2">
+              {relevantActionLinks.map((link) => {
+                const isResolved = link.status === "CLOSED";
+                return (
+                  <li key={link.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-slate-900">{link.title}</p>
+                      <p className="text-slate-500">{formatDate(link.dueDate, dateOnly)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <StatusBadge tone={actionStatusTone(link.status)} className="shrink-0">
+                        {isResolved ? labels.actionStatusResolved : labels.actionStatusOpen}
+                      </StatusBadge>
+                      <Link href={`/app/${plant}/actions/${link.actionId}`} className="shrink-0 text-sm font-medium text-[var(--brand-700)] hover:underline">
+                        {labels.actionOpenLink}
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <p className="mt-2 text-xs text-slate-500">{labels.actionResolvedNote}</p>
+        </section>
+
+        {formError ? <FormMessage tone="error" className="text-sm font-medium text-rose-600">{formError}</FormMessage> : null}
+
+        {activeForm === "entry" ? (
+          <CompetenceEntryForm
+            labels={labels}
+            saving={saving}
+            competenceType={competenceType}
+            allowAuthorization={canRevoke}
+            existingEntry={
+              latestPassedTraining?.entryGroupId
+                ? { entryGroupId: latestPassedTraining.entryGroupId, trainingCompletedAt: formatDate(latestPassedTraining.occurredAt, dateOnly) }
+                : null
+            }
+            hasCompetentAssessment={Boolean(latestCompetentAssessment)}
+            assessorOptions={assessorOptions}
+            onCancel={() => setActiveForm(null)}
+            onSubmit={(payload) => submit(`/api/plants/${plant}/competences/entries`, "POST", { competenceWorkerId, competenceTypeId, ...payload })}
+          />
+        ) : activeForm === "suspend" || activeForm === "revoke" ? (
+          <ReasonForm
+            labels={labels}
+            saving={saving}
+            onCancel={() => setActiveForm(null)}
+            onSubmit={(reason) =>
+              submit(
+                `/api/plants/${plant}/competences/authorizations/${currentRow?.currentAuthorizationId}/${activeForm}`,
+                "POST",
+                { reason },
+              )
+            }
+          />
+        ) : activeForm === "reactivate" ? (
+          <ReactivateForm
+            labels={labels}
+            saving={saving}
+            onCancel={() => setActiveForm(null)}
+            onSubmit={(note) =>
+              submit(`/api/plants/${plant}/competences/authorizations/${currentRow?.currentAuthorizationId}/reactivate`, "POST", { note })
+            }
+          />
+        ) : activeForm === "action" && currentRow ? (
+          <CreateCompetenceAction
+            plant={plant}
+            labels={labels}
+            locale={locale}
+            competenceWorkerId={competenceWorkerId}
+            competenceTypeId={competenceTypeId}
+            owners={owners}
+            gap={{
+              competenceTypeName,
+              workerName,
+              state: currentRow.state,
+              isRequired: currentRow.isRequired,
+              validUntil: currentRow.validUntil,
+              daysToExpiry: currentRow.daysToExpiry,
+              roleName: profile?.worker.roleName ?? null,
+              departmentName: profile?.worker.areaName ?? null,
+              blockedReason: currentRow.blockedReason,
+            }}
+            onCreated={() => {
+              setActiveForm(null);
+              onChanged();
+            }}
+            onCancel={() => setActiveForm(null)}
+          />
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {canRegister ? (
+              <Button type="button" size="sm" onClick={() => setActiveForm("entry")}>
+                {labels.entryFormOpenButton}
+              </Button>
+            ) : null}
+            {canSuspendOrReactivate && hasActiveAuthorization ? (
+              <Button type="button" size="sm" variant="destructive" onClick={() => setActiveForm("suspend")}>
+                {labels.actionSuspend}
+              </Button>
+            ) : null}
+            {canSuspendOrReactivate && hasSuspendedAuthorization ? (
+              <Button type="button" size="sm" variant="secondary" onClick={() => setActiveForm("reactivate")}>
+                {labels.actionReactivate}
+              </Button>
+            ) : null}
+            {canRevoke && (hasActiveAuthorization || hasSuspendedAuthorization) ? (
+              <Button type="button" size="sm" variant="destructive" onClick={() => setActiveForm("revoke")}>
+                {labels.actionRevoke}
+              </Button>
+            ) : null}
+            {canCreateAction && currentRow && currentRow.state !== "VALID" && currentRow.state !== "NOT_APPLICABLE" ? (
+              <Button type="button" size="sm" variant="secondary" onClick={() => setActiveForm("action")}>
+                {labels.actionCreateButton}
+              </Button>
+            ) : null}
+          </div>
+        )}
+      </div>
+    </Dialog>
   );
 }
 

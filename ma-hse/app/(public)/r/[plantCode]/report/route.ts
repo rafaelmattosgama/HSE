@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { CommunicationSource, CommunicationType } from "@prisma/client";
 import type { CreateCommunicationInput } from "@/lib/validation/dtos";
+import { escapeHtml } from "@/lib/html";
 
 const PUBLIC_REPORT_DUPLICATE_WINDOW_MS = 30 * 60 * 1000;
 const PUBLIC_REPORT_PHOTO_LIMITS = {
@@ -33,15 +34,6 @@ function fail(errorCode: string, message: string, status = 400) {
     },
     { status },
   );
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 }
 
 function safeJson(value: unknown) {
@@ -88,10 +80,9 @@ function optionalId(value: string | null | undefined) {
   return value || null;
 }
 
-function getPhotoUploadFailedMessage(language: string | null | undefined) {
-  return language === "pt"
-    ? "Nao foi possivel guardar a fotografia. Tente novamente ou submeta sem fotografia."
-    : "The photo could not be saved. Try again or submit without a photo.";
+async function getPhotoUploadFailedMessage(language: string | null | undefined) {
+  const { getPublicReportText } = await import("@/lib/public-report");
+  return getPublicReportText(language).text.photoUploadFailed;
 }
 
 function isFormFile(value: FormDataEntryValue): value is File {
@@ -201,28 +192,16 @@ function renderHtml(
   reportCopy: { locale: string; text: Record<string, string> },
 ) {
   const { locale, text } = reportCopy;
-  const photoText =
-    locale === "pt"
-      ? {
-          attach: "Anexar fotografias",
-          help: "Pode tirar uma nova fotografia ou escolher imagens da galeria para documentar a situacao.",
-          remove: "Remover",
-          invalidType: "Apenas imagens JPG, JPEG, PNG, WEBP, HEIC ou HEIF sao aceites.",
-          tooLarge: "Cada fotografia pode ter no maximo 5 MB.",
-          tooMany: "Pode anexar no maximo 5 fotografias.",
-          totalTooLarge: "O total das fotografias nao pode exceder 20 MB.",
-          uploadFailed: "Nao foi possivel guardar a fotografia. Tente novamente ou submeta sem fotografia.",
-        }
-      : {
-          attach: "Attach photos",
-          help: "You can take a new photo or choose images from your gallery to document the situation.",
-          remove: "Remove",
-          invalidType: "Only JPG, JPEG, PNG, WEBP, HEIC or HEIF images are accepted.",
-          tooLarge: "Each photo can be at most 5 MB.",
-          tooMany: "You can attach at most 5 photos.",
-          totalTooLarge: "Photos cannot exceed 20 MB in total.",
-          uploadFailed: "The photo could not be saved. Try again or submit without a photo.",
-        };
+  const photoText = {
+    attach: text.photoAttach,
+    help: text.photoHelp,
+    remove: text.photoRemove,
+    invalidType: text.photoInvalidType,
+    tooLarge: text.photoTooLarge,
+    tooMany: text.photoTooMany,
+    totalTooLarge: text.photoTotalTooLarge,
+    uploadFailed: text.photoUploadFailed,
+  };
   const employeesJson = safeJson(
     options.employees.map((employee) => ({
       id: employee.id,
@@ -245,12 +224,13 @@ function renderHtml(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(text.title)}</title>
     <style>
+      *, *::before, *::after { box-sizing: border-box; }
       body { font-family: sans-serif; margin: 0; background: #f6faf9; color: #0f172a; }
       .wrap { max-width: 760px; margin: 0 auto; padding: 24px; }
       .panel { background: white; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06); }
       h1 { margin: 0 0 16px 0; }
       label { font-size: 13px; font-weight: 600; display: block; margin: 12px 0 6px; }
-      input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
       button { margin-top: 14px; background: #0f766e; color: white; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 700; }
       button:disabled { opacity: 0.65; cursor: not-allowed; }
       .worker-row { display: grid; gap: 8px; margin-top: 8px; }
@@ -264,8 +244,9 @@ function renderHtml(
       .photo-card button { width: 100%; margin: 0; border-radius: 0; background: #991b1b; padding: 8px; font-size: 12px; }
       .combo { position: relative; }
       .combo-list { position: absolute; z-index: 20; left: 0; right: 0; max-height: 240px; overflow-y: auto; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16); }
-      .combo-option { width: 100%; margin: 0; border: 0; border-radius: 0; background: white; color: #0f172a; padding: 9px 10px; text-align: left; font-weight: 500; }
-      .combo-option:hover, .combo-option:focus { background: #ecfdf5; outline: none; }
+      .combo-option { width: 100%; margin: 0; border: 0; border-radius: 0; background: white; color: #0f172a; padding: 9px 10px; text-align: left; font-weight: 500; cursor: pointer; box-sizing: border-box; }
+      .combo-option:hover, .combo-option[aria-selected="true"] { background: #ecfdf5; }
+      .combo-option[aria-selected="true"] { box-shadow: inset 4px 0 0 #0f766e; }
       .combo-empty { padding: 10px; color: #64748b; font-size: 13px; }
       .ok { color: #065f46; font-size: 13px; font-weight: 700; }
       .err { color: #991b1b; font-size: 13px; }
@@ -276,7 +257,7 @@ function renderHtml(
       <div class="panel">
         <h1>${escapeHtml(text.title)}</h1>
         <form id="report-form">
-          <label>${escapeHtml(text.type)}</label>
+          <label for="type">${escapeHtml(text.type)}</label>
           <select name="type" id="type" required>
             <option value="UNSAFE_ACT">${escapeHtml(text.typeUnsafeAct)}</option>
             <option value="UNSAFE_CONDITION" selected>${escapeHtml(text.typeUnsafeCondition)}</option>
@@ -287,49 +268,49 @@ function renderHtml(
           </select>
 
           <div id="improvement-subtype-wrap" style="display:none">
-            <label>${escapeHtml(text.improvementSubtype)}</label>
+            <label for="improvementSubtype">${escapeHtml(text.improvementSubtype)}</label>
             <select name="improvementSubtype" id="improvementSubtype">
               <option value="">${escapeHtml(text.selectImprovementSubtype)}</option>
             </select>
           </div>
 
-          <label>${escapeHtml(text.dateTime)}</label>
+          <label for="eventDatetime">${escapeHtml(text.dateTime)}</label>
           <input id="eventDatetime" name="eventDatetime" type="datetime-local" required />
 
-          <label>${escapeHtml(text.reporterName)}</label>
-          <input name="reporterName" required pattern="[^0-9]+" title="${escapeHtml(text.reporterNameNoNumbers)}" />
+          <label for="reporterName">${escapeHtml(text.reporterName)}</label>
+          <input id="reporterName" name="reporterName" required pattern="[^0-9]+" title="${escapeHtml(text.reporterNameNoNumbers)}" />
 
-          <label>${escapeHtml(text.reporterNumber)}</label>
-          <input name="reporterEmployeeNo" required />
+          <label for="reporterEmployeeNo">${escapeHtml(text.reporterNumber)}</label>
+          <input id="reporterEmployeeNo" name="reporterEmployeeNo" required />
 
-          <label>${escapeHtml(text.department)}</label>
-          <select name="areaId" required>
+          <label for="areaId">${escapeHtml(text.department)}</label>
+          <select id="areaId" name="areaId" required>
             <option value="">${escapeHtml(text.selectDepartment)}</option>
             ${optionMarkup(options.areas)}
           </select>
 
-          <label>${escapeHtml(text.location)}</label>
-          <select name="workstationId" required>
+          <label for="workstationId">${escapeHtml(text.location)}</label>
+          <select id="workstationId" name="workstationId" required>
             <option value="">${escapeHtml(text.selectLocation)}</option>
             ${optionMarkup(options.workstations)}
           </select>
 
           <div id="shift-wrap"${options.shifts.length ? "" : ' style="display:none"'}>
-            <label>${escapeHtml(text.shift)}</label>
-            <select name="shiftId"${options.shifts.length ? " required" : ""}>
+            <label for="shiftId">${escapeHtml(text.shift)}</label>
+            <select id="shiftId" name="shiftId"${options.shifts.length ? " required" : ""}>
               <option value="">${escapeHtml(text.selectShift)}</option>
               ${optionMarkup(options.shifts)}
             </select>
           </div>
 
           <div id="worker-wrap">
-            <label>${escapeHtml(text.involvedWorker)}</label>
+            <label for="targetEmployeeSearch">${escapeHtml(text.involvedWorker)}</label>
             <div id="worker-list">
               <div class="worker-row" data-worker-row>
                 <div class="combo" data-combo="targetEmployee">
-                  <input id="targetEmployeeSearch" type="text" autocomplete="off" placeholder="${escapeHtml(text.selectInvolvedWorker)}" />
+                  <input id="targetEmployeeSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="targetEmployeeList" autocomplete="off" placeholder="${escapeHtml(text.selectInvolvedWorker)}" />
                   <input name="targetEmployeeId" type="hidden" />
-                  <div id="targetEmployeeList" class="combo-list" hidden></div>
+                  <div id="targetEmployeeList" class="combo-list" role="listbox" aria-label="${escapeHtml(text.involvedWorker)}" hidden></div>
                 </div>
               </div>
             </div>
@@ -337,33 +318,33 @@ function renderHtml(
           </div>
 
           <div id="clinical-wrap" style="display:none">
-            <label>${escapeHtml(text.natureOfInjury)}</label>
+            <label for="injuryTypeSearch">${escapeHtml(text.natureOfInjury)}</label>
             <div class="combo" data-combo="injuryType">
-              <input id="injuryTypeSearch" type="text" autocomplete="off" placeholder="${escapeHtml(text.selectNature)}" />
+              <input id="injuryTypeSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="injuryTypeList" autocomplete="off" placeholder="${escapeHtml(text.selectNature)}" />
               <input name="injuryTypeId" type="hidden" />
-              <div id="injuryTypeList" class="combo-list" hidden></div>
+              <div id="injuryTypeList" class="combo-list" role="listbox" aria-label="${escapeHtml(text.natureOfInjury)}" hidden></div>
             </div>
 
-            <label>${escapeHtml(text.bodyPartAffected)}</label>
-            <select name="bodyPartId">
+            <label for="bodyPartId">${escapeHtml(text.bodyPartAffected)}</label>
+            <select id="bodyPartId" name="bodyPartId">
               <option value="">${escapeHtml(text.selectBodyPart)}</option>
               ${optionMarkup(options.bodyParts)}
             </select>
           </div>
 
-          <label>${escapeHtml(text.description)}</label>
-          <textarea name="description" rows="4" required></textarea>
+          <label for="description">${escapeHtml(text.description)}</label>
+          <textarea id="description" name="description" rows="4" required></textarea>
 
-          <label>${escapeHtml(text.suggestedAction)}</label>
-          <textarea name="suggestedAction" rows="3"></textarea>
+          <label for="suggestedAction">${escapeHtml(text.suggestedAction)}</label>
+          <textarea id="suggestedAction" name="suggestedAction" rows="3"></textarea>
 
           <label for="photos">${escapeHtml(photoText.attach)}</label>
-          <p class="photo-help">${escapeHtml(photoText.help)}</p>
-          <input id="photos" name="photos" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple />
+          <p id="photo-help" class="photo-help">${escapeHtml(photoText.help)}</p>
+          <input id="photos" name="photos" type="file" aria-describedby="photo-help" accept="image/jpeg,image/jpg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple />
           <div id="photo-preview" class="photo-grid"></div>
 
           <button type="submit">${escapeHtml(text.submit)}</button>
-          <p id="msg"></p>
+          <p id="msg" role="status" aria-live="polite"></p>
         </form>
       </div>
     </main>
@@ -396,6 +377,8 @@ function renderHtml(
         failed: ${safeJson(text.submitFailed)},
         futureDatetime: ${safeJson(text.futureDatetime)},
         selectInvolvedWorker: ${safeJson(text.selectInvolvedWorker)},
+        involvedWorker: ${safeJson(text.involvedWorker)},
+        natureOfInjury: ${safeJson(text.natureOfInjury)},
         addInvolvedWorker: ${safeJson(text.addInvolvedWorker)},
         removeInvolvedWorker: ${safeJson(text.removeInvolvedWorker)},
         selectNature: ${safeJson(text.selectNature)},
@@ -470,6 +453,10 @@ function renderHtml(
           .toLowerCase();
       }
 
+      let comboCount = 0;
+
+      // Editable combobox (WAI-ARIA list autocomplete): focus stays on the input,
+      // arrows move the highlighted option, Enter picks it, Escape closes the list.
       function setupSearchableSelect(config) {
         const input = config.input || document.getElementById(config.inputId);
         const list = config.list || document.getElementById(config.listId);
@@ -478,44 +465,87 @@ function renderHtml(
           ...row,
           searchText: normalize([row.label, row.employeeNo, row.name].filter(Boolean).join(' ')),
         }));
+        comboCount += 1;
+        if (!list.id) list.id = 'combo-list-' + comboCount;
+        const optionIdPrefix = list.id + '-option-';
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-controls', list.id);
+        input.setAttribute('aria-expanded', 'false');
+        list.setAttribute('role', 'listbox');
+        if (config.label) {
+          list.setAttribute('aria-label', config.label);
+          if (!input.labels || !input.labels.length) input.setAttribute('aria-label', config.label);
+        }
+        let matches = [];
+        let activeIndex = -1;
+
+        function setActive(index) {
+          const options = list.querySelectorAll('[role="option"]');
+          activeIndex = index;
+          options.forEach((option, optionIndex) => {
+            option.setAttribute('aria-selected', optionIndex === index ? 'true' : 'false');
+          });
+          const active = options[index];
+          if (active) {
+            input.setAttribute('aria-activedescendant', active.id);
+            if (typeof active.scrollIntoView === 'function') active.scrollIntoView({ block: 'nearest' });
+          } else {
+            input.removeAttribute('aria-activedescendant');
+          }
+        }
 
         function close() {
           list.hidden = true;
           list.replaceChildren();
+          matches = [];
+          activeIndex = -1;
+          input.setAttribute('aria-expanded', 'false');
+          input.removeAttribute('aria-activedescendant');
         }
 
         function choose(row) {
           input.value = row.label;
           hidden.value = row.id;
           input.setCustomValidity('');
+          input.removeAttribute('aria-invalid');
           close();
         }
 
         function render() {
           const query = normalize(input.value);
-          const matches = query ? rows.filter((row) => row.searchText.includes(query)) : rows;
+          matches = query ? rows.filter((row) => row.searchText.includes(query)) : rows;
           list.replaceChildren();
+          activeIndex = -1;
+          input.removeAttribute('aria-activedescendant');
 
           if (!matches.length) {
             const empty = document.createElement('div');
             empty.className = 'combo-empty';
             empty.textContent = config.emptyText;
             list.appendChild(empty);
-            list.hidden = false;
-            return;
           }
 
-          for (const row of matches) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'combo-option';
-            button.textContent = row.label;
-            button.addEventListener('mousedown', (event) => event.preventDefault());
-            button.addEventListener('click', () => choose(row));
-            list.appendChild(button);
-          }
+          matches.forEach((row, index) => {
+            const option = document.createElement('div');
+            option.id = optionIdPrefix + index;
+            option.className = 'combo-option';
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            option.textContent = row.label;
+            option.addEventListener('mousedown', (event) => event.preventDefault());
+            option.addEventListener('click', () => choose(row));
+            list.appendChild(option);
+          });
 
           list.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+        }
+
+        function markInvalid() {
+          input.setCustomValidity(config.requiredText);
+          input.setAttribute('aria-invalid', 'true');
+          return false;
         }
 
         function validate(required) {
@@ -525,17 +555,11 @@ function renderHtml(
             hidden.value = exact.id;
           }
 
-          if (required && !hidden.value) {
-            input.setCustomValidity(config.requiredText);
-            return false;
-          }
-
-          if (!required && input.value.trim() && !hidden.value) {
-            input.setCustomValidity(config.requiredText);
-            return false;
-          }
+          if (required && !hidden.value) return markInvalid();
+          if (!required && input.value.trim() && !hidden.value) return markInvalid();
 
           input.setCustomValidity('');
+          input.removeAttribute('aria-invalid');
           return true;
         }
 
@@ -543,6 +567,7 @@ function renderHtml(
           input.value = '';
           hidden.value = '';
           input.setCustomValidity('');
+          input.removeAttribute('aria-invalid');
           close();
         }
 
@@ -553,11 +578,36 @@ function renderHtml(
         input.addEventListener('input', () => {
           hidden.value = '';
           input.setCustomValidity('');
+          input.removeAttribute('aria-invalid');
           render();
         });
         input.addEventListener('focus', render);
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (list.hidden) render();
+            if (!matches.length) return;
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            const next = activeIndex < 0
+              ? (step > 0 ? 0 : matches.length - 1)
+              : (activeIndex + step + matches.length) % matches.length;
+            setActive(next);
+          } else if (event.key === 'Enter') {
+            if (!list.hidden && matches[activeIndex]) {
+              event.preventDefault();
+              choose(matches[activeIndex]);
+            }
+          } else if (event.key === 'Escape') {
+            if (!list.hidden) {
+              event.preventDefault();
+              close();
+            }
+          }
+        });
         input.addEventListener('blur', () => {
-          window.setTimeout(close, 120);
+          window.setTimeout(() => {
+            if (document.activeElement !== input) close();
+          }, 120);
         });
 
         return { clear, validate, value };
@@ -568,12 +618,16 @@ function renderHtml(
         listId: 'targetEmployeeList',
         hiddenName: 'targetEmployeeId',
         rows: reportData.employees,
+        label: messages.involvedWorker,
         emptyText: messages.selectInvolvedWorker,
         requiredText: messages.selectInvolvedWorker,
       });
       const additionalWorkerCombos = [];
+      let workerNumber = 1;
 
       function createAdditionalWorkerCombo() {
+        workerNumber += 1;
+        const workerLabel = messages.involvedWorker + ' ' + workerNumber;
         const row = document.createElement('div');
         row.className = 'worker-row';
         row.dataset.workerRow = 'true';
@@ -600,6 +654,7 @@ function renderHtml(
         removeButton.type = 'button';
         removeButton.className = 'remove-worker';
         removeButton.textContent = messages.removeInvolvedWorker;
+        removeButton.setAttribute('aria-label', messages.removeInvolvedWorker + ' ' + workerNumber);
 
         row.append(comboWrap, removeButton);
         workerList.appendChild(row);
@@ -609,6 +664,7 @@ function renderHtml(
           hidden,
           list,
           rows: reportData.employees,
+          label: workerLabel,
           emptyText: messages.selectInvolvedWorker,
           requiredText: messages.selectInvolvedWorker,
         });
@@ -655,6 +711,7 @@ function renderHtml(
         listId: 'injuryTypeList',
         hiddenName: 'injuryTypeId',
         rows: reportData.injuryTypes,
+        label: messages.natureOfInjury,
         emptyText: messages.selectNature,
         requiredText: messages.selectNature,
       });
@@ -681,9 +738,11 @@ function renderHtml(
       function validateEventDatetime() {
         const eventDatetime = getEventDatetime();
         eventDatetimeInput.setCustomValidity('');
+        eventDatetimeInput.removeAttribute('aria-invalid');
 
         if (eventDatetime && eventDatetime.getTime() > Date.now()) {
           eventDatetimeInput.setCustomValidity(messages.futureDatetime);
+          eventDatetimeInput.setAttribute('aria-invalid', 'true');
           return false;
         }
 
@@ -935,7 +994,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pla
     try {
       return await verifyPlantToken({
         plantId: plant.id,
-        type: PlantAccessTokenType.REPORT,
+        // The kiosk page links here with its own token, so it is accepted too.
+        type: [PlantAccessTokenType.REPORT, PlantAccessTokenType.KIOSK],
         token,
       });
     } catch (error) {
@@ -1033,7 +1093,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pl
     try {
       return await verifyPlantToken({
         plantId: plant.id,
-        type: PlantAccessTokenType.REPORT,
+        // The kiosk page links here with its own token, so it is accepted too.
+        type: [PlantAccessTokenType.REPORT, PlantAccessTokenType.KIOSK],
         token,
       });
     } catch (error) {
@@ -1123,7 +1184,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pl
         },
         "public report photo upload failed",
       );
-      return fail("PHOTO_UPLOAD_FAILED", getPhotoUploadFailedMessage(plant.defaultLanguage), 502);
+      return fail("PHOTO_UPLOAD_FAILED", await getPhotoUploadFailedMessage(plant.defaultLanguage), 502);
     }
   })();
   if (uploadedAttachments instanceof Response) return uploadedAttachments;

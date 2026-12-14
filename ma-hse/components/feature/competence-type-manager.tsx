@@ -5,6 +5,7 @@ import { CompetenceCategory } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { requireApiResponse } from "@/lib/client-api";
 import type { CompetencesUiDictionary } from "@/lib/ui-language";
+import { FormMessage } from "@/components/ui/form-message";
 
 export type CompetenceTypeWire = {
   id: string;
@@ -263,7 +264,7 @@ export function CompetenceTypeManager({
         </table>
       </div>
 
-      {message ? <p className="text-sm font-medium text-slate-600">{message}</p> : null}
+      {message ? <FormMessage className="text-sm font-medium text-slate-600">{message}</FormMessage> : null}
 
       {readOnly ? null : (
         <form className="grid gap-3 rounded-lg border border-slate-200 p-4 md:grid-cols-2" onSubmit={submit}>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
+import { FormMessage } from "@/components/ui/form-message";
 
 type ReportLayout = {
   id: string;
@@ -96,6 +97,7 @@ export function ReportLayoutManager({
               }
               className="rounded-md border border-slate-300 px-3 py-2 text-sm"
               placeholder={labels.reportLayout.titlePlaceholder}
+              aria-label={labels.reportLayout.titlePlaceholder}
             />
             <textarea
               value={layout.description}
@@ -107,6 +109,7 @@ export function ReportLayoutManager({
               rows={3}
               className="rounded-md border border-slate-300 px-3 py-2 text-sm"
               placeholder={labels.reportLayout.descriptionPlaceholder}
+              aria-label={labels.reportLayout.descriptionPlaceholder}
             />
           </div>
         ))}
@@ -116,7 +119,7 @@ export function ReportLayoutManager({
         <Button type="button" size="sm" onClick={saveLayouts} disabled={saving}>
           {saving ? labels.saving : labels.reportLayout.saveLayouts}
         </Button>
-        {message ? <p className="text-sm text-slate-600">{message}</p> : null}
+        {message ? <FormMessage className="text-sm text-slate-600">{message}</FormMessage> : null}
       </div>
     </section>
   );

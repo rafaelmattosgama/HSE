@@ -1,9 +1,8 @@
 import type { ComponentProps } from "react";
 import Link from "next/link";
 import { CommunicationType, MasterDataEntityType, SEWOStatus } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { notFound } from "next/navigation";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { ALL_DASHBOARD_DEPARTMENTS, filterDashboardDepartment, resolveDashboardDepartment } from "@/lib/dashboard-departments";
 import { requiresUserDepartment } from "@/lib/rbac/user-management";
 import { resolveDashboardPeriod, type DashboardSearchParams } from "@/lib/dashboard-period";
@@ -16,6 +15,7 @@ import {
   type RankingSeriesSnapshot,
 } from "@/lib/dashboard-visualization";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCodeOrThrow } from "@/lib/plant-by-code";
 import {
   GLOBAL_MODULE_TOGGLES_PARAMETER_KEY,
   MODULE_TOGGLES_PARAMETER_KEY,
@@ -39,6 +39,7 @@ import { getDashboardPyramidLevel, isAccidentWithLeave, isFirstAidEquivalent, ty
 import { SafetyDashboardKpiGroups } from "@/components/feature/safety-dashboard-kpi-groups";
 import { SafetyDaysSpotlight } from "@/components/feature/safety-days-dashboard";
 import { getUiDictionary } from "@/lib/ui-language";
+import { pickLabels, SAFETY_PYRAMID_LABEL_KEYS } from "@/lib/dashboard-labels";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { buildSafetyDaysSummary } from "@/lib/safety-days";
 import { getPlantSafetyDaysConfig } from "@/lib/services/parameter-service";
@@ -65,6 +66,9 @@ import {
 } from "@/lib/rbac/dashboard";
 import { aggregateSafetyKpiMonths } from "@/lib/safety-kpi-history/aggregation";
 import { SafetyKpiHistoryService } from "@/lib/safety-kpi-history/service";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("safetyDashboard");
 
 function buildPyramidCounts(
   rows: Array<{
@@ -274,18 +278,21 @@ export default async function DashboardsPage({
 }) {
   const { plant } = await params;
   const currentSearchParams = await searchParams;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user || !hasSafetyDashboardAccess(plant, session.user.plantRoles)) {
     notFound();
   }
-  const plantRow = await prisma.plant.findUniqueOrThrow({ where: { code: plant } });
+  const plantRow = await getPlantByCodeOrThrow(plant);
   const uiLocale = await getServerUiLocale({
     userLanguage: session?.user.language,
     plantLanguage: plantRow.defaultLanguage,
   });
   const ui = getUiDictionary(uiLocale);
   const actorRole = getSafetyDashboardRole(plant, session.user.plantRoles);
-  const [departmentRows, userDepartment] = await Promise.all([
+  const canViewCompetenceKpis = hasSafetyDashboardDetailedReadAccess(actorRole);
+  // Fase 6: same detailed-read gate as competences — one flag, two modules.
+  const canViewDetailedModuleKpis = canViewCompetenceKpis;
+  const [departmentRows, userDepartment, [globalModuleParameter, plantModuleParameter]] = await Promise.all([
     prisma.area.findMany({
       where: { plantId: plantRow.id, isActive: true },
       select: { id: true, code: true, name: true, sourceLanguage: true },
@@ -297,6 +304,12 @@ export default async function DashboardsPage({
           select: { departmentId: true },
         })
       : Promise.resolve(null),
+    canViewDetailedModuleKpis
+      ? Promise.all([
+          prisma.systemParameter.findFirst({ where: { plantId: null, key: GLOBAL_MODULE_TOGGLES_PARAMETER_KEY } }),
+          prisma.systemParameter.findFirst({ where: { plantId: plantRow.id, key: MODULE_TOGGLES_PARAMETER_KEY } }),
+        ])
+      : Promise.resolve([null, null] as const),
   ]);
   const departments = await localizeMasterDataRows(MasterDataEntityType.AREA, departmentRows, uiLocale);
   const departmentId = resolveDashboardDepartment({
@@ -308,33 +321,20 @@ export default async function DashboardsPage({
   const selectedDepartment = departments.find((entry) => entry.id === departmentId);
   const indicatorScopeLabel = selectedDepartment ? `${plantRow.name} / ${selectedDepartment.name}` : plantRow.name;
   const dateResetHref = `/app/${plant}/dashboards?departmentId=${encodeURIComponent(departmentId ?? ALL_DASHBOARD_DEPARTMENTS)}`;
-  const canViewCompetenceKpis = hasSafetyDashboardDetailedReadAccess(actorRole);
-  // Fase 6: same detailed-read gate as competences — one flag, two modules.
-  const canViewDetailedModuleKpis = canViewCompetenceKpis;
-  const [globalModuleParameter, plantModuleParameter] = canViewDetailedModuleKpis
-    ? await Promise.all([
-        prisma.systemParameter.findFirst({ where: { plantId: null, key: GLOBAL_MODULE_TOGGLES_PARAMETER_KEY } }),
-        prisma.systemParameter.findFirst({ where: { plantId: plantRow.id, key: MODULE_TOGGLES_PARAMETER_KEY } }),
-      ])
-    : [null, null];
-  const competenceCoverage = canViewCompetenceKpis && isModuleEnabled(
+  const showCompetenceCoverage = canViewCompetenceKpis && isModuleEnabled(
     "COMPETENCE_AUTHORIZATIONS",
     globalModuleParameter?.valueJson,
     plantModuleParameter?.valueJson,
-  )
-    ? await CompetenceService.getPlantAuthorizationCoverage(plantRow.id)
-    : null;
-  const fireEquipmentCoverage = canViewDetailedModuleKpis && isModuleEnabled(
+  );
+  const showFireEquipmentCoverage = canViewDetailedModuleKpis && isModuleEnabled(
     "FIRE_SAFETY_EQUIPMENT",
     globalModuleParameter?.valueJson,
     plantModuleParameter?.valueJson,
-  )
-    ? await FireEquipmentService.getPlantComplianceCoverage(plantRow.id)
-    : null;
+  );
   const period = resolveDashboardPeriod(currentSearchParams);
   const now = new Date();
   const backlogReferenceDate = period.to < now ? period.to : now;
-  const monthBuckets = limitDashboardMonthBucketsToObserved(buildMonthBuckets(period.from, period.to), {
+  const monthBuckets = limitDashboardMonthBucketsToObserved(buildMonthBuckets(period.from, period.to, uiLocale), {
     now,
     partialLabel: ui.dashboard.kpiPartialMonth,
     markCurrentMonth: period.to >= now,
@@ -342,47 +342,7 @@ export default async function DashboardsPage({
   const monthlyInputFilter = buildMonthlyInputFilter(period);
   const homologousPeriod = getHomologousPeriod(period);
   const homologousMonthlyInputFilter = buildMonthlyInputFilter(homologousPeriod);
-  // Imported history is plant-wide. Department views intentionally retain
-  // transactional data only because the workbook has no department dimension.
-  const historicalKpis = departmentId
-    ? null
-    : await SafetyKpiHistoryService.getPlantYear(plantRow.id, plantRow.code, period.year, period.year - 1);
-  const inPeriod = (year: number, month: number, from: Date, to: Date) => {
-    const start = new Date(Date.UTC(year, month - 1, 1));
-    const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
-    return start <= to && end >= from;
-  };
-  const canonicalCurrentMonths = historicalKpis
-    ? historicalKpis.months.filter(row => inPeriod(row.year, row.month, period.from, period.to))
-    : [];
-  const canonicalThroughMonth = canonicalCurrentMonths.reduce((max, row) => Math.max(max, row.month), 0);
-  const canonicalCurrent = historicalKpis ? aggregateSafetyKpiMonths(canonicalCurrentMonths) : null;
-  const canonicalPrevious = historicalKpis
-    ? aggregateSafetyKpiMonths(historicalKpis.comparisonMonths.filter(row =>
-        inPeriod(row.year, row.month, homologousPeriod.from, homologousPeriod.to)
-        && canonicalThroughMonth > 0
-        && row.month <= canonicalThroughMonth,
-      ))
-    : null;
-
-  const [
-    communicationRows,
-    pyramidCommunicationRows,
-    homologousPyramidCommunicationRows,
-    actionRows,
-    sewoRows,
-    backlogActionRows,
-    homologousSewoRows,
-    hoursWorkedRows,
-    homologousHoursWorkedRows,
-    employeeRows,
-    communicationDateRange,
-    monthlyYearRange,
-    historicalYearRange,
-    injuryHistoryRows,
-    sifPsifIncidentRows,
-    homologousSifPsifIncidentRows,
-  ] = await prisma.$transaction([
+  const transaction = prisma.$transaction([
     prisma.communication.findMany({
       where: {
         plantId: plantRow.id,
@@ -642,17 +602,67 @@ export default async function DashboardsPage({
       },
     }),
   ]);
-  const localizedWorkstations = await localizeMasterDataRows(
-    MasterDataEntityType.WORKSTATION,
-    Array.from(
-      new Map(
-        communicationRows.flatMap((row) => row.workstation ? [[row.workstation.id, row.workstation] as const] : []),
-      ).values(),
+  // Independent reads: they used to wait for one another before the transaction started.
+  // Imported history is plant-wide. Department views intentionally retain
+  // transactional data only because the workbook has no department dimension.
+  const [
+    competenceCoverage,
+    fireEquipmentCoverage,
+    historicalKpis,
+    [
+      communicationRows,
+      pyramidCommunicationRows,
+      homologousPyramidCommunicationRows,
+      actionRows,
+      sewoRows,
+      backlogActionRows,
+      homologousSewoRows,
+      hoursWorkedRows,
+      homologousHoursWorkedRows,
+      employeeRows,
+      communicationDateRange,
+      monthlyYearRange,
+      historicalYearRange,
+      injuryHistoryRows,
+      sifPsifIncidentRows,
+      homologousSifPsifIncidentRows,
+    ],
+  ] = await Promise.all([
+    showCompetenceCoverage ? CompetenceService.getPlantAuthorizationCoverage(plantRow.id) : null,
+    showFireEquipmentCoverage ? FireEquipmentService.getPlantComplianceCoverage(plantRow.id) : null,
+    departmentId ? null : SafetyKpiHistoryService.getPlantYear(plantRow.id, plantRow.code, period.year, period.year - 1),
+    transaction,
+  ]);
+  const inPeriod = (year: number, month: number, from: Date, to: Date) => {
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+    return start <= to && end >= from;
+  };
+  const canonicalCurrentMonths = historicalKpis
+    ? historicalKpis.months.filter(row => inPeriod(row.year, row.month, period.from, period.to))
+    : [];
+  const canonicalThroughMonth = canonicalCurrentMonths.reduce((max, row) => Math.max(max, row.month), 0);
+  const canonicalCurrent = historicalKpis ? aggregateSafetyKpiMonths(canonicalCurrentMonths) : null;
+  const canonicalPrevious = historicalKpis
+    ? aggregateSafetyKpiMonths(historicalKpis.comparisonMonths.filter(row =>
+        inPeriod(row.year, row.month, homologousPeriod.from, homologousPeriod.to)
+        && canonicalThroughMonth > 0
+        && row.month <= canonicalThroughMonth,
+      ))
+    : null;
+  const [localizedWorkstations, safetyDaysConfig] = await Promise.all([
+    localizeMasterDataRows(
+      MasterDataEntityType.WORKSTATION,
+      Array.from(
+        new Map(
+          communicationRows.flatMap((row) => row.workstation ? [[row.workstation.id, row.workstation] as const] : []),
+        ).values(),
+      ),
+      uiLocale,
     ),
-    uiLocale,
-  );
+    getPlantSafetyDaysConfig(plantRow.id),
+  ]);
   const localizedWorkstationById = new Map(localizedWorkstations.map((row) => [row.id, row.name]));
-  const safetyDaysConfig = await getPlantSafetyDaysConfig(plantRow.id);
   const safetyDays = buildSafetyDaysSummary({
     plantCreatedAt: plantRow.createdAt,
     injuryDates: injuryHistoryRows.map((entry) => entry.eventDatetime),
@@ -1284,7 +1294,7 @@ export default async function DashboardsPage({
           <div className="flex flex-wrap items-end gap-2 sm:col-span-2 xl:col-span-4 xl:justify-end">
             <button
               type="submit"
-              className="inline-flex h-11 min-w-[108px] items-center justify-center whitespace-nowrap rounded-[10px] bg-slate-900 px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(6,26,82,0.14)] transition hover:opacity-95"
+              className="inline-flex h-11 min-w-[108px] items-center justify-center whitespace-nowrap rounded-[10px] bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] shadow-[0_10px_24px_rgba(6,26,82,0.14)] transition hover:opacity-95"
             >
               {ui.dashboard.apply}
             </button>
@@ -1320,6 +1330,7 @@ export default async function DashboardsPage({
           <SafetyCommunicationPyramid
             title={ui.dashboard.safetyCommunicationPyramid}
             counts={pyramidCounts}
+            text={pickLabels(ui.dashboard, SAFETY_PYRAMID_LABEL_KEYS)}
             records={pyramidRecords}
             plantCode={plantRow.code}
             previousCounts={homologousPyramidCounts}
@@ -1359,18 +1370,15 @@ export default async function DashboardsPage({
           totalRootCauses={plantBenchmarkSummary.rootCauseCount}
           totalFrequencyIndex={plantBenchmarkSummary.frequencyIndex}
           totalSeverityIndex={plantBenchmarkSummary.severityIndex}
-          totalCommunicationPyramid={plantBenchmarkSummary.communicationPyramid}
           rankings={rankings}
           rankingMonthlySeries={rankingMonthlySeries}
           title={ui.dashboard.plantIndicators}
           scopeLabelOverride={indicatorScopeLabel}
           departmentScope={Boolean(departmentId)}
           pyramidDepartmentPareto={pyramidDepartmentPareto}
-          pyramidDescription={ui.dashboard.plantPyramidDescription}
           storageKeyBase={`ma-hse-plant-${plantRow.code}`}
           initialActivePlantCode={plantRow.code}
           hidePlantList
-          hidePyramid
           hideFavoriteMetrics
           showCreatePlantLink={false}
           rootCauseMetricLabel={ui.dashboard.sewoRootCauses}

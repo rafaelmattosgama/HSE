@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { parseApiResponse, uploadAttachment } from "@/lib/client-api";
+import { formatDateTime } from "@/lib/format";
 
 type FollowUpAttachment = { id: string; fileName: string };
 type FollowUpEvent = {
@@ -58,6 +59,8 @@ export function ActionFollowUp({
   canAddUpdate,
   canClose,
   labels,
+  locale,
+  timeZone,
 }: {
   plant: string;
   actionId: string;
@@ -66,6 +69,9 @@ export function ActionFollowUp({
   canAddUpdate: boolean;
   canClose: boolean;
   labels: FollowUpLabels;
+  locale: string;
+  /** The plant's time zone (Plant.timezone). */
+  timeZone: string;
 }) {
   const router = useRouter();
   const [comment, setComment] = useState("");
@@ -170,9 +176,9 @@ export function ActionFollowUp({
                 <span className="absolute -left-[1.68rem] top-5 h-3 w-3 rounded-full border-2 border-white bg-sky-600" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-semibold text-slate-900">{eventTitle(update.kind)}</h3>
-                  <time className="text-xs text-slate-500">{new Date(update.createdAt).toLocaleString()}</time>
+                  <time dateTime={update.createdAt} className="text-xs text-slate-500">{formatDateTime(update.createdAt, { locale, timeZone })}</time>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{update.content}</p>
+                <p data-no-translate className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{update.content}</p>
                 {update.statusFrom && update.statusTo && update.statusFrom !== update.statusTo ? (
                   <p className="mt-2 text-xs text-slate-500">
                     {labels.statusLabels[update.statusFrom as keyof FollowUpLabels["statusLabels"]] ?? update.statusFrom}
@@ -180,7 +186,7 @@ export function ActionFollowUp({
                     {labels.statusLabels[update.statusTo as keyof FollowUpLabels["statusLabels"]] ?? update.statusTo}
                   </p>
                 ) : null}
-                <p className="mt-2 text-xs text-slate-500">{labels.by} {update.createdByName ?? "-"}</p>
+                <p className="mt-2 text-xs text-slate-500">{labels.by} <span data-no-translate>{update.createdByName ?? "-"}</span></p>
                 {update.attachments.length ? (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {update.attachments.map((attachment) => (
@@ -191,7 +197,7 @@ export function ActionFollowUp({
                           target="_blank"
                           rel="noreferrer"
                         >
-                          {labels.viewEvidence}: {attachment.fileName}
+                          {labels.viewEvidence}: <span data-no-translate>{attachment.fileName}</span>
                         </a>
                       </li>
                     ))}

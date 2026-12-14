@@ -3,44 +3,31 @@
 import { useEffect, useState } from "react";
 import { Pencil, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { validationDecisionTone } from "@/lib/status-tone";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { requireApiResponse } from "@/lib/client-api";
+import { formatDateTime } from "@/lib/format";
 import type { SewoUi } from "@/lib/sewo-ui";
 import type { SewoValidationHistoryRow } from "@/lib/services/sewo-validation-service";
-
-function formatDateTime(value: string | null, locale: string) {
-  if (!value) return "-";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value.replace("T", " ").slice(0, 16);
-
-  return date.toLocaleString(locale, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 function statusLabel(status: SewoValidationHistoryRow["status"], ui: SewoUi) {
   return status === "APPROVED" ? ui.n1ValidationValidated : ui.n1ValidationRejected;
 }
 
-function statusClassName(status: SewoValidationHistoryRow["status"]) {
-  return status === "APPROVED"
-    ? "bg-emerald-100 text-emerald-700"
-    : "bg-red-100 text-red-700";
-}
-
 export function SewoValidationHistory({
   rows: initialRows,
   ui,
+  timeZone,
 }: {
   rows: SewoValidationHistoryRow[];
   ui: SewoUi;
+  /** The plant's time zone (Plant.timezone), or "UTC" when the page covers several plants or none; UTC times are labelled. */
+  timeZone: string;
 }) {
+  const zoneLabel = timeZone === "UTC" ? " UTC" : "";
+  const formatWhen = (value: string | null) => (value ? `${formatDateTime(value, { locale: ui.locale, timeZone })}${zoneLabel}` : "-");
   const router = useRouter();
   const [rows, setRows] = useState(initialRows);
   const [editingRow, setEditingRow] = useState<SewoValidationHistoryRow | null>(null);
@@ -129,14 +116,14 @@ export function SewoValidationHistory({
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
-                <td>{formatDateTime(row.createdAt, ui.locale)}</td>
+                <td>{formatWhen(row.createdAt)}</td>
                 <td>
                   <p className="font-medium text-slate-900">{row.plantName}</p>
                   <p className="text-xs text-slate-500">{row.code}</p>
                 </td>
-                <td>{formatDateTime(row.decisionAt, ui.locale)}</td>
+                <td>{formatWhen(row.decisionAt)}</td>
                 <td>
-                  <Badge className={statusClassName(row.status)}>{statusLabel(row.status, ui).toUpperCase()}</Badge>
+                  <StatusBadge tone={validationDecisionTone(row.status)}>{statusLabel(row.status, ui).toUpperCase()}</StatusBadge>
                 </td>
                 <td>
                   <button
@@ -169,38 +156,37 @@ export function SewoValidationHistory({
       </div>
 
       {editingRow ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-[2px]">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sewo-change-decision-title"
-            className="app-panel w-full max-w-md rounded-2xl p-6 shadow-2xl"
-          >
-            <h2 id="sewo-change-decision-title" className="text-lg font-semibold text-slate-900">
-              {ui.n1ValidationChangeDecision}
-            </h2>
-            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">{editingRow.code}</p>
-            <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-600">{ui.n1ValidationCurrentStatus}</dt>
-                <dd><Badge className={statusClassName(editingRow.status)}>{statusLabel(editingRow.status, ui).toUpperCase()}</Badge></dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-600">{ui.n1ValidationNewStatus}</dt>
-                <dd><Badge className={statusClassName(nextStatus)}>{statusLabel(nextStatus, ui).toUpperCase()}</Badge></dd>
-              </div>
-            </dl>
-            <p className="mt-4 text-sm text-amber-800">{ui.n1ValidationDecisionChangeWarning}</p>
-            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button type="button" variant="secondary" onClick={() => setEditingRow(null)} disabled={busyId === editingRow.id}>
-                {ui.n1ValidationCancel}
-              </Button>
-              <Button type="button" onClick={() => void changeDecision(editingRow)} disabled={busyId === editingRow.id}>
-                {busyId === editingRow.id ? ui.n1ValidationSaving : ui.n1ValidationConfirm}
-              </Button>
+        <Dialog
+          aria-labelledby="sewo-change-decision-title"
+          onClose={() => setEditingRow(null)}
+          closeDisabled={busyId === editingRow.id}
+          overlayClassName="z-[100] bg-slate-950/45 px-4 py-6 backdrop-blur-[2px]"
+          className="app-panel m-auto w-full max-w-md rounded-2xl p-6 shadow-2xl"
+        >
+          <h2 id="sewo-change-decision-title" className="text-lg font-semibold text-slate-900">
+            {ui.n1ValidationChangeDecision}
+          </h2>
+          <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">{editingRow.code}</p>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-slate-600">{ui.n1ValidationCurrentStatus}</dt>
+              <dd><StatusBadge tone={validationDecisionTone(editingRow.status)}>{statusLabel(editingRow.status, ui).toUpperCase()}</StatusBadge></dd>
             </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-slate-600">{ui.n1ValidationNewStatus}</dt>
+              <dd><StatusBadge tone={validationDecisionTone(nextStatus)}>{statusLabel(nextStatus, ui).toUpperCase()}</StatusBadge></dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-sm text-amber-800">{ui.n1ValidationDecisionChangeWarning}</p>
+          <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" onClick={() => setEditingRow(null)} disabled={busyId === editingRow.id}>
+              {ui.n1ValidationCancel}
+            </Button>
+            <Button type="button" onClick={() => void changeDecision(editingRow)} disabled={busyId === editingRow.id}>
+              {busyId === editingRow.id ? ui.n1ValidationSaving : ui.n1ValidationConfirm}
+            </Button>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

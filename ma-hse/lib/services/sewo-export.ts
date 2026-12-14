@@ -8,8 +8,8 @@ import {
   SIF_PSIF_EXPOSURE_KEYS,
   createEmptySifPsifDecision,
   getSifPsifResult,
+  getSifPsifResultLabel,
   type SifPsifDecision,
-  type SifPsifResult,
   type YesNoAnswer,
 } from "@/lib/sewo-sif-psif";
 import { getLocalizedSewoUi } from "@/lib/services/sewo-ui-localization";
@@ -20,7 +20,7 @@ import {
   getSifPsifResultFromTemplateData,
 } from "@/lib/services/sewo-validation-service";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
-import { formatLocalizedSewoStatus, type SewoUi } from "@/lib/sewo-ui";
+import { formatLocalizedSewoStatus } from "@/lib/sewo-ui";
 import { getReadableCommunicationCode, getReadableSewoCode } from "@/lib/record-code";
 
 type PdfDocument = ReturnType<typeof createPdfDocument>;
@@ -253,13 +253,6 @@ function toYesNoAnswer(value: unknown): YesNoAnswer {
   if (value === "YES" || value === true) return "YES";
   if (value === "NO" || value === false) return "NO";
   return "";
-}
-
-function getSifPsifResultLabel(result: SifPsifResult, ui: SewoUi) {
-  if (result === "SIF") return ui.sifResult;
-  if (result === "PSIF") return ui.psifResult;
-  if (result === "NO_PSIF") return ui.noPsifResult;
-  return ui.pendingResult;
 }
 
 function ensurePageSpace(doc: PdfDocument, height: number) {

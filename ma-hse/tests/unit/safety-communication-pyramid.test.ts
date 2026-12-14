@@ -4,9 +4,11 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SafetyCommunicationPyramid, type PyramidRecord } from "@/components/feature/safety-communication-pyramid";
 import { getUiDictionary } from "@/lib/ui-language";
+import { pickLabels, SAFETY_PYRAMID_LABEL_KEYS } from "@/lib/dashboard-labels";
 
 const zeroCounts = { fatal: 0, seriousInjury: 0, minorInjury: 0, firstAid: 0, nearMiss: 0, unsafeCondition: 0, unsafeAct: 0 };
-const props = { title: "Safety Communication Pyramid", counts: zeroCounts, scopeLabel: "Plant / Production", periodLabel: "2026-01-01 - 2026-12-31" };
+const pyramidText = (locale: string) => pickLabels(getUiDictionary(locale).dashboard, SAFETY_PYRAMID_LABEL_KEYS);
+const props = { title: "Safety Communication Pyramid", counts: zeroCounts, text: pyramidText("en"), scopeLabel: "Plant / Production", periodLabel: "2026-01-01 - 2026-12-31" };
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("SafetyCommunicationPyramid", () => {
@@ -19,7 +21,7 @@ describe("SafetyCommunicationPyramid", () => {
   });
 
   it("shows the total once, localized percentages and accessible classification help", () => {
-    render(createElement(SafetyCommunicationPyramid, { ...props, locale: "pt", counts: { ...zeroCounts, nearMiss: 6, unsafeAct: 4 }, helpLabel: "Ajuda da pirâmide" }));
+    render(createElement(SafetyCommunicationPyramid, { ...props, locale: "pt", text: pyramidText("pt"), counts: { ...zeroCounts, nearMiss: 6, unsafeAct: 4 }, helpLabel: "Ajuda da pirâmide" }));
     expect(screen.getByText("10 comunicações")).toBeTruthy();
     expect(screen.getByText("60,0%")).toBeTruthy();
     expect(screen.getAllByText("% do total")).toHaveLength(1);

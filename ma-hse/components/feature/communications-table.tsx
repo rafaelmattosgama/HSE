@@ -1,12 +1,18 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { getMissingCodeLabel } from "@/lib/record-code-ui";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Download, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { getCommunicationStatusClasses, normalizeCommunicationStatus } from "@/lib/helpers";
+import { normalizeCommunicationStatus } from "@/lib/helpers";
+import { communicationStatusTone } from "@/lib/status-tone";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { formatRecordLevel } from "@/lib/record-level";
 import { BASE_COMMUNICATION_UI, type CommunicationUi } from "@/lib/communication-ui";
+import { FormMessage } from "@/components/ui/form-message";
+import { TablePagination, usePagedRows, type TablePaginationLabels } from "@/components/ui/table-pagination";
 
 type CommunicationRow = {
   id: string;
@@ -55,6 +61,7 @@ export function CommunicationsTable({
   labels,
   typeLabels,
   statusLabels,
+  paginationLabels,
   showPlant = false,
 }: {
   plant: string;
@@ -65,8 +72,10 @@ export function CommunicationsTable({
   labels?: CommunicationUi["communicationsTable"];
   typeLabels?: CommunicationUi["communicationTypeLabels"];
   statusLabels?: CommunicationUi["communicationStatusLabels"];
+  paginationLabels?: TablePaginationLabels;
 }) {
   const text = labels ?? BASE_COMMUNICATION_UI.communicationsTable;
+  const missingCodeLabel = getMissingCodeLabel(useLocale());
   const communicationTypeLabels =
     typeLabels ?? BASE_COMMUNICATION_UI.communicationTypeLabels;
   const communicationStatusLabels =
@@ -159,14 +168,18 @@ export function CommunicationsTable({
     return [...filteredRows].sort((a, b) => {
       const comparison = sort.column === "event"
         ? new Date(a.eventDatetime).getTime() - new Date(b.eventDatetime).getTime()
-        : (a.codigoCompleto ?? a.codigoAbreviado ?? "Requires code update").localeCompare(
-            b.codigoCompleto ?? b.codigoAbreviado ?? "Requires code update",
+        : (a.codigoCompleto ?? a.codigoAbreviado ?? missingCodeLabel).localeCompare(
+            b.codigoCompleto ?? b.codigoAbreviado ?? missingCodeLabel,
             undefined,
             { numeric: true, sensitivity: "base" },
           );
       return comparison * direction;
     });
-  }, [filteredRows, sort]);
+  }, [filteredRows, missingCodeLabel, sort]);
+  const pager = usePagedRows(
+    sortedRows,
+    JSON.stringify([searchQuery, typeFilter, statusFilter, reporterFilter, dateFromFilter, dateToFilter, departmentFilter, locationFilter, unsafeActTypeFilter, unsafeConditionTypeFilter, nearMissTypeFilter, sort]),
+  );
 
   function toggleSort(column: SortColumn) {
     setSort((current) => ({
@@ -181,7 +194,7 @@ export function CommunicationsTable({
       <button
         type="button"
         onClick={() => toggleSort(column)}
-        className="inline-flex cursor-pointer items-center gap-1 rounded-sm text-left uppercase tracking-wide hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-sm text-left uppercase tracking-wide hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
       >
         {label}
         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -202,7 +215,7 @@ export function CommunicationsTable({
 
     try {
       if (showPlant) {
-        throw new Error("Export is available after selecting a single plant.");
+        throw new Error(text.exportNeedsPlant);
       }
 
       const response = await fetch(`/api/plants/${plant}/communications/export?format=${format}`, {
@@ -210,7 +223,7 @@ export function CommunicationsTable({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           rows: sortedRows.map((row) => ({
-            code: row.codigoCompleto ?? row.codigoAbreviado ?? "Requires code update",
+            code: row.codigoCompleto ?? row.codigoAbreviado ?? missingCodeLabel,
             event: row.eventDatetime.replace("T", " ").slice(0, 16),
             level: formatRecordLevel(row.level),
             type: communicationTypeLabels[row.type as keyof typeof communicationTypeLabels] ?? row.type,
@@ -402,7 +415,7 @@ export function CommunicationsTable({
         </div>
       </div>
 
-      {message ? <p className="text-sm text-slate-700">{message}</p> : null}
+      {message ? <FormMessage className="text-sm text-slate-700">{message}</FormMessage> : null}
 
       <div className="relative isolate overflow-x-auto">
         <table className="w-full min-w-[1050px] text-sm">
@@ -411,7 +424,7 @@ export function CommunicationsTable({
               <th scope="col" aria-sort={sort?.column === "event" ? sort.direction : "none"} className="w-32 px-4 py-3">
                 {renderSortButton("event", text.event)}
               </th>
-              {showPlant ? <th className="px-4 py-3">Plant</th> : null}
+              {showPlant ? <th className="px-4 py-3">{text.plant}</th> : null}
               <th scope="col" aria-sort={sort?.column === "code" ? sort.direction : "none"} className="w-44 px-4 py-3">
                 {renderSortButton("code", "Code")}
               </th>
@@ -425,16 +438,16 @@ export function CommunicationsTable({
             </tr>
           </thead>
           <tbody>
-            {sortedRows.map((row) => (
+            {pager.pageRows.map((row) => (
               <tr key={row.id} className="border-t border-slate-200">
                 <td className="px-4 py-3">{row.eventDatetime.replace("T", " ").slice(0, 16)}</td>
                 {showPlant ? <td className="px-4 py-3 font-semibold text-slate-700">{row.plantName ?? row.plantCode?.toUpperCase() ?? "-"}</td> : null}
-                <td className="px-4 py-3 font-semibold text-slate-900">{row.codigoCompleto ?? row.codigoAbreviado ?? "Requires code update"}</td>
+                <td className="px-4 py-3 font-semibold text-slate-900">{row.codigoCompleto ?? row.codigoAbreviado ?? missingCodeLabel}</td>
                 <td className="px-4 py-3">{communicationTypeLabels[row.type as keyof typeof communicationTypeLabels] ?? row.type}</td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-center text-xs font-semibold ${getCommunicationStatusClasses(row.status)}`}>
+                  <StatusBadge tone={communicationStatusTone(normalizeCommunicationStatus(row.status))} className="px-3">
                     {communicationStatusLabels[row.status as keyof typeof communicationStatusLabels] ?? row.status}
-                  </span>
+                  </StatusBadge>
                 </td>
                 <td className="px-4 py-3"><div className="max-w-xs break-words">{row.reporterName}</div></td>
                 <td className="px-4 py-3">{row.department}</td>
@@ -468,6 +481,7 @@ export function CommunicationsTable({
           </tbody>
         </table>
       </div>
+      <TablePagination pager={pager} labels={paginationLabels} />
     </section>
   );
 }

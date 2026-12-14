@@ -22,7 +22,7 @@ function gap(overrides: Partial<Parameters<typeof computeCompetenceActionPrefill
 
 describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
   it("MISSING + required → CORRECTIVE / HIGH, dueDate left for the server's SLA default", () => {
-    const prefill = computeCompetenceActionPrefill(gap(), labels);
+    const prefill = computeCompetenceActionPrefill(gap(), labels, "en");
 
     expect(prefill.category).toBe("CORRECTIVE");
     expect(prefill.priority).toBe("HIGH");
@@ -34,7 +34,7 @@ describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
   });
 
   it("MISSING but not required (§8 'restantes') → CORRECTIVE / LOW, not HIGH", () => {
-    const prefill = computeCompetenceActionPrefill(gap({ isRequired: false }), labels);
+    const prefill = computeCompetenceActionPrefill(gap({ isRequired: false }), labels, "en");
 
     expect(prefill.category).toBe("CORRECTIVE");
     expect(prefill.priority).toBe("LOW");
@@ -44,6 +44,7 @@ describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
     const prefill = computeCompetenceActionPrefill(
       gap({ state: CompetenceCellState.EXPIRED, validUntil: new Date("2026-05-01"), blockedReason: null }),
       labels,
+      "en",
     );
 
     expect(prefill.category).toBe("CORRECTIVE");
@@ -55,6 +56,7 @@ describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
     const prefill = computeCompetenceActionPrefill(
       gap({ state: CompetenceCellState.EXPIRING, validUntil: new Date("2026-09-23T00:00:00.000Z"), daysToExpiry: 30 }),
       labels,
+      "en",
     );
 
     expect(prefill.category).toBe("PREVENTIVE");
@@ -64,7 +66,7 @@ describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
   });
 
   it("AWAITING_ASSESSMENT (§8 'restantes') → PREVENTIVE / LOW", () => {
-    const prefill = computeCompetenceActionPrefill(gap({ state: CompetenceCellState.AWAITING_ASSESSMENT, isRequired: true }), labels);
+    const prefill = computeCompetenceActionPrefill(gap({ state: CompetenceCellState.AWAITING_ASSESSMENT, isRequired: true }), labels, "en");
 
     expect(prefill.category).toBe("PREVENTIVE");
     expect(prefill.priority).toBe("LOW");
@@ -74,6 +76,7 @@ describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
     const prefill = computeCompetenceActionPrefill(
       gap({ state: CompetenceCellState.EXPIRED, validUntil: new Date("2026-05-01"), blockedReason: "TRAINING_CERTIFICATE_EXPIRED" }),
       labels,
+      "en",
     );
 
     expect(prefill.description).toContain("Training certificate expired");
@@ -81,7 +84,7 @@ describe("computeCompetenceActionPrefill — §8 pre-fill table", () => {
   });
 
   it("omits role/department lines entirely when unknown, rather than printing empty labels", () => {
-    const prefill = computeCompetenceActionPrefill(gap({ roleName: null, departmentName: null }), labels);
+    const prefill = computeCompetenceActionPrefill(gap({ roleName: null, departmentName: null }), labels, "en");
 
     expect(prefill.description).not.toContain(labels.profileRoleLabel);
     expect(prefill.description).not.toContain(labels.profileDeptLabel);

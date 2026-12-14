@@ -1,3 +1,5 @@
+import type { SewoUi } from "@/lib/sewo-ui";
+
 export const SIF_PSIF_EXPOSURE_KEYS = [
   "suspendedLoad",
   "mobileEquipment",
@@ -11,6 +13,13 @@ export const SIF_PSIF_EXPOSURE_KEYS = [
 export type SifPsifExposureKey = (typeof SIF_PSIF_EXPOSURE_KEYS)[number];
 export type YesNoAnswer = "YES" | "NO" | "";
 export type SifPsifResult = "SIF" | "PSIF" | "NO_PSIF" | "PENDING";
+
+export function getSifPsifResultLabel(result: SifPsifResult, ui: Pick<SewoUi, "sifResult" | "psifResult" | "noPsifResult" | "pendingResult">) {
+  if (result === "SIF") return ui.sifResult;
+  if (result === "PSIF") return ui.psifResult;
+  if (result === "NO_PSIF") return ui.noPsifResult;
+  return ui.pendingResult;
+}
 
 export type SifPsifDecision = {
   actualSif: YesNoAnswer;

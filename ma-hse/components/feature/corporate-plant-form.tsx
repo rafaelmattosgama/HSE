@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RoleCode } from "@prisma/client";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
 
 const LANGUAGE_OPTIONS = ["pt", "it", "en", "pl", "de", "ro", "fr"] as const;
@@ -183,9 +184,9 @@ export function CorporatePlantForm({
 
           {editingPlantId ? (
             <form onSubmit={submitEdit} className="grid gap-3 rounded-lg border border-slate-200 p-4 md:grid-cols-2">
-              <input value={editCode} onChange={(event) => setEditCode(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantCode} required />
-              <input value={editName} onChange={(event) => setEditName(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantName} required />
-              <input value={editTimezone} onChange={(event) => setEditTimezone(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.timeZone} required />
+              <input value={editCode} onChange={(event) => setEditCode(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantCode} aria-label={labels.plantCode} required />
+              <input value={editName} onChange={(event) => setEditName(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantName} aria-label={labels.plantName} required />
+              <input value={editTimezone} onChange={(event) => setEditTimezone(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.timeZone} aria-label={labels.timeZone} required />
               <select aria-label={labels.defaultLanguage} value={editLanguage} onChange={(event) => setEditLanguage(event.target.value as (typeof LANGUAGE_OPTIONS)[number])} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
                 {LANGUAGE_OPTIONS.map((entry) => (
                   <option key={entry} value={entry}>
@@ -210,7 +211,7 @@ export function CorporatePlantForm({
             </form>
           ) : null}
 
-          {editMessage ? <p className="mt-4 text-sm text-slate-700">{editMessage}</p> : null}
+          {editMessage ? <FormMessage tone={editMessage === labels.plantUpdated || editMessage === labels.plantDeleted ? "status" : "error"} className="mt-4 text-sm text-slate-700">{editMessage}</FormMessage> : null}
         </section>
       ) : null}
 
@@ -225,10 +226,10 @@ export function CorporatePlantForm({
         </header>
 
         <form onSubmit={submitCreate} className="grid gap-3 rounded-lg border border-slate-200 p-4 md:grid-cols-2">
-          <input value={createForm.code} onChange={(event) => setCreateForm((current) => ({ ...current, code: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantCode} required />
-          <input value={createForm.name} onChange={(event) => setCreateForm((current) => ({ ...current, name: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantName} required />
-          <input value={createForm.timezone} onChange={(event) => setCreateForm((current) => ({ ...current, timezone: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.timeZone} required />
-          <select value={createForm.defaultLanguage} onChange={(event) => setCreateForm((current) => ({ ...current, defaultLanguage: event.target.value as (typeof LANGUAGE_OPTIONS)[number] }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+          <input value={createForm.code} onChange={(event) => setCreateForm((current) => ({ ...current, code: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantCode} aria-label={labels.plantCode} required />
+          <input value={createForm.name} onChange={(event) => setCreateForm((current) => ({ ...current, name: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.plantName} aria-label={labels.plantName} required />
+          <input value={createForm.timezone} onChange={(event) => setCreateForm((current) => ({ ...current, timezone: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.timeZone} aria-label={labels.timeZone} required />
+          <select aria-label={labels.defaultLanguage} value={createForm.defaultLanguage} onChange={(event) => setCreateForm((current) => ({ ...current, defaultLanguage: event.target.value as (typeof LANGUAGE_OPTIONS)[number] }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
             {LANGUAGE_OPTIONS.map((entry) => (
               <option key={entry} value={entry}>
                 {entry.toUpperCase()}
@@ -236,11 +237,11 @@ export function CorporatePlantForm({
             ))}
           </select>
 
-          <input value={createForm.n1Email} onChange={(event) => setCreateForm((current) => ({ ...current, n1Email: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n1Email} required />
-          <input value={createForm.n1Name} onChange={(event) => setCreateForm((current) => ({ ...current, n1Name: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n1Name} required />
+          <input value={createForm.n1Email} onChange={(event) => setCreateForm((current) => ({ ...current, n1Email: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n1Email} aria-label={labels.n1Email} required />
+          <input value={createForm.n1Name} onChange={(event) => setCreateForm((current) => ({ ...current, n1Name: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n1Name} aria-label={labels.n1Name} required />
           <p className="text-sm text-slate-600 md:col-span-2">{labels.users.newPlantN2Help}</p>
-          <input value={createForm.n3Email} onChange={(event) => setCreateForm((current) => ({ ...current, n3Email: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n3Email} required />
-          <input value={createForm.n3Name} onChange={(event) => setCreateForm((current) => ({ ...current, n3Name: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n3Name} required />
+          <input value={createForm.n3Email} onChange={(event) => setCreateForm((current) => ({ ...current, n3Email: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n3Email} aria-label={labels.n3Email} required />
+          <input value={createForm.n3Name} onChange={(event) => setCreateForm((current) => ({ ...current, n3Name: event.target.value }))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.n3Name} aria-label={labels.n3Name} required />
 
           <div className="md:col-span-2">
             <Button type="submit" size="sm" disabled={createLoading}>
@@ -249,7 +250,7 @@ export function CorporatePlantForm({
           </div>
         </form>
 
-        {createMessage ? <p className="mt-4 text-sm text-slate-700">{createMessage}</p> : null}
+        {createMessage ? <FormMessage tone={createMessage === labels.plantSaved ? "status" : "error"} className="mt-4 text-sm text-slate-700">{createMessage}</FormMessage> : null}
 
         {generatedPasswords.length ? (
           <div data-onboarding="plant-created" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

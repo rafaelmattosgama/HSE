@@ -49,6 +49,14 @@ type ReportText = {
   submit: string;
   submitSuccess: string;
   submitFailed: string;
+  photoAttach: string;
+  photoHelp: string;
+  photoRemove: string;
+  photoInvalidType: string;
+  photoTooLarge: string;
+  photoTooMany: string;
+  photoTotalTooLarge: string;
+  photoUploadFailed: string;
 };
 
 const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
@@ -99,6 +107,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Submit communication",
     submitSuccess: "Communication submitted successfully.",
     submitFailed: "Submission failed",
+    photoAttach: "Attach photos",
+    photoHelp: "You can take a new photo or choose images from your gallery to document the situation.",
+    photoRemove: "Remove",
+    photoInvalidType: "Only JPG, JPEG, PNG, WEBP, HEIC or HEIF images are accepted.",
+    photoTooLarge: "Each photo can be at most 5 MB.",
+    photoTooMany: "You can attach at most 5 photos.",
+    photoTotalTooLarge: "Photos cannot exceed 20 MB in total.",
+    photoUploadFailed: "The photo could not be saved. Try again or submit without a photo.",
   },
   pt: {
     title: "Comunicações de segurança do trabalho",
@@ -147,6 +163,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Submeter comunicação",
     submitSuccess: "Comunicação submetida com sucesso.",
     submitFailed: "Falha no envio",
+    photoAttach: "Anexar fotografias",
+    photoHelp: "Pode tirar uma nova fotografia ou escolher imagens da galeria para documentar a situação.",
+    photoRemove: "Remover",
+    photoInvalidType: "Apenas são aceites imagens JPG, JPEG, PNG, WEBP, HEIC ou HEIF.",
+    photoTooLarge: "Cada fotografia pode ter no máximo 5 MB.",
+    photoTooMany: "Pode anexar no máximo 5 fotografias.",
+    photoTotalTooLarge: "O total das fotografias não pode exceder 20 MB.",
+    photoUploadFailed: "Não foi possível guardar a fotografia. Tente novamente ou submeta sem fotografia.",
   },
   it: {
     title: "Segnalazione di Sicurezza dello Stabilimento",
@@ -195,6 +219,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Invia comunicazione",
     submitSuccess: "Comunicazione inviata con successo.",
     submitFailed: "Invio non riuscito",
+    photoAttach: "Allega foto",
+    photoHelp: "Puoi scattare una nuova foto o scegliere immagini dalla galleria per documentare la situazione.",
+    photoRemove: "Rimuovi",
+    photoInvalidType: "Sono accettate solo immagini JPG, JPEG, PNG, WEBP, HEIC o HEIF.",
+    photoTooLarge: "Ogni foto può pesare al massimo 5 MB.",
+    photoTooMany: "Puoi allegare al massimo 5 foto.",
+    photoTotalTooLarge: "Le foto non possono superare 20 MB in totale.",
+    photoUploadFailed: "Impossibile salvare la foto. Riprova o invia senza foto.",
   },
   pl: {
     title: "Raport Bezpieczenstwa Zakladu",
@@ -243,6 +275,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Wyslij zgloszenie",
     submitSuccess: "Zgloszenie zostalo wyslane pomyslnie.",
     submitFailed: "Nie udalo sie wyslac",
+    photoAttach: "Dołącz zdjęcia",
+    photoHelp: "Możesz zrobić nowe zdjęcie lub wybrać obrazy z galerii, aby udokumentować sytuację.",
+    photoRemove: "Usuń",
+    photoInvalidType: "Akceptowane są tylko obrazy JPG, JPEG, PNG, WEBP, HEIC lub HEIF.",
+    photoTooLarge: "Każde zdjęcie może mieć maksymalnie 5 MB.",
+    photoTooMany: "Możesz dołączyć maksymalnie 5 zdjęć.",
+    photoTotalTooLarge: "Łączny rozmiar zdjęć nie może przekroczyć 20 MB.",
+    photoUploadFailed: "Nie udało się zapisać zdjęcia. Spróbuj ponownie lub wyślij bez zdjęcia.",
   },
   de: {
     title: "Sicherheitsmeldung des Werks",
@@ -291,6 +331,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Meldung senden",
     submitSuccess: "Meldung erfolgreich gesendet.",
     submitFailed: "Senden fehlgeschlagen",
+    photoAttach: "Fotos anhängen",
+    photoHelp: "Sie können ein neues Foto aufnehmen oder Bilder aus der Galerie auswählen, um die Situation zu dokumentieren.",
+    photoRemove: "Entfernen",
+    photoInvalidType: "Es werden nur Bilder im Format JPG, JPEG, PNG, WEBP, HEIC oder HEIF akzeptiert.",
+    photoTooLarge: "Jedes Foto darf höchstens 5 MB groß sein.",
+    photoTooMany: "Sie können höchstens 5 Fotos anhängen.",
+    photoTotalTooLarge: "Die Fotos dürfen insgesamt 20 MB nicht überschreiten.",
+    photoUploadFailed: "Das Foto konnte nicht gespeichert werden. Versuchen Sie es erneut oder senden Sie ohne Foto.",
   },
   ro: {
     title: "Raport de Siguranta al Fabricii",
@@ -339,6 +387,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Trimite comunicarea",
     submitSuccess: "Comunicarea a fost trimisa cu succes.",
     submitFailed: "Trimiterea a esuat",
+    photoAttach: "Atașează fotografii",
+    photoHelp: "Poți face o fotografie nouă sau alege imagini din galerie pentru a documenta situația.",
+    photoRemove: "Elimină",
+    photoInvalidType: "Sunt acceptate doar imagini JPG, JPEG, PNG, WEBP, HEIC sau HEIF.",
+    photoTooLarge: "Fiecare fotografie poate avea cel mult 5 MB.",
+    photoTooMany: "Poți atașa cel mult 5 fotografii.",
+    photoTotalTooLarge: "Fotografiile nu pot depăși 20 MB în total.",
+    photoUploadFailed: "Fotografia nu a putut fi salvată. Încearcă din nou sau trimite fără fotografie.",
   },
   fr: {
     title: "Rapport de Securite de l'Usine",
@@ -387,6 +443,14 @@ const REPORT_TEXTS: Record<SupportedReportLocale, ReportText> = {
     submit: "Envoyer la communication",
     submitSuccess: "Communication envoyee avec succes.",
     submitFailed: "Echec de l'envoi",
+    photoAttach: "Joindre des photos",
+    photoHelp: "Vous pouvez prendre une nouvelle photo ou choisir des images dans la galerie pour documenter la situation.",
+    photoRemove: "Retirer",
+    photoInvalidType: "Seules les images JPG, JPEG, PNG, WEBP, HEIC ou HEIF sont acceptées.",
+    photoTooLarge: "Chaque photo peut faire au maximum 5 Mo.",
+    photoTooMany: "Vous pouvez joindre au maximum 5 photos.",
+    photoTotalTooLarge: "Les photos ne peuvent pas dépasser 20 Mo au total.",
+    photoUploadFailed: "La photo n'a pas pu être enregistrée. Réessayez ou envoyez sans photo.",
   },
 };
 

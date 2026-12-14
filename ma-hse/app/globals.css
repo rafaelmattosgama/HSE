@@ -2,6 +2,7 @@
 
 :root {
   --font-sans: var(--font-sora);
+  --max-launcher-width: clamp(64px, 7.5vw, 88px);
   --font-mono: var(--font-plex-mono);
   --background: #ffffff;
   --foreground: #0f172a;
@@ -69,7 +70,6 @@
 }
 
 .agent-chat-launcher {
-  --max-launcher-width: clamp(64px, 7.5vw, 88px);
   right: max(12px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));
   pointer-events: none;
@@ -89,6 +89,12 @@
 
 .agent-chat-launcher-button:hover {
   transform: translateY(-2px);
+}
+
+/* Room under the page so its last controls (pagination, form buttons) can scroll clear of
+   the agent launcher: launcher height (width x 3/2) plus its bottom offset. */
+.agent-launcher-clearance {
+  padding-bottom: calc(var(--max-launcher-width) * 1.5 + max(12px, env(safe-area-inset-bottom)) + 0.5rem);
 }
 
 .agent-chat-panel {
@@ -353,6 +359,31 @@ html[data-theme="black"] {
   --safety-pyramid-near-miss: #ffd9bf;
   --safety-pyramid-unsafe-condition: #85cf67;
   --safety-pyramid-unsafe-act: #b2e66f;
+  color-scheme: dark;
+}
+
+/* A light island inside the black theme, for surfaces that are always drawn light (the login card).
+   Restores the light tokens so the theme remaps above resolve to dark-on-white inside it. */
+html[data-theme="black"] .theme-light {
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #f8fafc;
+  --border: #cbd5e1;
+  --primary: #002663;
+  --primary-foreground: #f8fafc;
+  --danger: #b91c1c;
+  --success: #047857;
+  --info: #0369a1;
+  --warning: #b45309;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-subtle: #eef2ff;
+  --text-strong: #0f172a;
+  --text-default: #334155;
+  --text-muted: #64748b;
+  --brand-700: #002663;
+  color: var(--foreground);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -384,15 +415,19 @@ a {
 input,
 textarea,
 select {
-  outline: none;
   color: var(--text-strong);
   background-color: var(--surface);
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+/* In the base layer so component utilities (focus:ring-*, focus:outline-*) can still override it;
+   unlayered CSS would beat every Tailwind utility. */
+@layer base {
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
 }
 
 input::placeholder,
@@ -544,15 +579,17 @@ html[data-theme] .text-white {
   color: #f8fbff !important;
 }
 
-html[data-theme] .text-red-700 {
+/* Light tones for dark surfaces: the black theme only. In the normal theme these classes keep
+   their Tailwind colours, which pass AA on the bg-*-100 status chips. */
+html[data-theme="black"] .text-red-700 {
   color: color-mix(in srgb, var(--danger) 86%, white 14%) !important;
 }
 
-html[data-theme] .text-amber-700 {
+html[data-theme="black"] .text-amber-700 {
   color: #d7a92e !important;
 }
 
-html[data-theme] .text-rose-700 {
+html[data-theme="black"] .text-rose-700 {
   color: #fb7185 !important;
 }
 
@@ -582,8 +619,17 @@ html[data-theme="black"] .text-lime-700 {
 
 html[data-theme="black"] .text-orange-950,
 html[data-theme="black"] .text-orange-800,
-html[data-theme="black"] .text-orange-700 {
+html[data-theme="black"] .text-orange-700,
+html[data-theme="black"] .text-amber-800,
+html[data-theme="black"] .text-amber-950:not(.bg-amber-300, .bg-amber-400) {
   color: var(--warning) !important;
+}
+
+/* bg-amber-300/400 stay bright in the black theme, so their dark amber text stays as it is. */
+
+html[data-theme="black"] .text-blue-900,
+html[data-theme="black"] .text-blue-800 {
+  color: var(--info) !important;
 }
 
 html[data-theme="black"] .bg-emerald-50,
@@ -591,7 +637,8 @@ html[data-theme="black"] .bg-emerald-100 {
   background-color: var(--success-soft) !important;
 }
 
-html[data-theme="black"] .bg-sky-100 {
+html[data-theme="black"] .bg-sky-100,
+html[data-theme="black"] .bg-blue-50 {
   background-color: var(--info-soft) !important;
 }
 
@@ -642,10 +689,6 @@ html[data-theme] .bg-teal-700 {
   background-color: var(--brand-700) !important;
 }
 
-html[data-theme] .bg-teal-800 {
-  background-color: var(--brand-800) !important;
-}
-
 html[data-theme] .bg-slate-900 {
   background-color: var(--brand-800) !important;
 }
@@ -666,15 +709,67 @@ html[data-theme] .hover\:border-teal-300:hover {
   border-color: var(--brand-300) !important;
 }
 
-html[data-theme] .hover\:bg-teal-800:hover {
-  background-color: var(--brand-800) !important;
+/* Variants of the remapped classes. The base text classes above are !important, so without these a
+   hover or disabled colour never shows, and in the black theme a hover paints a light Tailwind fill
+   under light text. */
+html[data-theme] .hover\:bg-slate-50:hover,
+html[data-theme] .disabled\:bg-slate-50:disabled {
+  background-color: var(--surface-muted) !important;
+}
+
+html[data-theme] .disabled\:bg-slate-100:disabled {
+  background-color: var(--surface-subtle) !important;
+}
+
+html[data-theme] .hover\:bg-white:hover {
+  background-color: var(--surface) !important;
+}
+
+html[data-theme] .hover\:bg-teal-100:hover {
+  background-color: var(--brand-100) !important;
+}
+
+html[data-theme] .hover\:text-slate-950:hover,
+html[data-theme] .hover\:text-slate-900:hover {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme] .hover\:text-slate-800:hover,
+html[data-theme] .hover\:text-slate-700:hover,
+html[data-theme] .disabled\:text-slate-600:disabled {
+  color: var(--text-default) !important;
+}
+
+html[data-theme] .disabled\:text-slate-400:disabled {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme] .hover\:text-teal-700:hover {
+  color: var(--brand-700) !important;
+}
+
+html[data-theme] .hover\:text-teal-900:hover {
+  color: var(--brand-900) !important;
+}
+
+html[data-theme="black"] .hover\:bg-red-50:hover {
+  background-color: var(--danger-soft) !important;
+}
+
+html[data-theme="black"] .hover\:bg-amber-100:hover {
+  background-color: var(--warning-soft) !important;
+}
+
+html[data-theme="black"] .hover\:bg-sky-50:hover {
+  background-color: var(--info-soft) !important;
 }
 
 html[data-theme="black"] .shadow-sm {
   box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42) !important;
 }
 
-html[data-theme="black"] .bg-amber-50 {
+html[data-theme="black"] .bg-amber-50,
+html[data-theme="black"] .hover\:bg-amber-50:hover {
   background-color: rgba(180, 120, 20, 0.12) !important;
 }
 
@@ -746,14 +841,6 @@ html[data-theme="black"] .text-amber-900 {
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--text-muted);
-  }
-
-  .app-filter-bar {
-    border-radius: 1rem;
-    border: 1px solid color-mix(in srgb, var(--border) 88%, white 12%);
-    background: color-mix(in srgb, var(--surface) 96%, white 4%);
-    padding: 1rem;
-    box-shadow: 0 18px 44px rgba(5, 15, 55, 0.075);
   }
 
   .app-field {
@@ -928,7 +1015,7 @@ html[data-theme="black"] .text-amber-900 {
     align-items: center;
     justify-content: center;
     border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--kpi-color, var(--brand-700)) 13%, white 87%);
+    background: color-mix(in srgb, var(--kpi-color, var(--brand-700)) 13%, var(--surface) 87%);
     color: var(--kpi-color, var(--brand-700));
   }
 
@@ -981,37 +1068,16 @@ html[data-theme="black"] .text-amber-900 {
     transform: translateY(-1px);
   }
 
-  .app-sidebar {
-    border: 1px solid color-mix(in srgb, var(--border) 88%, white 12%);
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--surface) 97%, white 3%) 0%, var(--surface) 100%);
-    box-shadow: 0 20px 46px rgba(5, 15, 55, 0.08);
-  }
+  /* Touch screens (phones and tablets on the shop floor): 44px targets. */
+  @media (pointer: coarse) {
+    .app-icon-button {
+      height: 2.75rem;
+      width: 2.75rem;
+    }
 
-  .app-nav-link {
-    display: block;
-    border-radius: 0.875rem;
-    padding: 0.7rem 0.9rem;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--text-default);
-    transition:
-      background 160ms ease,
-      color 160ms ease,
-      border-color 160ms ease,
-      transform 160ms ease;
-  }
-
-  .app-nav-link:hover {
-    background: color-mix(in srgb, var(--surface-subtle) 74%, white 26%);
-    color: var(--brand-700);
-    transform: translateX(1px);
-  }
-
-  .app-nav-link--spotlight {
-    border: 1px solid color-mix(in srgb, #f8d58a 58%, var(--border) 42%);
-    background:
-      linear-gradient(180deg, rgba(248, 213, 138, 0.3) 0%, rgba(248, 213, 138, 0.14) 100%);
-    color: #8a5a00;
+    .app-toolbar,
+    .app-chip {
+      min-height: 2.75rem;
+    }
   }
 }

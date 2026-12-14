@@ -1,5 +1,6 @@
 import type { AppLocale } from "@/lib/i18n/routing";
-import { getUiDictionary, normalizeUiLocale, type UiDictionary } from "@/lib/ui-language";
+import { normalizeUiLocale } from "@/lib/ui-locale";
+import { getUiModuleNames, type UiModuleNames } from "@/lib/ui-module-names";
 
 export type OnboardingWelcomeCopy = {
   title: string;
@@ -394,7 +395,7 @@ const MODULE_KEYS = {
   admin: "admin",
   corporate: "corporate",
   settings: "settings",
-} as const satisfies Record<string, keyof UiDictionary["modules"]>;
+} as const satisfies Record<string, keyof UiModuleNames>;
 
 function format(template: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce(
@@ -418,7 +419,7 @@ export function getOnboardingStepCopy(locale: string | null | undefined, stepId:
   const moduleKey = MODULE_KEYS[moduleId];
   if (!moduleKey) return null;
 
-  const moduleTitle = getUiDictionary(normalizedLocale).modules[moduleKey];
+  const moduleTitle = getUiModuleNames(normalizedLocale)[moduleKey];
   return {
     title: moduleTitle,
     description: format(copy.moduleDescription, { module: moduleTitle }),

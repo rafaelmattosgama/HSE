@@ -12,10 +12,10 @@ const mocks = vi.hoisted(() => ({
   manager: vi.fn<(props: ComponentProps<typeof CorporatePlantManager>) => null>(() => null),
   kpis: vi.fn<(props: ComponentProps<typeof SafetyDashboardKpiGroups>) => null>(() => null),
   db: {
-    plant: { findUniqueOrThrow: vi.fn() }, area: { findMany: vi.fn() }, userPlantRole: { findFirst: vi.fn() },
+    plant: { findUnique: vi.fn() }, area: { findMany: vi.fn() }, userPlantRole: { findFirst: vi.fn() },
     systemParameter: { findFirst: vi.fn() },
     communication: { findMany: vi.fn(), aggregate: vi.fn() }, action: { findMany: vi.fn() },
-    sEWO: { findMany: vi.fn() }, plantMonthlyInput: { findMany: vi.fn(), aggregate: vi.fn() },
+    sEWO: { findMany: vi.fn() }, plantMonthlyInput: { findMany: vi.fn(), aggregate: vi.fn() }, safetyKpiHistory: { aggregate: vi.fn() },
     employeeDirectory: { findMany: vi.fn() }, $transaction: vi.fn(),
   },
 }));
@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: mocks.db }));
 vi.mock("@/lib/server-ui-language", () => ({ getServerUiLocale: async () => "pt" }));
 vi.mock("@/lib/services/competence-service", () => ({ CompetenceService: { getPlantAuthorizationCoverage: async () => null } }));
 vi.mock("@/lib/services/fire-equipment-service", () => ({ FireEquipmentService: { getPlantComplianceCoverage: async () => null } }));
+vi.mock("@/lib/safety-kpi-history/service", () => ({ SafetyKpiHistoryService: { getPlantYear: async () => null } }));
 vi.mock("@/lib/services/parameter-service", () => ({ getPlantSafetyDaysConfig: async () => ({}) }));
 vi.mock("@/lib/services/master-data-translation-service", () => ({ localizeMasterDataRows: async (_type: unknown, rows: unknown[]) => rows }));
 vi.mock("@/components/feature/safety-communication-pyramid", () => ({ SafetyCommunicationPyramid: mocks.pyramid }));
@@ -45,7 +46,7 @@ function communication(areaId: string | null, name: string, status = "VALID_OPEN
 beforeEach(() => {
   vi.clearAllMocks();
   setRole(RoleCode.N2_PLANT_MANAGER);
-  mocks.db.plant.findUniqueOrThrow.mockResolvedValue({ id: "plant-1", code: "pl01", name: "Plant", timezone: "Europe/Lisbon", defaultLanguage: "pt", createdAt: new Date("2020-01-01") });
+  mocks.db.plant.findUnique.mockResolvedValue({ id: "plant-1", code: "pl01", name: "Plant", timezone: "Europe/Lisbon", defaultLanguage: "pt", createdAt: new Date("2020-01-01") });
   mocks.db.area.findMany.mockResolvedValue([{ id: "a", code: "D1", name: "Production" }, { id: "b", code: "D2", name: "Quality" }, { id: "empty", code: "D3", name: "Empty" }]);
   mocks.db.userPlantRole.findFirst.mockResolvedValue({ departmentId: "a" });
   mocks.db.systemParameter.findFirst.mockResolvedValue(null);
@@ -59,6 +60,7 @@ beforeEach(() => {
   mocks.db.sEWO.findMany.mockResolvedValue(["a", "b"].map(areaId => ({ areaId, communication: null, analysisDate: new Date("2026-01-05"), templateData: null, causeSelections: [{ selected: true, isRootCause: true, causeItem: { label: `Cause ${areaId}` } }] })));
   mocks.db.plantMonthlyInput.findMany.mockResolvedValue([]);
   mocks.db.plantMonthlyInput.aggregate.mockResolvedValue({ _min: { year: null }, _max: { year: null } });
+  mocks.db.safetyKpiHistory.aggregate.mockResolvedValue({ _min: { year: null }, _max: { year: null } });
   mocks.db.employeeDirectory.findMany.mockResolvedValue(["A", "B"].map(name => ({ employeeNo: `Worker ${name}`, name: `Worker ${name}`, dept: name.toLowerCase() })));
   mocks.db.$transaction.mockImplementation((queries: Promise<unknown>[]) => Promise.all(queries));
 });

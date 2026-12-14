@@ -4,6 +4,8 @@ import { createElement } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SafetyCommunicationPyramid } from "@/components/feature/safety-communication-pyramid";
+import { pickLabels, SAFETY_PYRAMID_LABEL_KEYS } from "@/lib/dashboard-labels";
+import { getUiDictionary } from "@/lib/ui-language";
 
 const counts = {
   fatal: 0,
@@ -19,6 +21,7 @@ function renderPyramid() {
   return render(createElement(SafetyCommunicationPyramid, {
     title: "Safety Communication Pyramid",
     counts,
+    text: pickLabels(getUiDictionary("en").dashboard, SAFETY_PYRAMID_LABEL_KEYS),
     scopeLabel: "Valença - MAAP",
     periodLabel: "2026-01-01 - 2026-12-31",
   }));

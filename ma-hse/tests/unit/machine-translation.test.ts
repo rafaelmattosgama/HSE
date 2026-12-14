@@ -49,6 +49,12 @@ describe("MachineTranslationPanel", () => {
     expect(panel.querySelector("input, textarea")).toBeNull();
   });
 
+  it("titles the panel in the viewer's language", () => {
+    render(createElement(MachineTranslationPanel, { items: [{ label: "Opis", text: "Wyciek oleju" }], locale: "pl" }));
+    expect(screen.getByText("Tłumaczenie maszynowe")).toBeTruthy();
+    expect(screen.queryByText("Machine translation")).toBeNull();
+  });
+
   it("renders nothing without translated fields", () => {
     const { container } = render(createElement(MachineTranslationPanel, { items: [], locale: "pt" }));
     expect(container.innerHTML).toBe("");

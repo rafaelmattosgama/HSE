@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { RoleCode } from "@prisma/client";
 import { usePathname } from "next/navigation";
 import { ROLE_LABELS } from "@/lib/rbac/permissions";
 import { requiresUserDepartment } from "@/lib/rbac/user-management";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
 
 type ManagedUser = {
@@ -101,6 +102,9 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
   const [roleFilter, setRoleFilter] = useState<RoleCode | "ALL">("ALL");
   const [sortBy, setSortBy] = useState<SortOption>("created_desc");
   const [popup, setPopup] = useState<FeedbackPopup | null>(null);
+  const popupTitleId = useId();
+  const popupMessageId = useId();
+  const popupOkRef = useRef<HTMLButtonElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [rowActionId, setRowActionId] = useState<string | null>(null);
   const needsDepartment = Boolean(role && requiresUserDepartment(role));
@@ -320,10 +324,10 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
 
       {canCreate ? (
         <form onSubmit={submit} className="grid gap-3 rounded-lg border border-slate-200 p-4 md:grid-cols-2">
-          <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="email@company.com" required />
-          <input type="text" value={name} onChange={(event) => setName(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.users.fullName} required />
+          <input type="email" aria-label={labels.users.email} value={email} onChange={(event) => setEmail(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="email@company.com" required />
+          <input type="text" value={name} onChange={(event) => setName(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={labels.users.fullName} aria-label={labels.users.fullName} required />
 
-          <select value={language} onChange={(event) => setLanguage(event.target.value as (typeof LANGUAGE_OPTIONS)[number])} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+          <select aria-label={labels.users.language} value={language} onChange={(event) => setLanguage(event.target.value as (typeof LANGUAGE_OPTIONS)[number])} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
             {LANGUAGE_OPTIONS.map((entry) => (
               <option key={entry} value={entry}>
                 {entry.toUpperCase()}
@@ -361,7 +365,7 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
               {assignedPlant.name}
             </label>)}</div>
           </fieldset> : null}
-          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" placeholder={editingUserId ? labels.users.newPasswordPlaceholder : labels.users.passwordPlaceholder} />
+          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" placeholder={editingUserId ? labels.users.newPasswordPlaceholder : labels.users.passwordPlaceholder} aria-label={editingUserId ? labels.users.newPasswordPlaceholder : labels.users.passwordPlaceholder} />
           <p className="text-xs text-slate-500 md:col-span-2">
             {editingUserId ? labels.users.keepPasswordHelp : labels.users.generatedPasswordHelp}
           </p>
@@ -390,9 +394,9 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
 
       <div className="overflow-x-auto">
         <div className="mb-3 grid gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-5">
-          <input type="text" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" placeholder={labels.users.searchPlaceholder} />
+          <input type="text" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" placeholder={labels.users.searchPlaceholder} aria-label={labels.users.searchPlaceholder} />
 
-          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as RoleCode | "ALL")} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+          <select aria-label={labels.users.roleFilter} value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as RoleCode | "ALL")} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
             <option value="ALL">{labels.users.allRoles}</option>
             {roleFilterOptions.map((entry) => (
               <option key={entry} value={entry}>
@@ -401,13 +405,13 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
             ))}
           </select>
 
-          <select value={activeFilter} onChange={(event) => setActiveFilter(event.target.value as ActiveFilter)} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+          <select aria-label={labels.users.statusFilter} value={activeFilter} onChange={(event) => setActiveFilter(event.target.value as ActiveFilter)} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
             <option value="ALL">{labels.users.allStatus}</option>
             <option value="ACTIVE">{labels.users.activeStatus}</option>
             <option value="INACTIVE">{labels.users.inactiveStatus}</option>
           </select>
 
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+          <select aria-label={labels.users.sortBy} value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
             <option value="created_desc">{labels.users.sortCreatedDesc}</option>
             <option value="created_asc">{labels.users.sortCreatedAsc}</option>
             <option value="updated_desc">{labels.users.sortUpdatedDesc}</option>
@@ -464,19 +468,26 @@ export function UserManager({ users, allowedCreateRoles, manageableRoles, plantC
       </div>
 
       {popup ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl" data-onboarding={popup.tone === "success" ? "user-saved" : undefined}>
-            <h3 className={`text-base font-semibold ${popup.tone === "success" ? "text-emerald-700" : "text-red-700"}`}>
-              {popup.title}
-            </h3>
-            <p className="mt-2 text-sm text-slate-700">{popup.message}</p>
-            <div className="mt-5 flex justify-end">
-              <Button type="button" size="sm" onClick={() => setPopup(null)}>
-                OK
-              </Button>
-            </div>
+        <Dialog
+          role="alertdialog"
+          aria-labelledby={popupTitleId}
+          aria-describedby={popupMessageId}
+          onClose={() => setPopup(null)}
+          initialFocusRef={popupOkRef}
+          overlayClassName="z-50 bg-slate-900/40 p-4"
+          className="m-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl"
+          data-onboarding={popup.tone === "success" ? "user-saved" : undefined}
+        >
+          <h3 id={popupTitleId} className={`text-base font-semibold ${popup.tone === "success" ? "text-emerald-700" : "text-red-700"}`}>
+            {popup.title}
+          </h3>
+          <p id={popupMessageId} className="mt-2 text-sm text-slate-700">{popup.message}</p>
+          <div className="mt-5 flex justify-end">
+            <Button ref={popupOkRef} type="button" size="sm" onClick={() => setPopup(null)}>
+              OK
+            </Button>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </section>
   );

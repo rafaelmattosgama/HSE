@@ -1,3 +1,5 @@
+import { normalizeUiLocale, type UiLocale } from "@/lib/ui-locale";
+
 const pt = {
   eyebrow: "Dashboard de Segurança",
   title: "Importar KPI históricos",
@@ -18,6 +20,7 @@ const pt = {
   messages: "Mensagens",
   batchId: "ID do lote",
   openBatch: "Abrir detalhe auditável do lote",
+  existingRecords: "Registos existentes",
   skipExisting: "Ignorar existentes",
   replaceExisting: "Substituir existentes",
   importing: "A importar...",
@@ -46,13 +49,151 @@ const en: KpiImportUi = {
   messages: "Messages",
   batchId: "Batch ID",
   openBatch: "Open the auditable batch detail",
+  existingRecords: "Existing records",
   skipExisting: "Skip existing",
   replaceExisting: "Replace existing",
   importing: "Importing...",
   confirm: "Confirm import",
 };
 
+const it: KpiImportUi = {
+  eyebrow: "Dashboard Sicurezza",
+  title: "Importa KPI storici",
+  help: "Seleziona un file .xlsx fino a 10 MB con il foglio KPI_Import. La validazione crea un'anteprima verificabile e non modifica i KPI.",
+  file: "File Excel",
+  validating: "Validazione...",
+  preview: "Anteprima",
+  previewError: "Impossibile validare il file.",
+  commitError: "Impossibile completare l'importazione.",
+  result: (batchId: string, imported: number, skipped: number, errors: number) =>
+    `Lotto ${batchId}: ${imported} importati, ${skipped} saltati, ${errors} errori.`,
+  warnings: "Avvisi",
+  row: "Riga",
+  key: "Chiave",
+  status: "Stato",
+  frequency: "Frequenza",
+  gravity: "Gravità",
+  messages: "Messaggi",
+  batchId: "ID lotto",
+  openBatch: "Apri il dettaglio verificabile del lotto",
+  existingRecords: "Record esistenti",
+  skipExisting: "Salta i record esistenti",
+  replaceExisting: "Sostituisci i record esistenti",
+  importing: "Importazione...",
+  confirm: "Conferma importazione",
+};
+
+const pl: KpiImportUi = {
+  eyebrow: "Panel Bezpieczeństwa",
+  title: "Importuj historyczne KPI",
+  help: "Wybierz plik .xlsx do 10 MB z arkuszem KPI_Import. Walidacja tworzy podgląd z możliwością audytu i nie zmienia KPI.",
+  file: "Plik Excel",
+  validating: "Walidowanie...",
+  preview: "Podgląd",
+  previewError: "Nie udało się zwalidować pliku.",
+  commitError: "Nie udało się ukończyć importu.",
+  result: (batchId: string, imported: number, skipped: number, errors: number) =>
+    `Partia ${batchId}: zaimportowano ${imported}, pominięto ${skipped}, błędów: ${errors}.`,
+  warnings: "Ostrzeżenia",
+  row: "Wiersz",
+  key: "Klucz",
+  status: "Status",
+  frequency: "Częstość",
+  gravity: "Ciężkość",
+  messages: "Komunikaty",
+  batchId: "ID partii",
+  openBatch: "Otwórz szczegóły partii z możliwością audytu",
+  existingRecords: "Istniejące rekordy",
+  skipExisting: "Pomiń istniejące",
+  replaceExisting: "Zastąp istniejące",
+  importing: "Importowanie...",
+  confirm: "Potwierdź import",
+};
+
+const de: KpiImportUi = {
+  eyebrow: "Sicherheits-Dashboard",
+  title: "Historische KPIs importieren",
+  help: "Wählen Sie eine .xlsx-Datei mit bis zu 10 MB und dem Blatt KPI_Import aus. Die Validierung erstellt eine prüfbare Vorschau und ändert die KPIs nicht.",
+  file: "Excel-Datei",
+  validating: "Wird validiert…",
+  preview: "Vorschau",
+  previewError: "Die Datei konnte nicht validiert werden.",
+  commitError: "Der Import konnte nicht abgeschlossen werden.",
+  result: (batchId: string, imported: number, skipped: number, errors: number) =>
+    `Stapel ${batchId}: ${imported} importiert, ${skipped} übersprungen, ${errors} Fehler.`,
+  warnings: "Warnungen",
+  row: "Zeile",
+  key: "Schlüssel",
+  status: "Status",
+  frequency: "Häufigkeit",
+  gravity: "Schweregrad",
+  messages: "Meldungen",
+  batchId: "Stapel-ID",
+  openBatch: "Prüfbare Stapeldetails öffnen",
+  existingRecords: "Vorhandene Einträge",
+  skipExisting: "Vorhandene überspringen",
+  replaceExisting: "Vorhandene ersetzen",
+  importing: "Wird importiert…",
+  confirm: "Import bestätigen",
+};
+
+const ro: KpiImportUi = {
+  eyebrow: "Tablou de siguranță",
+  title: "Importă KPI-uri istorice",
+  help: "Selectează un fișier .xlsx de până la 10 MB cu foaia KPI_Import. Validarea creează o previzualizare auditabilă și nu modifică KPI-urile.",
+  file: "Fișier Excel",
+  validating: "Se validează...",
+  preview: "Previzualizare",
+  previewError: "Fișierul nu a putut fi validat.",
+  commitError: "Importul nu a putut fi finalizat.",
+  result: (batchId: string, imported: number, skipped: number, errors: number) =>
+    `Lot ${batchId}: ${imported} importate, ${skipped} omise, ${errors} erori.`,
+  warnings: "Avertismente",
+  row: "Rând",
+  key: "Cheie",
+  status: "Stare",
+  frequency: "Frecvență",
+  gravity: "Gravitate",
+  messages: "Mesaje",
+  batchId: "ID lot",
+  openBatch: "Deschide detaliile auditabile ale lotului",
+  existingRecords: "Înregistrări existente",
+  skipExisting: "Omite cele existente",
+  replaceExisting: "Înlocuiește cele existente",
+  importing: "Se importă...",
+  confirm: "Confirmă importul",
+};
+
+const fr: KpiImportUi = {
+  eyebrow: "Tableau de sécurité",
+  title: "Importer les KPI historiques",
+  help: "Sélectionnez un fichier .xlsx de 10 Mo maximum contenant la feuille KPI_Import. La validation crée un aperçu auditable et ne modifie pas les KPI.",
+  file: "Fichier Excel",
+  validating: "Validation en cours…",
+  preview: "Aperçu",
+  previewError: "Impossible de valider le fichier.",
+  commitError: "Impossible de terminer l'importation.",
+  result: (batchId: string, imported: number, skipped: number, errors: number) =>
+    `Lot ${batchId} : ${imported} importé(s), ${skipped} ignoré(s), ${errors} erreur(s).`,
+  warnings: "Avertissements",
+  row: "Ligne",
+  key: "Clé",
+  status: "Statut",
+  frequency: "Fréquence",
+  gravity: "Gravité",
+  messages: "Messages",
+  batchId: "ID du lot",
+  openBatch: "Ouvrir le détail auditable du lot",
+  existingRecords: "Enregistrements existants",
+  skipExisting: "Ignorer les existants",
+  replaceExisting: "Remplacer les existants",
+  importing: "Importation…",
+  confirm: "Confirmer l'importation",
+};
+
+const DICTIONARIES: Record<UiLocale, KpiImportUi> = { en, pt, it, pl, de, ro, fr };
+
 // Portuguese for "pt"; English for every other language.
 export function getKpiImportUi(locale: string): KpiImportUi {
-  return locale === "pt" ? pt : en;
+  return DICTIONARIES[normalizeUiLocale(locale)];
 }

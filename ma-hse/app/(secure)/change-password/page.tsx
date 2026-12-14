@@ -1,11 +1,13 @@
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "@/components/feature/change-password-form";
 import { LogoutButton } from "@/components/layout/logout-button";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = pageMetadata((ui) => ui.shell.changePasswordTitle);
 
 export default async function ChangePasswordPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) {
     redirect("/login");
   }
@@ -17,7 +19,7 @@ export default async function ChangePasswordPage() {
   return (
     <main className="mx-auto w-full max-w-xl px-6 py-10">
       <div className="mb-6 flex justify-end">
-        <LogoutButton label="Logout" />
+        <LogoutButton />
       </div>
       <ChangePasswordForm />
     </main>

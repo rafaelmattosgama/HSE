@@ -3,6 +3,14 @@ import Image from "next/image";
 export type MaxMascotStatus = "idle" | "greeting" | "thinking" | "speaking" | "error";
 export type MaxMascotSize = "launcher" | "header" | "avatar";
 
+// Largest rendered width per size (globals.css: --max-launcher-width tops out at 88px; header and
+// avatar are fixed), so the image optimiser serves a file near that width rather than 1080/2048px.
+const MASCOT_SIZES: Record<MaxMascotSize, string> = {
+  launcher: "88px",
+  header: "40px",
+  avatar: "22px",
+};
+
 export function MaxMascot({
   status = "idle",
   size = "launcher",
@@ -22,7 +30,7 @@ export function MaxMascot({
         alt=""
         width={1024}
         height={1536}
-        preload={size === "launcher"}
+        sizes={MASCOT_SIZES[size]}
         draggable={false}
         className="max-mascot__image"
       />

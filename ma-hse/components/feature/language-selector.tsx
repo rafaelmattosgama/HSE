@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { DASHBOARD_LANGUAGES } from "@/lib/ui-language";
+import { DASHBOARD_LANGUAGES } from "@/lib/ui-locale";
 
 export function LanguageSelector({
   currentLocale,

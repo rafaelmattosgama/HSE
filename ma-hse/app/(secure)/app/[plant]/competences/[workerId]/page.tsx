@@ -2,9 +2,13 @@ import { RoleCode } from "@prisma/client";
 import { notFound } from "next/navigation";
 import { CompetenceWorkerProfile } from "@/components/feature/competence-worker-profile";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCode } from "@/lib/plant-by-code";
 import { requirePlantAccess } from "@/lib/rbac/guards";
 import { getServerUiDictionary, getServerUiLocale } from "@/lib/server-ui-language";
 import { CompetenceService } from "@/lib/services/competence-service";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("competences");
 
 const VIEW_ROLES: RoleCode[] = [
   RoleCode.N0_ADMIN,
@@ -27,7 +31,7 @@ export default async function CompetenceWorkerProfilePage({
   const { session } = auth;
   const role = "role" in auth ? auth.role : RoleCode.N5_OPERATOR;
 
-  const plantRow = await prisma.plant.findUnique({ where: { code: plant } });
+  const plantRow = await getPlantByCode(plant);
   if (!plantRow) notFound();
 
   const ui = await getServerUiDictionary({
@@ -61,6 +65,8 @@ export default async function CompetenceWorkerProfilePage({
       viewerRole={role}
       profile={profile}
       owners={ownerOptions}
+      locale={uiLocale}
+      timeZone={plantRow.timezone}
     />
   );
 }

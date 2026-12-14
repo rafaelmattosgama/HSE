@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { RoleCode } from "@prisma/client";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import {
   GLOBAL_MODULE_TOGGLES_PARAMETER_KEY,
   MODULE_TOGGLES_PARAMETER_KEY,
@@ -12,6 +11,8 @@ import {
 import { AGGREGATE_PLANT_MODULES, ALL_PLANTS_SCOPE, isAllPlantsScope } from "@/lib/plant-scope";
 import { PlantNav } from "@/components/layout/plant-nav";
 import { PlantSwitcher } from "@/components/layout/plant-switcher";
+import { SidebarDisclosure } from "@/components/layout/sidebar-disclosure";
+import { MAIN_CONTENT_ID } from "@/components/layout/skip-link";
 import { DashboardWidth } from "@/components/layout/dashboard-width";
 import { InternalAgentChat } from "@/components/feature/internal-agent-chat";
 import { RepeatabilityAlertModal } from "@/components/feature/repeatability-alert-modal";
@@ -22,6 +23,7 @@ import { shouldShowInternalAgentChat } from "@/lib/agent/ui-access";
 import { normalizeInternalAgentLocale } from "@/lib/agent/i18n";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCode } from "@/lib/plant-by-code";
 import { getServerUiDictionary } from "@/lib/server-ui-language";
 import { SAFETY_DASHBOARD_VIEW_ROLES } from "@/lib/rbac/dashboard";
 import { INCIDENT_KNOWLEDGE_READ_ROLES } from "@/lib/incident-knowledge-access";
@@ -55,7 +57,7 @@ export default async function PlantLayout({
   children: React.ReactNode;
   params: Promise<{ plant: string }>;
 }) {
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) redirect("/login");
 
   const { plant } = await params;
@@ -108,17 +110,16 @@ export default async function PlantLayout({
   // Must mirror notifications/fire-equipment/route.ts's VIEW_ROLES exactly —
   // same reasoning as hasCompetenceUrgentAlerts just above.
   const hasFireEquipmentUrgentAlerts = hasCompetenceUrgentAlerts;
-  const [plantRecord, globalModuleParameter] = await Promise.all([
+  // The plant row comes from the per-request cache the page also reads; its module toggles are
+  // fetched alongside by plant code so neither query waits for the other.
+  const [plantRecord, plantModuleParameter, globalModuleParameter] = await Promise.all([
+    isAllPlants ? Promise.resolve(null) : getPlantByCode(plant),
     isAllPlants
       ? Promise.resolve(null)
-      : prisma.plant.findUnique({
-          where: { code: plant },
-          include: {
-            systemParameters: {
-              where: {
-                key: MODULE_TOGGLES_PARAMETER_KEY,
-              },
-            },
+      : prisma.systemParameter.findFirst({
+          where: {
+            key: MODULE_TOGGLES_PARAMETER_KEY,
+            plant: { code: plant },
           },
         }),
     prisma.systemParameter.findFirst({
@@ -199,7 +200,7 @@ export default async function PlantLayout({
     : [];
   const moduleToggles = resolveModuleToggles(
     globalModuleParameter?.valueJson,
-    plantRecord?.systemParameters[0]?.valueJson,
+    plantModuleParameter?.valueJson,
   );
   const roleModules = await getUserRoleModules(plant, session.user.plantRoles);
   if (roleModules) Object.assign(moduleToggles, roleModules);
@@ -240,6 +241,12 @@ export default async function PlantLayout({
             : []),
         ]
       : [];
+  const currentPlantEntry = accessiblePlants.find((entry) => entry.code === plant);
+  const sidebarSummary = isAllPlants
+    ? ui.shell.allPlants
+    : currentPlantEntry
+      ? `${currentPlantEntry.code.toUpperCase()} - ${currentPlantEntry.name}`
+      : plant.toUpperCase();
   const showInternalAgentChat = shouldShowInternalAgentChat({
     agentEnabled: env.AGENT_ENABLED,
     isAllPlants,
@@ -249,16 +256,19 @@ export default async function PlantLayout({
   return (
     <>
       <DashboardWidth className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-6 py-6 md:grid-cols-[240px_minmax(0,1fr)]">
-        <aside data-onboarding="sidebar" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:sticky md:top-6 md:max-h-[calc(100vh-48px)] md:self-start md:overflow-y-auto">
-          <PlantSwitcher
-            currentPlant={isAllPlants ? ALL_PLANTS_SCOPE : plant}
-            plants={accessiblePlants.map((entry) => ({ code: entry.code, name: entry.name }))}
-            allowAllPlants={accessiblePlants.length > 1}
-          />
-          <PlantNav items={visibleItems} utilityItems={utilityItems} />
+        <aside data-onboarding="sidebar" className="rounded-2xl border border-slate-200 bg-white px-4 py-2 shadow-sm md:sticky md:top-6 md:max-h-[calc(100vh-48px)] md:self-start md:overflow-y-auto md:p-4">
+          <SidebarDisclosure label={ui.shell.menu} summary={sidebarSummary}>
+            <PlantSwitcher
+              currentPlant={isAllPlants ? ALL_PLANTS_SCOPE : plant}
+              plants={accessiblePlants.map((entry) => ({ code: entry.code, name: entry.name }))}
+              allowAllPlants={accessiblePlants.length > 1}
+              labels={ui.shell}
+            />
+            <PlantNav items={visibleItems} utilityItems={utilityItems} />
+          </SidebarDisclosure>
         </aside>
 
-        <section className="min-w-0 space-y-5">
+        <main id={MAIN_CONTENT_ID} className={`min-w-0 space-y-5${showInternalAgentChat ? " agent-launcher-clearance" : ""}`}>
           {plantRole === RoleCode.N1_CORPORATE || plantRole === RoleCode.N0_ADMIN ? (
             <Link
               href="/app/corporate"
@@ -269,13 +279,12 @@ export default async function PlantLayout({
             </Link>
           ) : null}
           {children}
-        </section>
+        </main>
       </DashboardWidth>
 
       {!isAllPlants ? (
         <RepeatabilityAlertModal
           plantCode={plant}
-          title="Alerts"
           acknowledgeWithProfileAlerts={plantRole === RoleCode.N3_SAFETY || plantRole === RoleCode.N4_SUPERVISOR}
           alerts={unreadAlerts.map((alert) => ({
             id: alert.id,

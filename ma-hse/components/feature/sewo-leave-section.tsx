@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { parseApiResponse } from "@/lib/client-api";
 import type { SewoLeaveCopy } from "@/lib/sewo-ui";
 import type { SewoLeaveSummary } from "@/lib/services/sewo-service";
@@ -89,7 +90,7 @@ export function SewoLeaveSection({
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold text-slate-900">{copy.title}</h3>
         {saved.leaveOngoing ? (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{copy.ongoing}</span>
+          <StatusBadge tone="warning" className="px-2 py-0.5">{copy.ongoing}</StatusBadge>
         ) : null}
       </div>
 
@@ -146,8 +147,8 @@ export function SewoLeaveSection({
           <Button type="button" variant="secondary" onClick={() => void save()} disabled={saving}>
             {copy.save}
           </Button>
-          {message ? <span className="text-sm text-emerald-700">{message}</span> : null}
-          {error ? <span className="text-sm text-red-700">{error}</span> : null}
+          {message ? <span role="status" className="text-sm text-emerald-700">{message}</span> : null}
+          {error ? <span role="alert" className="text-sm text-red-700">{error}</span> : null}
         </div>
       ) : null}
     </section>

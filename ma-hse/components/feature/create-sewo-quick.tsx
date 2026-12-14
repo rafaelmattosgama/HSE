@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { ActionCategory, ActionPriority, SEWOStatus } from "@prisma/client";
 import { ArrowRightCircle, ChevronDown, ChevronUp, FileImage, Link2Off, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { BodyZonePicker } from "@/components/feature/body-zone-picker";
 import { SewoLeaveSection, type SewoLeaveValues } from "@/components/feature/sewo-leave-section";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { SearchableEmployeeSelect } from "@/components/ui/searchable-employee-select";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { parseApiResponse, requireApiResponse, uploadAttachment } from "@/lib/client-api";
@@ -18,13 +19,16 @@ import {
   createEmptySifPsifDecision,
   getActivePsifExposureKey,
   getSifPsifResult,
+  getSifPsifResultLabel,
   getVisibleSifPsifExposureKeys,
   type SifPsifDecision,
   type SifPsifExposureKey,
-  type SifPsifResult,
   type YesNoAnswer,
 } from "@/lib/sewo-sif-psif";
+import { SifPsifBadge } from "@/components/feature/sif-psif-badge";
+import { formatDateTime } from "@/lib/format";
 import { getSewoLeaveCopy, type RootCauseGroup, type SewoUi } from "@/lib/sewo-ui";
+import { getMissingCodeLabel } from "@/lib/record-code-ui";
 
 type Option = {
   id: string;
@@ -325,19 +329,6 @@ function normalizeActionPlans(value: unknown) {
   return rows.length ? rows : [createActionPlanRow()];
 }
 
-function getSifPsifResultLabel(result: SifPsifResult, ui: SewoUi) {
-  if (result === "SIF") return ui.sifResult;
-  if (result === "PSIF") return ui.psifResult;
-  if (result === "NO_PSIF") return ui.noPsifResult;
-  return ui.pendingResult;
-}
-
-function getSifPsifResultClassName(result: SifPsifResult) {
-  if (result === "SIF") return "border-red-200 bg-red-600 text-white";
-  if (result === "PSIF") return "border-amber-200 bg-amber-400 text-amber-950";
-  if (result === "NO_PSIF") return "border-slate-200 bg-slate-100 text-slate-700";
-  return "border-slate-200 bg-white text-slate-500";
-}
 
 function YesNoToggle({
   value,
@@ -358,7 +349,7 @@ function YesNoToggle({
             type="button"
             onClick={() => onChange(option)}
             className={`min-w-16 rounded-md px-3 py-1.5 text-sm font-semibold transition ${
-              selected ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"
+              selected ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-slate-700 hover:bg-slate-100"
             }`}
           >
             {option === "YES" ? ui.yes : ui.no}
@@ -382,6 +373,7 @@ export function CreateSewoQuick({
   actionOwners,
   ui,
   rootCauseGroups,
+  timeZone,
 }: {
   initialSewo?: SewoInitialData;
   causeCatalogVersionId?: string;
@@ -395,11 +387,17 @@ export function CreateSewoQuick({
   actionOwners: Option[];
   ui: SewoUi;
   rootCauseGroups: RootCauseGroup[];
+  /** The plant's time zone (Plant.timezone). */
+  timeZone: string;
 }) {
   const pathname = usePathname();
   const plant = pathname.split("/")[2];
   const isEditing = Boolean(initialSewo);
   const monthKeys = useMemo(() => Array.from(new Set(communications.map((communication) => communication.monthKey))), [communications]);
+  const fieldIdPrefix = useId();
+  const monthSelectId = `${fieldIdPrefix}-month`;
+  const evidenceTitleId = `${fieldIdPrefix}-evidence-title`;
+  const evidenceHelpId = `${fieldIdPrefix}-evidence-help`;
   const [selectedMonthKey, setSelectedMonthKey] = useState(monthKeys[0] ?? "");
   const [communicationId, setCommunicationId] = useState(initialSewo?.communicationId ?? "");
   const [skipCommunicationSelection, setSkipCommunicationSelection] = useState(Boolean(initialSewo && !initialSewo.communicationId));
@@ -495,9 +493,9 @@ export function CreateSewoQuick({
     : "border-emerald-200 bg-emerald-50 text-emerald-700";
   const n1FeedbackCommentClassName = isRejectedSewo ? "border-rose-100" : "border-emerald-100";
   const associatedCommunicationSummary = selectedCommunication
-    ? `${selectedCommunication.codigoCompleto ?? selectedCommunication.codigoAbreviado ?? "Requires code update"} | ${selectedCommunication.eventDate} | ${selectedCommunication.typeLabel} | ${selectedCommunication.locationLabel}`
+    ? `${selectedCommunication.codigoCompleto ?? selectedCommunication.codigoAbreviado ?? getMissingCodeLabel(ui.locale)} | ${selectedCommunication.eventDate} | ${selectedCommunication.typeLabel} | ${selectedCommunication.locationLabel}`
     : communicationId
-      ? "Requires code update"
+      ? getMissingCodeLabel(ui.locale)
       : ui.manualWithoutCommunication;
   const associatedCommunicationHref = communicationId ? `/app/${plant}/communications/${communicationId}` : null;
   const showAssociatedCommunicationSummary = Boolean(selectedCommunication || skipCommunicationSelection || initialSewo);
@@ -1006,7 +1004,7 @@ export function CreateSewoQuick({
             ) : null}
             {initialSewo?.approvedAt ? (
               <p className="text-sm text-slate-700">
-                <span className="font-semibold text-slate-900">{ui.reviewedAt}:</span> {new Date(initialSewo.approvedAt).toLocaleString()}
+                <span className="font-semibold text-slate-900">{ui.reviewedAt}:</span> {formatDateTime(initialSewo.approvedAt, { locale: ui.locale, timeZone })}
               </p>
             ) : null}
           </div>
@@ -1030,6 +1028,7 @@ export function CreateSewoQuick({
             rows={3}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={ui.statusChangeReason}
+            aria-label={ui.statusChangeReason}
             disabled={changingStatus}
           />
           <div className="flex flex-wrap gap-3">
@@ -1056,6 +1055,7 @@ export function CreateSewoQuick({
             rows={3}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={ui.statusChangeReason}
+            aria-label={ui.statusChangeReason}
             disabled={changingStatus}
           />
           <div className="flex flex-wrap gap-3">
@@ -1131,10 +1131,11 @@ export function CreateSewoQuick({
 
             {monthKeys.length > 1 ? (
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <label htmlFor={monthSelectId} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {ui.month}
                 </label>
                 <select
+                  id={monthSelectId}
                   value={selectedMonthKey}
                   onChange={(event) => setSelectedMonthKey(event.target.value)}
                   className="min-w-[220px] rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
@@ -1180,7 +1181,7 @@ export function CreateSewoQuick({
                       <span className="text-sm font-medium text-slate-700">{communication.eventDate}</span>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold text-slate-900">
-                          {communication.codigoCompleto ?? communication.codigoAbreviado ?? "Requires code update"}
+                          {communication.codigoCompleto ?? communication.codigoAbreviado ?? getMissingCodeLabel(ui.locale)}
                         </span>
                         <span className="block truncate text-xs font-medium text-slate-600">{communication.typeLabel}</span>
                         <span className="block truncate text-xs text-slate-500">{communication.locationLabel}</span>
@@ -1236,12 +1237,12 @@ export function CreateSewoQuick({
               <p className="font-semibold text-slate-900">{ui.selectedCommunication}</p>
               {selectedCommunication ? (
                 <>
-                  <p className="mt-1">{selectedCommunication.codigoCompleto ?? selectedCommunication.codigoAbreviado ?? "Requires code update"}</p>
+                  <p className="mt-1">{selectedCommunication.codigoCompleto ?? selectedCommunication.codigoAbreviado ?? getMissingCodeLabel(ui.locale)}</p>
                   <p>{selectedCommunication.eventDate} | {selectedCommunication.typeLabel}</p>
                   <p>{selectedCommunication.locationLabel}</p>
                 </>
               ) : communicationId ? (
-                <p className="mt-1">Requires code update</p>
+                <p className="mt-1">{getMissingCodeLabel(ui.locale)}</p>
               ) : (
                 <p className="mt-1">{ui.manualWithoutCommunication}</p>
               )}
@@ -1291,6 +1292,7 @@ export function CreateSewoQuick({
                     value={involvedWorkerId}
                     onChange={setInvolvedWorkerId}
                     searchPlaceholder={ui.searchWorker}
+                    label={ui.involvedPerson}
                     requiredMessage={ui.workerSelectionRequired}
                     noResultsMessage={ui.noWorkersFound}
                     options={workers.map((worker) => ({
@@ -1340,10 +1342,12 @@ export function CreateSewoQuick({
 
           <section className="rounded-2xl border border-dashed border-teal-300 bg-teal-50 p-4">
             <div className="flex flex-col gap-1">
-              <h4 className="text-sm font-semibold uppercase tracking-wide text-teal-900">{ui.evidenceUpload}</h4>
-              <p className="text-sm text-slate-700">{ui.evidenceUploadDescription}</p>
+              <h4 id={evidenceTitleId} className="text-sm font-semibold uppercase tracking-wide text-teal-900">{ui.evidenceUpload}</h4>
+              <p id={evidenceHelpId} className="text-sm text-slate-700">{ui.evidenceUploadDescription}</p>
             </div>
             <input
+              aria-labelledby={evidenceTitleId}
+              aria-describedby={evidenceHelpId}
               type="file"
               accept="image/*"
               multiple
@@ -1541,9 +1545,9 @@ export function CreateSewoQuick({
                   buttonLabel={ui.sifPsifInformationButtonLabel}
                 />
               </div>
-              <span className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wide ${getSifPsifResultClassName(sifPsifResult)}`}>
+              <SifPsifBadge result={sifPsifResult}>
                 {ui.sifPsifResult}: {getSifPsifResultLabel(sifPsifResult, ui)}
-              </span>
+              </SifPsifBadge>
             </div>
 
             <div className="grid gap-3 lg:grid-cols-[180px_minmax(0,1fr)_160px] lg:items-center">
@@ -1713,7 +1717,7 @@ export function CreateSewoQuick({
                     {initialSewo ? ui.linkedActions : ui.openActionsFromCommunication}
                   </h4>
                 </div>
-                {actionsMessage ? <p className="text-sm text-slate-700">{actionsMessage}</p> : null}
+                {actionsMessage ? <FormMessage className="text-sm text-slate-700">{actionsMessage}</FormMessage> : null}
               </div>
               <div className="space-y-3">
                 {editableCommunicationActions.length ? editableCommunicationActions.map((action) => (
@@ -1853,7 +1857,7 @@ export function CreateSewoQuick({
                     ? ui.resubmitSewo
                     : ui.saveChanges}
             </Button>
-            {message ? <p className="text-sm text-slate-700">{message}</p> : null}
+            {message ? <FormMessage className="text-sm text-slate-700">{message}</FormMessage> : null}
           </div>
         </>
       ) : null}

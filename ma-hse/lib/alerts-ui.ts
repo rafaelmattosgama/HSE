@@ -1,3 +1,5 @@
+import { normalizeUiLocale, type UiLocale } from "@/lib/ui-locale";
+
 const pt = {
   dateLocale: "pt-PT",
   title: (scope: string) => `Alertas ${scope}`.trim(),
@@ -46,7 +48,124 @@ const en: AlertsUi = {
   buttonLabel: (scope: string, unread: number) => `Alerts ${scope}${unread > 0 ? `, ${unread} unread` : ""}`,
 };
 
+const it: AlertsUi = {
+  dateLocale: "it-IT",
+  title: (scope: string) => `Avvisi ${scope}`.trim(),
+  unreadCount: (count: number) => `${count} non letti`,
+  noUnread: "Nessun avviso non letto",
+  markRead: "Segna come letto",
+  markUnread: "Segna come non letto",
+  updating: "Aggiornamento...",
+  selectAll: "Seleziona tutti gli avvisi",
+  all: "Tutti",
+  date: "Data dell'avviso",
+  text: "Testo dell'avviso",
+  status: "Stato",
+  selectAlert: (date: string) => `Seleziona l'avviso ${date}`,
+  unread: "Non letto",
+  read: "Letto",
+  noAlerts: "Nessun avviso ricevuto.",
+  updated: (count: number) => `${count} avviso/i aggiornato/i.`,
+  updateError: "Impossibile aggiornare gli avvisi",
+  backHome: "Torna alla schermata principale",
+  buttonLabel: (scope: string, unread: number) => `Avvisi ${scope}${unread > 0 ? `, ${unread} non letti` : ""}`,
+};
+
+const pl: AlertsUi = {
+  dateLocale: "pl-PL",
+  title: (scope: string) => `Alerty ${scope}`.trim(),
+  unreadCount: (count: number) => `${count} nieprzeczytanych`,
+  noUnread: "Brak nieprzeczytanych alertów",
+  markRead: "Oznacz jako przeczytane",
+  markUnread: "Oznacz jako nieprzeczytane",
+  updating: "Aktualizowanie...",
+  selectAll: "Zaznacz wszystkie alerty",
+  all: "Wszystkie",
+  date: "Data alertu",
+  text: "Treść alertu",
+  status: "Status",
+  selectAlert: (date: string) => `Zaznacz alert ${date}`,
+  unread: "Nieprzeczytane",
+  read: "Przeczytane",
+  noAlerts: "Nie otrzymano alertów.",
+  updated: (count: number) => `Zaktualizowano alertów: ${count}.`,
+  updateError: "Nie udało się zaktualizować alertów",
+  backHome: "Wróć do ekranu głównego",
+  buttonLabel: (scope: string, unread: number) => `Alerty ${scope}${unread > 0 ? `, nieprzeczytanych: ${unread}` : ""}`,
+};
+
+const de: AlertsUi = {
+  dateLocale: "de-DE",
+  title: (scope: string) => `Benachrichtigungen ${scope}`.trim(),
+  unreadCount: (count: number) => `${count} ungelesen`,
+  noUnread: "Keine ungelesenen Benachrichtigungen",
+  markRead: "Als gelesen markieren",
+  markUnread: "Als ungelesen markieren",
+  updating: "Wird aktualisiert…",
+  selectAll: "Alle Benachrichtigungen auswählen",
+  all: "Alle",
+  date: "Datum der Benachrichtigung",
+  text: "Text der Benachrichtigung",
+  status: "Status",
+  selectAlert: (date: string) => `Benachrichtigung ${date} auswählen`,
+  unread: "Ungelesen",
+  read: "Gelesen",
+  noAlerts: "Keine Benachrichtigungen erhalten.",
+  updated: (count: number) => `${count} Benachrichtigung(en) aktualisiert.`,
+  updateError: "Die Benachrichtigungen konnten nicht aktualisiert werden",
+  backHome: "Zurück zum Hauptbildschirm",
+  buttonLabel: (scope: string, unread: number) => `Benachrichtigungen ${scope}${unread > 0 ? `, ${unread} ungelesen` : ""}`,
+};
+
+const ro: AlertsUi = {
+  dateLocale: "ro-RO",
+  title: (scope: string) => `Alerte ${scope}`.trim(),
+  unreadCount: (count: number) => `${count} necitite`,
+  noUnread: "Nicio alertă necitită",
+  markRead: "Marchează ca citită",
+  markUnread: "Marchează ca necitită",
+  updating: "Se actualizează...",
+  selectAll: "Selectează toate alertele",
+  all: "Toate",
+  date: "Data alertei",
+  text: "Textul alertei",
+  status: "Stare",
+  selectAlert: (date: string) => `Selectează alerta ${date}`,
+  unread: "Necitită",
+  read: "Citită",
+  noAlerts: "Nu au fost primite alerte.",
+  updated: (count: number) => `${count} alertă(e) actualizate.`,
+  updateError: "Alertele nu au putut fi actualizate",
+  backHome: "Înapoi la ecranul principal",
+  buttonLabel: (scope: string, unread: number) => `Alerte ${scope}${unread > 0 ? `, ${unread} necitite` : ""}`,
+};
+
+const fr: AlertsUi = {
+  dateLocale: "fr-FR",
+  title: (scope: string) => `Alertes ${scope}`.trim(),
+  unreadCount: (count: number) => `${count} non lue(s)`,
+  noUnread: "Aucune alerte non lue",
+  markRead: "Marquer comme lue",
+  markUnread: "Marquer comme non lue",
+  updating: "Mise à jour…",
+  selectAll: "Sélectionner toutes les alertes",
+  all: "Toutes",
+  date: "Date de l'alerte",
+  text: "Texte de l'alerte",
+  status: "Statut",
+  selectAlert: (date: string) => `Sélectionner l'alerte ${date}`,
+  unread: "Non lue",
+  read: "Lue",
+  noAlerts: "Aucune alerte reçue.",
+  updated: (count: number) => `${count} alerte(s) mise(s) à jour.`,
+  updateError: "Impossible de mettre à jour les alertes",
+  backHome: "Retour à l'écran principal",
+  buttonLabel: (scope: string, unread: number) => `Alertes ${scope}${unread > 0 ? `, ${unread} non lue(s)` : ""}`,
+};
+
+const DICTIONARIES: Record<UiLocale, AlertsUi> = { en, pt, it, pl, de, ro, fr };
+
 // Portuguese for "pt"; English for every other language.
 export function getAlertsUi(locale: string): AlertsUi {
-  return locale === "pt" ? pt : en;
+  return DICTIONARIES[normalizeUiLocale(locale)];
 }

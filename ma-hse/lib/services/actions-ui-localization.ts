@@ -1,5 +1,6 @@
 import { BASE_ACTIONS_UI, type ActionsUi } from "@/lib/actions-ui";
-import { translateForViewer } from "@/lib/services/viewer-translation-service";
+import { ACTIONS_UI_TRANSLATIONS } from "@/lib/services/actions-ui-translations";
+import { normalizeUiLocale } from "@/lib/ui-locale";
 
 type PartialDeep<T> = {
   [Key in keyof T]?: T[Key] extends Record<string, unknown> ? PartialDeep<T[Key]> : T[Key];
@@ -29,6 +30,8 @@ const PT_ACTIONS_UI: PartialDeep<ActionsUi> = {
     exportExcel: "Exportar Excel",
     exportPdf: "Exportar PDF",
     exporting: "A exportar...",
+    plant: "Planta",
+    exportNeedsPlant: "A exportação fica disponível depois de selecionar uma única planta.",
     select: "Selecionar",
     action: "Acao",
     source: "Origem",
@@ -79,7 +82,7 @@ const PT_ACTIONS_UI: PartialDeep<ActionsUi> = {
     fieldClosedBy: "Fechada por",
     fieldReopenedAt: "Reaberta em",
     fieldReopenedBy: "Reaberta por",
-    description: "Action",
+    description: "Ação",
     linkedRecordDescription: "Descrição de comunicação",
     linkedRecords: "Registos associados",
     manualOrigin: "Origem manual",
@@ -171,55 +174,6 @@ function mergeWithFallback<T>(fallback: T, selected: unknown): T {
   return result as T;
 }
 
-type PathSegment = string | number;
-type StringEntry = { path: PathSegment[]; value: string };
-
-function collectStringEntries(value: unknown, path: PathSegment[] = [], entries: StringEntry[] = []) {
-  if (typeof value === "string") {
-    entries.push({ path, value });
-    return entries;
-  }
-
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => collectStringEntries(item, [...path, index], entries));
-    return entries;
-  }
-
-  if (isRecord(value)) {
-    for (const [key, nestedValue] of Object.entries(value)) {
-      collectStringEntries(nestedValue, [...path, key], entries);
-    }
-  }
-
-  return entries;
-}
-
-function setNestedString(target: unknown, path: PathSegment[], nextValue: string) {
-  let cursor = target as Record<string | number, unknown>;
-
-  for (let index = 0; index < path.length - 1; index += 1) {
-    cursor = cursor[path[index]] as Record<string | number, unknown>;
-  }
-
-  cursor[path[path.length - 1]] = nextValue;
-}
-
-async function translateStructured<T>(locale: string, base: T): Promise<T> {
-  if (locale === "en") {
-    return JSON.parse(JSON.stringify(base)) as T;
-  }
-
-  const translated = JSON.parse(JSON.stringify(base)) as T;
-  const entries = collectStringEntries(base);
-  const translations = await translateForViewer(locale, entries.map((entry) => entry.value));
-
-  entries.forEach((entry, index) => {
-    setNestedString(translated, entry.path, translations[index] ?? entry.value);
-  });
-
-  return translated;
-}
-
 export async function getLocalizedActionsUi(locale: string): Promise<ActionsUi> {
   if (locale === "pt") {
     return mergeWithFallback(BASE_ACTIONS_UI, PT_ACTIONS_UI);
@@ -229,5 +183,5 @@ export async function getLocalizedActionsUi(locale: string): Promise<ActionsUi> 
     return BASE_ACTIONS_UI;
   }
 
-  return translateStructured(locale, BASE_ACTIONS_UI) as Promise<ActionsUi>;
+  return ACTIONS_UI_TRANSLATIONS[normalizeUiLocale(locale)] ?? BASE_ACTIONS_UI;
 }

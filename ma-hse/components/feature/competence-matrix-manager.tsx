@@ -20,6 +20,9 @@ import type { CompetenceActionOwnerOption } from "@/components/feature/create-co
 import { AppHero, AppPanel } from "@/components/ui/app-surface";
 import { CompetenceIndicators } from "@/components/feature/competence-indicators";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { STATUS_TONE_CLASS, type StatusTone } from "@/lib/status-tone";
+import { FormMessage } from "@/components/ui/form-message";
 import { formatCompetenceCellText } from "@/lib/competence-cell-text";
 import type { CompetenceMatrixView } from "@/lib/services/competence-service";
 import type { CompetencesUiDictionary } from "@/lib/ui-language";
@@ -49,16 +52,16 @@ export type StateKey = keyof Pick<
   | "stateNotApplicable"
 >;
 
-export const STATE_META: Record<string, { icon: typeof CheckCircle2; badgeClass: string; labelKey: StateKey }> = {
-  VALID: { icon: CheckCircle2, badgeClass: "bg-emerald-100 text-emerald-700", labelKey: "stateValid" },
-  EXPIRING: { icon: Clock3, badgeClass: "bg-amber-100 text-amber-700", labelKey: "stateExpiring" },
-  EXPIRED: { icon: XCircle, badgeClass: "bg-red-100 text-red-700", labelKey: "stateExpired" },
-  MISSING: { icon: AlertTriangle, badgeClass: "bg-red-100 text-red-700", labelKey: "stateMissing" },
-  AWAITING_ASSESSMENT: { icon: HelpCircle, badgeClass: "bg-sky-100 text-sky-700", labelKey: "stateAwaitingAssessment" },
-  AWAITING_AUTHORIZATION: { icon: ShieldCheck, badgeClass: "bg-sky-100 text-sky-700", labelKey: "stateAwaitingAuthorization" },
-  SUSPENDED: { icon: PauseCircle, badgeClass: "bg-red-100 text-red-700", labelKey: "stateSuspended" },
-  REVOKED: { icon: Ban, badgeClass: "bg-red-100 text-red-700", labelKey: "stateRevoked" },
-  NOT_APPLICABLE: { icon: Minus, badgeClass: "bg-slate-100 text-slate-500", labelKey: "stateNotApplicable" },
+export const STATE_META: Record<string, { icon: typeof CheckCircle2; tone: StatusTone; labelKey: StateKey }> = {
+  VALID: { icon: CheckCircle2, tone: "success", labelKey: "stateValid" },
+  EXPIRING: { icon: Clock3, tone: "warning", labelKey: "stateExpiring" },
+  EXPIRED: { icon: XCircle, tone: "danger", labelKey: "stateExpired" },
+  MISSING: { icon: AlertTriangle, tone: "danger", labelKey: "stateMissing" },
+  AWAITING_ASSESSMENT: { icon: HelpCircle, tone: "info", labelKey: "stateAwaitingAssessment" },
+  AWAITING_AUTHORIZATION: { icon: ShieldCheck, tone: "info", labelKey: "stateAwaitingAuthorization" },
+  SUSPENDED: { icon: PauseCircle, tone: "danger", labelKey: "stateSuspended" },
+  REVOKED: { icon: Ban, tone: "danger", labelKey: "stateRevoked" },
+  NOT_APPLICABLE: { icon: Minus, tone: "neutral", labelKey: "stateNotApplicable" },
 };
 
 const ALL_STATES = Object.keys(STATE_META);
@@ -87,6 +90,8 @@ export function CompetenceMatrixManager({
   areas,
   owners,
   viewerRole,
+  locale,
+  timeZone,
 }: {
   plant: string;
   title: string;
@@ -96,6 +101,9 @@ export function CompetenceMatrixManager({
   areas: AreaOption[];
   owners: CompetenceActionOwnerOption[];
   viewerRole: RoleCode;
+  locale: string;
+  /** The plant's time zone (Plant.timezone). */
+  timeZone: string;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -202,7 +210,7 @@ export function CompetenceMatrixManager({
           role: worker.roleName ?? "—",
         };
         worker.cells.forEach((cell) => {
-          row[cell.competenceTypeId] = formatCompetenceCellText(cell, labels);
+          row[cell.competenceTypeId] = formatCompetenceCellText(cell, labels, locale);
         });
         return row;
       });
@@ -248,7 +256,7 @@ export function CompetenceMatrixManager({
           </div>
         }
       />
-      {exportError ? <p className="text-sm font-medium text-rose-600">{exportError}</p> : null}
+      {exportError ? <FormMessage tone="error" className="text-sm font-medium text-rose-600">{exportError}</FormMessage> : null}
 
       <CompetenceIndicators matrix={matrix} labels={labels} onState={focusState} onCompetence={setCompetenceFilter} />
 
@@ -259,13 +267,10 @@ export function CompetenceMatrixManager({
             const meta = STATE_META[state];
             const Icon = meta.icon;
             return (
-              <span
-                key={state}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}`}
-              >
+              <StatusBadge key={state} tone={meta.tone}>
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {labels[meta.labelKey]}
-              </span>
+              </StatusBadge>
             );
           })}
         </div>
@@ -278,11 +283,13 @@ export function CompetenceMatrixManager({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={labels.searchWorkerPlaceholder}
+            aria-label={labels.searchWorkerPlaceholder}
             className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           />
           <select
             value={departmentFilter}
             onChange={(event) => setDepartmentFilter(event.target.value)}
+            aria-label={labels.departmentFilterLabel}
             className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="">{labels.departmentFilterAll}</option>
@@ -293,6 +300,7 @@ export function CompetenceMatrixManager({
           <select
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
+            aria-label={labels.roleFilterLabel}
             className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="">{labels.roleFilterAll}</option>
@@ -303,6 +311,7 @@ export function CompetenceMatrixManager({
           <select
             value={competenceFilter}
             onChange={(event) => setCompetenceFilter(event.target.value)}
+            aria-label={labels.competenceFilterLabel}
             className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="">{labels.competenceFilterAll}</option>
@@ -329,7 +338,7 @@ export function CompetenceMatrixManager({
                 type="button"
                 onClick={() => toggleStateFilter(state)}
                 aria-pressed={active}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? meta.badgeClass : "border border-slate-300 bg-white text-slate-500"}`}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? STATUS_TONE_CLASS[meta.tone] : "border border-slate-300 bg-white text-slate-500"}`}
               >
                 {labels[meta.labelKey]}
               </button>
@@ -381,7 +390,7 @@ export function CompetenceMatrixManager({
                     {worker.cells.map((cell) => {
                       const meta = STATE_META[cell.state];
                       const Icon = meta.icon;
-                      const cellText = formatCompetenceCellText(cell, labels);
+                      const cellText = formatCompetenceCellText(cell, labels, locale);
                       const type = matrix.competenceTypes.find((candidate) => candidate.id === cell.competenceTypeId);
                       return (
                         <td key={cell.competenceTypeId} className="py-2 pr-3">
@@ -395,7 +404,7 @@ export function CompetenceMatrixManager({
                                 workerName: worker.name,
                               })
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE_CLASS[meta.tone]}`}
                             aria-label={`${cellText} — ${worker.name}`}
                           >
                             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -430,6 +439,8 @@ export function CompetenceMatrixManager({
         <CompetenceCellDetailPanel
           plant={plant}
           labels={labels}
+          locale={locale}
+          timeZone={timeZone}
           viewerRole={viewerRole}
           competenceWorkerId={activeCell.competenceWorkerId}
           competenceTypeId={activeCell.competenceTypeId}

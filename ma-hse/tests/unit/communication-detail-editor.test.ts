@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASE_COMMUNICATION_UI } from "@/lib/communication-ui";
 import { CommunicationDetailEditor } from "@/components/feature/communication-detail-editor";
 
+vi.mock("next-intl", () => ({ useLocale: () => "en" }));
+
 const typeLabels = {
   UNSAFE_ACT: "Unsafe Act",
   UNSAFE_CONDITION: "Unsafe Condition",

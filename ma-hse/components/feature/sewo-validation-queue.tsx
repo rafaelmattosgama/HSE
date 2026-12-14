@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertTriangle, Check, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { requireApiResponse } from "@/lib/client-api";
-import { cn } from "@/lib/utils";
+import { formatDate, formatDateTime } from "@/lib/format";
 import type { SewoUi } from "@/lib/sewo-ui";
-import type { SifPsifResult } from "@/lib/sewo-sif-psif";
+import { getSifPsifResultLabel, type SifPsifResult } from "@/lib/sewo-sif-psif";
+import { SifPsifBadge } from "@/components/feature/sif-psif-badge";
+import { FormMessage } from "@/components/ui/form-message";
 
 type SewoValidationQueueRow = {
   id: string;
@@ -26,49 +29,20 @@ type SewoValidationQueueRow = {
   sifPsifResult: SifPsifResult;
 };
 
-function formatDateTime(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value.replace("T", " ").slice(0, 16);
-
-  return date.toLocaleString(undefined, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function formatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value.slice(0, 10);
-
-  return date.toLocaleDateString();
-}
-
-function getSifPsifLabel(result: SifPsifResult, ui: SewoUi) {
-  if (result === "SIF") return ui.sifResult;
-  if (result === "PSIF") return ui.psifResult;
-  if (result === "NO_PSIF") return ui.noPsifResult;
-  return ui.pendingResult;
-}
-
-function getSifPsifClassName(result: SifPsifResult) {
-  if (result === "SIF") return "border-red-200 bg-red-600 text-white shadow-[0_10px_24px_rgba(220,38,38,0.22)]";
-  if (result === "PSIF") return "border-amber-300 bg-amber-300 text-amber-950 shadow-[0_10px_24px_rgba(245,158,11,0.22)]";
-  if (result === "NO_PSIF") return "border-slate-200 bg-slate-100 text-slate-700";
-  return "border-slate-200 bg-white text-slate-600";
-}
-
 export function SewoValidationQueue({
   rows,
   ui,
   showPlant = true,
+  timeZone,
 }: {
   rows: SewoValidationQueueRow[];
   ui: SewoUi;
   showPlant?: boolean;
+  /** The plant's time zone (Plant.timezone), or "UTC" when the page covers several plants or none; UTC times are labelled. */
+  timeZone: string;
 }) {
+  const dateOptions = { locale: ui.locale, timeZone };
+  const zoneLabel = timeZone === "UTC" ? " UTC" : "";
   const router = useRouter();
   const [comments, setComments] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -130,7 +104,7 @@ export function SewoValidationQueue({
 
   return (
     <div className="space-y-4">
-      {message ? <p className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm" data-onboarding={message === ui.n1ValidationSaved ? "sewo-approval-saved" : undefined}>{message}</p> : null}
+      {message ? <FormMessage className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm" data-onboarding={message === ui.n1ValidationSaved ? "sewo-approval-saved" : undefined}>{message}</FormMessage> : null}
 
       {rows.map((row) => {
         const priority = row.sifPsifResult === "SIF" || row.sifPsifResult === "PSIF";
@@ -143,16 +117,16 @@ export function SewoValidationQueue({
                   <span className="rounded-full bg-[var(--brand-50)] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[var(--brand-700)]">
                     {row.statusLabel}
                   </span>
-                  <span className={cn("inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wide", getSifPsifClassName(row.sifPsifResult))}>
+                  <SifPsifBadge result={row.sifPsifResult}>
                     {priority ? <AlertTriangle className="h-3.5 w-3.5" /> : null}
-                    {getSifPsifLabel(row.sifPsifResult, ui)}
-                  </span>
+                    {getSifPsifResultLabel(row.sifPsifResult, ui)}
+                  </SifPsifBadge>
                 </div>
 
                 <div>
                   <p className="text-sm font-semibold text-[var(--brand-700)]">{row.code}</p>
                   <h2 className="text-lg font-semibold text-slate-900">{row.occurrenceType}</h2>
-                  <p className="mt-1 text-sm text-slate-600">{row.description}</p>
+                  <p data-no-translate className="mt-1 text-sm text-slate-600">{row.description}</p>
                 </div>
 
                 <dl className="grid gap-3 text-sm md:grid-cols-2 xl:grid-cols-3">
@@ -172,11 +146,11 @@ export function SewoValidationQueue({
                   </div>
                   <div className="rounded-lg bg-slate-50 px-3 py-2">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.n1ValidationSubmittedAt}</dt>
-                    <dd className="mt-1 font-medium text-slate-900">{formatDateTime(row.submittedAt)}</dd>
+                    <dd className="mt-1 font-medium text-slate-900">{formatDateTime(row.submittedAt, dateOptions)}{zoneLabel}</dd>
                   </div>
                   <div className="rounded-lg bg-slate-50 px-3 py-2">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.n1ValidationAnalysisDate}</dt>
-                    <dd className="mt-1 font-medium text-slate-900">{formatDate(row.analysisDate)}</dd>
+                    <dd className="mt-1 font-medium text-slate-900">{formatDate(row.analysisDate, dateOptions)}</dd>
                   </div>
                 </dl>
               </div>
@@ -219,42 +193,40 @@ export function SewoValidationQueue({
       })}
 
       {sharePromptRow ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-[2px]">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sewo-share-prompt-title"
-            aria-describedby="sewo-share-prompt-description"
-            className="app-panel w-full max-w-md rounded-2xl p-6 shadow-2xl"
-          >
-            <h2 id="sewo-share-prompt-title" className="text-lg font-semibold text-slate-900">
-              {ui.n1ValidationSharePromptTitle}
-            </h2>
-            <p id="sewo-share-prompt-description" className="mt-3 text-sm leading-6 text-slate-600">
-              {ui.n1ValidationSharePromptMessage}
-            </p>
-            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">
-              {sharePromptRow.code}
-            </p>
-            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => void submitDecision(sharePromptRow, true, false)}
-                disabled={busyId === sharePromptRow.id}
-              >
-                {ui.n1ValidationSharePromptDontShare}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => void submitDecision(sharePromptRow, true, true)}
-                disabled={busyId === sharePromptRow.id}
-              >
-                {busyId === sharePromptRow.id ? ui.n1ValidationSaving : ui.n1ValidationSharePromptShare}
-              </Button>
-            </div>
+        // No Escape: approving needs one of the two share answers, and there is no cancel.
+        <Dialog
+          aria-labelledby="sewo-share-prompt-title"
+          aria-describedby="sewo-share-prompt-description"
+          overlayClassName="z-[100] bg-slate-950/45 px-4 py-6 backdrop-blur-[2px]"
+          className="app-panel m-auto w-full max-w-md rounded-2xl p-6 shadow-2xl"
+        >
+          <h2 id="sewo-share-prompt-title" className="text-lg font-semibold text-slate-900">
+            {ui.n1ValidationSharePromptTitle}
+          </h2>
+          <p id="sewo-share-prompt-description" className="mt-3 text-sm leading-6 text-slate-600">
+            {ui.n1ValidationSharePromptMessage}
+          </p>
+          <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">
+            {sharePromptRow.code}
+          </p>
+          <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void submitDecision(sharePromptRow, true, false)}
+              disabled={busyId === sharePromptRow.id}
+            >
+              {ui.n1ValidationSharePromptDontShare}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void submitDecision(sharePromptRow, true, true)}
+              disabled={busyId === sharePromptRow.id}
+            >
+              {busyId === sharePromptRow.id ? ui.n1ValidationSaving : ui.n1ValidationSharePromptShare}
+            </Button>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

@@ -3,19 +3,14 @@
 import { Eye, EyeOff, LockKeyhole, ShieldCheck, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
+import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { MaSymbol } from "@/components/branding/ma-symbol";
 import { LoginBuildInfo } from "@/components/auth/login-build-info";
 import { DemoAccounts } from "@/components/layout/demo-accounts";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { getAccountUi, type AccountUi } from "@/lib/account-ui";
 import { DEMO_PASSWORD } from "@/lib/demo-mode";
-
-const LOGIN_ERROR_MESSAGES: Record<string, string> = {
-  CredentialsSignin: "Invalid email or password. Please try again.",
-  SessionRequired: "Your session has expired. Please sign in again.",
-  AccessDenied: "Access denied. You do not have permission.",
-  Default: "Authentication failed. Please try again.",
-};
 
 const LAST_PLANT_COOKIE = "ma_hse_last_plant";
 
@@ -28,18 +23,20 @@ function readCookie(name: string) {
     ?.slice(prefix.length);
 }
 
-function friendlyLoginError(rawError?: string | null): string {
-  if (!rawError) return LOGIN_ERROR_MESSAGES.Default;
-  return LOGIN_ERROR_MESSAGES[rawError] ?? rawError;
+function friendlyLoginError(errors: AccountUi["login"]["errors"], rawError?: string | null): string {
+  if (!rawError) return errors.Default;
+  return Object.prototype.hasOwnProperty.call(errors, rawError) ? errors[rawError as keyof typeof errors] : rawError;
 }
 
 export default function LoginPage() {
   const search = useSearchParams();
   const callbackUrl = search.get("callbackUrl") ?? "/app/corporate";
+  const ui = getAccountUi(useLocale()).login;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loadingCredentials, setLoadingCredentials] = useState(false);
   const [loadingSso, setLoadingSso] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -54,6 +51,7 @@ export default function LoginPage() {
   async function submitCredentials(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+    setNotice("");
     setLoadingCredentials(true);
 
     try {
@@ -65,7 +63,7 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError(friendlyLoginError(result.error));
+        setError(friendlyLoginError(ui.errors, result.error));
         return;
       }
 
@@ -122,7 +120,7 @@ export default function LoginPage() {
         return;
       }
 
-      setError("Login failed. Please verify credentials and app URL.");
+      setError(ui.failed);
     } finally {
       setLoadingCredentials(false);
     }
@@ -130,9 +128,10 @@ export default function LoginPage() {
 
   async function submitMagicLink() {
     setError("");
+    setNotice("");
 
     if (!email.trim()) {
-      setError("Enter your email first.");
+      setError(ui.enterEmailFirst);
       return;
     }
 
@@ -146,11 +145,11 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError(friendlyLoginError(result.error));
+        setError(friendlyLoginError(ui.errors, result.error));
         return;
       }
 
-      setError("Access link sent. Check your inbox.");
+      setNotice(ui.linkSent);
     } finally {
       setLoadingSso(false);
     }
@@ -181,7 +180,7 @@ export default function LoginPage() {
             <div className="mt-6 h-[3px] w-[62px] rounded-full bg-[#1fa0ff]" />
 
             <div className="mt-8 space-y-1 text-[15px] leading-relaxed text-white/95 md:text-[17px]">
-              <p>software developed by</p>
+              <p>{ui.softwareBy}</p>
               <p>MAAP - MA Automotive Portugal</p>
               <LoginBuildInfo />
             </div>
@@ -189,48 +188,48 @@ export default function LoginPage() {
         </section>
 
         <section className="flex items-center justify-center px-3 py-3 md:px-5 md:py-5 lg:px-6 xl:px-8">
-          <div className="w-full max-w-[690px] rounded-[20px] bg-white px-5 py-6 shadow-[0_24px_60px_rgba(5,15,55,0.28)] md:px-8 md:py-8 lg:px-9 lg:py-8">
+          <div className="theme-light w-full max-w-[690px] rounded-[20px] bg-white px-5 py-6 shadow-[0_24px_60px_rgba(5,15,55,0.28)] md:px-8 md:py-8 lg:px-9 lg:py-8">
             <div className="text-center text-[#15245d]">
-              <p className="text-[18px] font-normal md:text-[20px]">Welcome to</p>
+              <p className="text-[18px] font-normal md:text-[20px]">{ui.welcome}</p>
               <h2 className="mt-2 text-[22px] font-semibold leading-tight md:text-[28px] xl:text-[34px]">
                 MAx Safety - Integrated Safety Platform
               </h2>
-              <p className="mt-4 text-[19px] font-normal md:text-[23px]">Sign in to continue</p>
+              <p className="mt-4 text-[19px] font-normal md:text-[23px]">{ui.signInToContinue}</p>
             </div>
 
             <form onSubmit={submitCredentials} className="mt-6 space-y-4">
               <label className="block">
-                <span className="mb-2 block text-[14px] font-semibold text-[#15245d] md:text-[15px]">Email</span>
-                <div className="flex h-12 items-center rounded-[10px] border border-[#c7d1e6] px-3.5 md:h-[54px]">
+                <span className="mb-2 block text-[14px] font-semibold text-[#15245d] md:text-[15px]">{ui.email}</span>
+                <div className="flex h-12 items-center rounded-[10px] border border-[#c7d1e6] px-3.5 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#0a4dff] md:h-[54px]">
                   <User className="h-5 w-5 text-[#66789f]" strokeWidth={2} />
                   <input
                     type="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="h-full w-full border-0 bg-transparent px-3 text-[15px] text-[#15245d] placeholder:text-[#6d7da2] focus:ring-0 md:text-[16px]"
-                    placeholder="name@company.com"
+                    className="h-full w-full border-0 bg-transparent px-3 text-[15px] text-[#15245d] placeholder:text-[#6d7da2] focus:ring-0 focus-visible:outline-none md:text-[16px]"
+                    placeholder={ui.emailPlaceholder}
                     required
                   />
                 </div>
               </label>
 
               <label className="block">
-                <span className="mb-2 block text-[14px] font-semibold text-[#15245d] md:text-[15px]">Password</span>
-                <div className="flex h-12 items-center rounded-[10px] border border-[#c7d1e6] px-3.5 md:h-[54px]">
+                <span className="mb-2 block text-[14px] font-semibold text-[#15245d] md:text-[15px]">{ui.password}</span>
+                <div className="flex h-12 items-center rounded-[10px] border border-[#c7d1e6] px-3.5 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#0a4dff] md:h-[54px]">
                   <LockKeyhole className="h-5 w-5 text-[#66789f]" strokeWidth={2} />
                   <input
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="h-full w-full border-0 bg-transparent px-3 text-[15px] text-[#15245d] placeholder:text-[#6d7da2] focus:ring-0 md:text-[16px]"
-                    placeholder="Enter your password"
+                    className="h-full w-full border-0 bg-transparent px-3 text-[15px] text-[#15245d] placeholder:text-[#6d7da2] focus:ring-0 focus-visible:outline-none md:text-[16px]"
+                    placeholder={ui.passwordPlaceholder}
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((current) => !current)}
                     className="rounded-full p-1 text-[#66789f] transition hover:bg-slate-100"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? ui.hidePassword : ui.showPassword}
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={2} /> : <Eye className="h-5 w-5" strokeWidth={2} />}
                   </button>
@@ -239,7 +238,7 @@ export default function LoginPage() {
 
               <div className="flex justify-end">
                 <button type="button" className="text-[13px] font-medium text-[#0a4dff] hover:underline md:text-[14px]">
-                  Forgot your password?
+                  {ui.forgotPassword}
                 </button>
               </div>
 
@@ -248,7 +247,7 @@ export default function LoginPage() {
                 disabled={loadingCredentials}
                 className="flex h-12 w-full items-center justify-center rounded-[10px] bg-[#061a52] text-[17px] font-semibold text-white shadow-[0_8px_20px_rgba(6,26,82,0.14)] transition hover:bg-[#082267] disabled:cursor-not-allowed disabled:opacity-70 md:h-[54px] md:text-[19px]"
               >
-                {loadingCredentials ? "Signing in..." : "Sign in"}
+                {loadingCredentials ? ui.signingIn : ui.signIn}
               </button>
             </form>
 
@@ -261,7 +260,7 @@ export default function LoginPage() {
 
             <div className="my-5 flex items-center gap-4 text-[#5e6d92] md:my-6">
               <div className="h-px flex-1 bg-[#ccd5e8]" />
-              <span className="text-[14px] md:text-[15px]">or</span>
+              <span className="text-[14px] md:text-[15px]">{ui.or}</span>
               <div className="h-px flex-1 bg-[#ccd5e8]" />
             </div>
 
@@ -272,17 +271,17 @@ export default function LoginPage() {
               className="flex h-12 w-full items-center justify-center gap-3 rounded-[10px] border-2 border-[#0a4dff] bg-white text-[17px] font-semibold text-[#0a4dff] transition hover:bg-[#f5f8ff] disabled:cursor-not-allowed disabled:opacity-70 md:h-[54px] md:text-[18px]"
             >
               <ShieldCheck className="h-5 w-5 md:h-6 md:w-6" strokeWidth={2.1} />
-              <span>{loadingSso ? "Sending access link..." : "Sign in with SSO"}</span>
+              <span>{loadingSso ? ui.sendingLink : ui.signInWithSso}</span>
             </button>
 
-            {error ? (
-              <p className={`mt-3 text-center text-[13px] md:text-[14px] ${error.includes("sent") ? "text-emerald-700" : "text-red-700"}`}>
-                {error}
+            {error || notice ? (
+              <p role={error ? "alert" : "status"} className={`mt-3 text-center text-[13px] md:text-[14px] ${error ? "text-red-700" : "text-emerald-700"}`}>
+                {error || notice}
               </p>
             ) : null}
 
             <p className="mt-6 text-center text-[13px] text-[#4f5e84] md:text-[14px]">
-              Need help? Contact your <span className="font-medium text-[#0a4dff]">system administrator.</span>
+              {ui.needHelp} <span className="font-medium text-[#0a4dff]">{ui.administrator}</span>
             </p>
           </div>
         </section>

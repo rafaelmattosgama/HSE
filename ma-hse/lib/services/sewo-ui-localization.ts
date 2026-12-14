@@ -5,7 +5,9 @@ import {
   type RootCauseGroup,
   type SewoUi,
 } from "@/lib/sewo-ui";
+import { SEWO_UI_TRANSLATIONS } from "@/lib/services/sewo-ui-translations";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
+import { normalizeUiLocale } from "@/lib/ui-locale";
 
 type PathSegment = string | number;
 
@@ -64,10 +66,11 @@ export async function getLocalizedSewoUi(locale: string): Promise<{
   ui: SewoUi;
   rootCauseGroups: RootCauseGroup[];
 }> {
-  const [ui, rootCauseGroups] = await Promise.all([
-    translateStructured(locale, BASE_SEWO_UI),
-    translateStructured(locale, BASE_ROOT_CAUSE_GROUPS),
-  ]);
+  const ui = SEWO_UI_TRANSLATIONS[normalizeUiLocale(locale)] ?? BASE_SEWO_UI;
+  // Root-cause labels stay machine-translated for now: S-EWO analyses store the displayed label
+  // text (rootCauseDetails[].label) and the dashboards group by it, so changing these strings
+  // would split existing data. See the lote 7 C notes before replacing them.
+  const rootCauseGroups = await translateStructured(locale, BASE_ROOT_CAUSE_GROUPS);
 
   return {
     ui: {

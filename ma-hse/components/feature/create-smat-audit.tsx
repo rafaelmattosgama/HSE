@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionPriority } from "@prisma/client";
 import { Camera, FileUp, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { uploadAttachment } from "@/lib/client-api";
 import {
   SMAT_ATTACHMENT_ACCEPT,
@@ -380,21 +381,21 @@ export function CreateSmatAudit({
         <div className="space-y-3">
           {actionPlans.map((row, index) => (
             <div key={index} className="grid gap-3 rounded-lg border border-slate-200 p-3 md:grid-cols-2">
-              <input value={row.title} onChange={(event) => updateActionPlan(index, { title: event.target.value })} placeholder={ui.actionTitle} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-              <select value={row.ownerUserId} onChange={(event) => updateActionPlan(index, { ownerUserId: event.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+              <input value={row.title} onChange={(event) => updateActionPlan(index, { title: event.target.value })} placeholder={ui.actionTitle} aria-label={ui.actionTitle} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
+              <select value={row.ownerUserId} onChange={(event) => updateActionPlan(index, { ownerUserId: event.target.value })} aria-label={ui.owner} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
                 <option value="">{ui.owner}</option>
                 {owners.map((owner) => (
                   <option key={owner.id} value={owner.id}>{owner.name}</option>
                 ))}
               </select>
-              <textarea value={row.description} onChange={(event) => updateActionPlan(index, { description: event.target.value })} rows={3} placeholder={ui.actionDescription} className="md:col-span-2 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-              <select value={row.priority} onChange={(event) => updateActionPlan(index, { priority: event.target.value as ActionPriority })} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+              <textarea value={row.description} onChange={(event) => updateActionPlan(index, { description: event.target.value })} rows={3} placeholder={ui.actionDescription} aria-label={ui.actionDescription} className="md:col-span-2 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+              <select value={row.priority} onChange={(event) => updateActionPlan(index, { priority: event.target.value as ActionPriority })} aria-label={ui.priority} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
                 <option value={ActionPriority.LOW}>{ui.priorityLow}</option>
                 <option value={ActionPriority.MEDIUM}>{ui.priorityMedium}</option>
                 <option value={ActionPriority.HIGH}>{ui.priorityHigh}</option>
               </select>
               <div className="flex gap-2">
-                <input type="date" value={row.dueDate} onChange={(event) => updateActionPlan(index, { dueDate: event.target.value })} className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                <input type="date" aria-label={ui.dueDate} value={row.dueDate} onChange={(event) => updateActionPlan(index, { dueDate: event.target.value })} className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
                 <Button type="button" variant="ghost" size="sm" onClick={() => setActionPlans((current) => current.filter((_, rowIndex) => rowIndex !== index))}>{ui.remove}</Button>
               </div>
             </div>
@@ -457,7 +458,7 @@ export function CreateSmatAudit({
           </div>
         </div>
 
-        {attachmentError ? <p className="text-sm font-medium text-rose-700">{attachmentError}</p> : null}
+        {attachmentError ? <FormMessage tone="error" className="text-sm font-medium text-rose-700">{attachmentError}</FormMessage> : null}
 
         {attachments.length === 0 ? (
           <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-sm text-slate-500">
@@ -504,7 +505,7 @@ export function CreateSmatAudit({
         )}
       </section>
 
-      {message ? <p className="text-sm text-rose-700">{message}</p> : null}
+      {message ? <FormMessage tone="error" className="text-sm text-rose-700">{message}</FormMessage> : null}
 
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
         {ui.thankOperators}
@@ -551,12 +552,12 @@ function ObservationSection({
       <div className="space-y-3">
         {rows.map((row, index) => (
           <div key={`${title}-${index}`} className="grid gap-3 rounded-lg border border-slate-200 p-3 md:grid-cols-[220px_1fr_auto]">
-            <select value={row.category} onChange={(event) => onChange(index, { category: event.target.value as ObservationRow["category"] })} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+            <select value={row.category} onChange={(event) => onChange(index, { category: event.target.value as ObservationRow["category"] })} aria-label={ui.observationCategory} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
               {CATEGORY_CODES.map((code) => (
                 <option key={code} value={code}>{ui.categories[code]}</option>
               ))}
             </select>
-            <textarea rows={2} value={row.description} onChange={(event) => onChange(index, { description: event.target.value })} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={ui.describeObservation} />
+            <textarea rows={2} value={row.description} onChange={(event) => onChange(index, { description: event.target.value })} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder={ui.describeObservation} aria-label={ui.describeObservation} />
             <Button type="button" variant="ghost" size="sm" onClick={() => onRemove(index)}>{ui.remove}</Button>
           </div>
         ))}

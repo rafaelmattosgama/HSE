@@ -43,9 +43,9 @@ it("shows the selected department and forwards its scope to the plant indicator 
     initialPlants: [plant], totalPlants: 1, totalValidatedEvents: 1, totalOpenActions: 99,
     totalClosedActions: 0, totalActionsToClose: 99, totalClosedActionsPercent: 0,
     totalActionsToClosePercent: 100, totalNearMisses: 1, totalInjuries: 0, totalRootCauses: 0,
-    totalFrequencyIndex: 0, totalSeverityIndex: 0, totalCommunicationPyramid: plant.communicationPyramid,
+    totalFrequencyIndex: 0, totalSeverityIndex: 0,
     rankings: [], initialActivePlantCode: "pl01", hidePlantList: true, hideFavoriteMetrics: true,
-    hidePyramid: true, departmentScope: true, scopeLabelOverride: "Plant / Production", labels,
+    departmentScope: true, scopeLabelOverride: "Plant / Production", labels,
     compactPlantRankings: true,
   }));
   expect(screen.getByText(`${labels.scope}: Plant / Production`)).toBeTruthy();

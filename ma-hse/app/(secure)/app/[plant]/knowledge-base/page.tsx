@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("knowledgeBase");
 
 export default async function PlantIncidentKnowledgePage({
   searchParams,

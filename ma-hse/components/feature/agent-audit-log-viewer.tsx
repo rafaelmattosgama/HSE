@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
+import { getAgentAuditUi } from "@/lib/agent-audit-ui";
 
 type AuditResult = "success" | "blocked" | "error";
 
@@ -43,8 +46,8 @@ type AgentAuditResponse = {
 
 const RESULT_OPTIONS = ["", "success", "blocked", "error"] as const;
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("pt-PT", {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "short",
     timeStyle: "medium",
   }).format(new Date(value));
@@ -64,6 +67,8 @@ function buildSummary(log: AgentAuditLog) {
 }
 
 export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
+  const locale = useLocale();
+  const ui = getAgentAuditUi(locale);
   const [requestState, setRequestState] = useState<{
     query: string;
     data: AgentAuditResponse | null;
@@ -100,7 +105,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
       .then(async (response) => {
         const json = await response.json();
         if (!response.ok || !json.ok) {
-          throw new Error(json.message ?? "Nao foi possivel carregar os logs do agente.");
+          throw new Error(json.message ?? ui.loadFailed);
         }
         return json.data as AgentAuditResponse;
       })
@@ -112,7 +117,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
           setRequestState((current) => ({
             query,
             data: current.data,
-            error: err instanceof Error ? err.message : "Nao foi possivel carregar os logs do agente.",
+            error: err instanceof Error ? err.message : ui.loadFailed,
           }));
         }
       });
@@ -120,7 +125,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
     return () => {
       cancelled = true;
     };
-  }, [plantCode, query]);
+  }, [plantCode, query, ui.loadFailed]);
 
   function updateFilter(key: keyof typeof filters, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -132,38 +137,38 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="grid gap-3 md:grid-cols-4">
           <label className="space-y-1 text-xs font-medium text-slate-600">
-            Data inicial
+            {ui.dateFrom}
             <input type="date" value={filters.dateFrom} onChange={(event) => updateFilter("dateFrom", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           </label>
           <label className="space-y-1 text-xs font-medium text-slate-600">
-            Data final
+            {ui.dateTo}
             <input type="date" value={filters.dateTo} onChange={(event) => updateFilter("dateTo", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           </label>
           <label className="space-y-1 text-xs font-medium text-slate-600">
-            Event type
+            {ui.eventType}
             <input value={filters.eventType} onChange={(event) => updateFilter("eventType", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           </label>
           <label className="space-y-1 text-xs font-medium text-slate-600">
-            Tool
+            {ui.tool}
             <input value={filters.toolName} onChange={(event) => updateFilter("toolName", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           </label>
           <label className="space-y-1 text-xs font-medium text-slate-600">
-            Resultado
+            {ui.result}
             <select value={filters.result} onChange={(event) => updateFilter("result", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
               {RESULT_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option || "Todos"}
+                  {option ? ui.resultLabels[option] : ui.all}
                 </option>
               ))}
             </select>
           </label>
           <label className="space-y-1 text-xs font-medium text-slate-600">
-            Request ID
+            {ui.requestId}
             <input value={filters.requestId} onChange={(event) => updateFilter("requestId", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           </label>
           {data?.access.canFilterUser ? (
             <label className="space-y-1 text-xs font-medium text-slate-600">
-              User ID
+              {ui.userId}
               <input value={filters.userId} onChange={(event) => updateFilter("userId", event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </label>
           ) : null}
@@ -176,7 +181,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
                 setPage(1);
               }}
             >
-              Limpar filtros
+              {ui.clearFilters}
             </Button>
           </div>
         </div>
@@ -184,37 +189,37 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 text-sm text-slate-600">
-          <span>{loading ? "A carregar..." : `${data?.pagination.total ?? 0} eventos`}</span>
-          {data ? <span>Pagina {data.pagination.page} de {data.pagination.totalPages}</span> : null}
+          <span>{loading ? ui.loading : ui.events(data?.pagination.total ?? 0)}</span>
+          {data ? <span>{ui.page(data.pagination.page, data.pagination.totalPages)}</span> : null}
         </div>
 
-        {error ? <div className="p-5 text-sm text-red-700">{error}</div> : null}
+        {error ? <FormMessage tone="error" className="p-5 text-sm text-red-700">{error}</FormMessage> : null}
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Plant</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Event</th>
-                <th className="px-4 py-3">Result</th>
-                <th className="px-4 py-3">Tool</th>
-                <th className="px-4 py-3">Confirmation</th>
-                <th className="px-4 py-3">Request</th>
-                <th className="px-4 py-3">Resumo</th>
+                <th className="px-4 py-3">{ui.timestamp}</th>
+                <th className="px-4 py-3">{ui.user}</th>
+                <th className="px-4 py-3">{ui.plant}</th>
+                <th className="px-4 py-3">{ui.role}</th>
+                <th className="px-4 py-3">{ui.event}</th>
+                <th className="px-4 py-3">{ui.result}</th>
+                <th className="px-4 py-3">{ui.tool}</th>
+                <th className="px-4 py-3">{ui.confirmation}</th>
+                <th className="px-4 py-3">{ui.request}</th>
+                <th className="px-4 py-3">{ui.summary}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {data?.logs.map((log) => (
                 <tr key={log.id} className="align-top">
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">{formatDate(log.createdAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">{formatDate(log.createdAt, locale)}</td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{log.userId ?? "-"}</td>
                   <td className="px-4 py-3 text-slate-700">{log.plantCode ?? "-"}</td>
                   <td className="px-4 py-3 text-slate-700">{log.role ?? "-"}</td>
                   <td className="px-4 py-3 font-medium text-slate-900">{log.eventType ?? "-"}</td>
-                  <td className="px-4 py-3 text-slate-700">{log.result ?? "-"}</td>
+                  <td className="px-4 py-3 text-slate-700">{log.result ? ui.resultLabels[log.result as keyof typeof ui.resultLabels] ?? log.result : "-"}</td>
                   <td className="px-4 py-3 text-slate-700">{log.toolName ?? "-"}</td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{log.confirmationId ?? "-"}</td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{log.requestId ?? "-"}</td>
@@ -224,7 +229,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
               {!loading && data?.logs.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-sm text-slate-500">
-                    Sem eventos para os filtros selecionados.
+                    {ui.empty}
                   </td>
                 </tr>
               ) : null}
@@ -234,7 +239,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-3">
           <Button type="button" variant="secondary" disabled={loading || page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
-            Anterior
+            {ui.previous}
           </Button>
           <Button
             type="button"
@@ -242,7 +247,7 @@ export function AgentAuditLogViewer({ plantCode }: { plantCode: string }) {
             disabled={loading || !data || page >= data.pagination.totalPages}
             onClick={() => setPage((current) => current + 1)}
           >
-            Seguinte
+            {ui.next}
           </Button>
         </div>
       </div>

@@ -7,7 +7,8 @@ import {
   type RankingSeriesSnapshot,
   type MonthlyMetricSnapshot,
 } from "@/lib/dashboard-visualization";
-import { getUiDictionary, type DashboardUiDictionary } from "@/lib/ui-language";
+import { formatNumber } from "@/lib/format";
+import type { DashboardUiDictionary } from "@/lib/ui-language";
 import { AppCard, AppSectionHeader } from "@/components/ui/app-surface";
 import { HelpPopover } from "@/components/ui/help-popover";
 
@@ -34,7 +35,8 @@ type Props = {
   storageKeyBase: string;
   rootCauseMetricLabel?: string;
   departmentScope?: boolean;
-  labels?: DashboardUiDictionary;
+  labels: DashboardUiDictionary;
+  locale?: string;
 };
 
 type DistributionDatum = {
@@ -88,10 +90,10 @@ export function resolveStoredChartType(stored: string | null, trendChartsEnabled
   return getDefaultChartType(trendChartsEnabled);
 }
 
-function formatValue(value: number, variant: "count" | "percent" | "index") {
+function formatValue(value: number, variant: "count" | "percent" | "index", locale: string) {
   if (variant === "percent") return `${value.toFixed(1)}%`;
   if (variant === "index") return value.toFixed(2);
-  return value.toLocaleString();
+  return formatNumber(value, locale);
 }
 
 function wrapChartLabel(label: string, maxChars: number) {
@@ -255,6 +257,7 @@ function TrendBarChart({
   labels,
   series,
   variant,
+  locale,
   maxLabel,
   title,
   monthLabel,
@@ -263,6 +266,7 @@ function TrendBarChart({
   labels: string[];
   series: TrendSeries[];
   variant: "count" | "percent" | "index";
+  locale: string;
   maxLabel: string;
   title: string;
   monthLabel: string;
@@ -299,8 +303,8 @@ function TrendBarChart({
                     height={barHeight}
                     rx="6"
                     fill={COLORS[seriesIndex % COLORS.length]}
-                  ><title>{`${entry.label} · ${label}: ${formatValue(value, variant)}`}</title></rect>
-                  {value > 0 ? <text x={8 + seriesIndex * barWidth + (barWidth - 4) / 2} y={210 - barHeight - 9} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--chart-text-strong)">{formatValue(value, variant)}</text> : null}
+                  ><title>{`${entry.label} · ${label}: ${formatValue(value, variant, locale)}`}</title></rect>
+                  {value > 0 ? <text x={8 + seriesIndex * barWidth + (barWidth - 4) / 2} y={210 - barHeight - 9} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--chart-text-strong)">{formatValue(value, variant, locale)}</text> : null}
                 </g>
               );
             })}
@@ -310,7 +314,7 @@ function TrendBarChart({
           </g>
         ))}
         <text x="40" y="24" fontSize="12" fill="var(--chart-text-muted)">
-          {maxLabel}: {formatValue(maxValue, variant)}
+          {maxLabel}: {formatValue(maxValue, variant, locale)}
         </text>
         <text x="370" y="286" textAnchor="middle" fontSize="11" fill="var(--chart-text-muted)">{monthLabel}</text>
       </svg>
@@ -323,6 +327,7 @@ function TrendPointsChart({
   labels,
   series,
   variant,
+  locale,
   maxLabel,
   title,
   monthLabel,
@@ -331,6 +336,7 @@ function TrendPointsChart({
   labels: string[];
   series: TrendSeries[];
   variant: "count" | "percent" | "index";
+  locale: string;
   maxLabel: string;
   title: string;
   monthLabel: string;
@@ -366,8 +372,8 @@ function TrendPointsChart({
                 const x = 60 + pointIndex * stepX;
                 const y = 205 - (value / maxValue) * 145;
                 return <g key={`${entry.key}-${labels[pointIndex]}`}>
-                  <circle cx={x} cy={y} r="5" fill={COLORS[seriesIndex % COLORS.length]}><title>{`${entry.label} · ${labels[pointIndex]}: ${formatValue(value, variant)}`}</title></circle>
-                  <text x={x} y={Math.max(34, y - 10)} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--chart-text-strong)">{formatValue(value, variant)}</text>
+                  <circle cx={x} cy={y} r="5" fill={COLORS[seriesIndex % COLORS.length]}><title>{`${entry.label} · ${labels[pointIndex]}: ${formatValue(value, variant, locale)}`}</title></circle>
+                  <text x={x} y={Math.max(34, y - 10)} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--chart-text-strong)">{formatValue(value, variant, locale)}</text>
                 </g>;
               })}
             </g>
@@ -379,7 +385,7 @@ function TrendPointsChart({
           </text>
         ))}
         <text x="40" y="24" fontSize="12" fill="var(--chart-text-muted)">
-          {maxLabel}: {formatValue(maxValue, variant)}
+          {maxLabel}: {formatValue(maxValue, variant, locale)}
         </text>
         <text x="370" y="286" textAnchor="middle" fontSize="11" fill="var(--chart-text-muted)">{monthLabel}</text>
       </svg>
@@ -391,10 +397,12 @@ function TrendPointsChart({
 function CircularChart({
   data,
   variant,
+  locale,
   labels,
 }: {
   data: DistributionDatum[];
   variant: "count" | "percent" | "index";
+  locale: string;
   labels: Pick<DashboardUiDictionary, "noDataForPeriod" | "total">;
 }) {
   const rawTotal = data.reduce((sum, item) => sum + item.value, 0);
@@ -440,7 +448,7 @@ function CircularChart({
           {labels.total}
         </text>
         <text x="110" y="124" textAnchor="middle" fontSize="20" fontWeight="700" fill="var(--chart-text-strong)">
-          {formatValue(total, variant)}
+          {formatValue(total, variant, locale)}
         </text>
       </svg>
       <div className="space-y-2">
@@ -450,10 +458,10 @@ function CircularChart({
             <div key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
               <span className="flex items-center gap-2 text-sm text-slate-700">
                 <span className="inline-flex h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                {item.label}
+                <span data-no-translate>{item.label}</span>
               </span>
               <span className="text-sm font-semibold text-slate-900">
-                {formatValue(item.value, variant)} ({share.toFixed(1)}%)
+                {formatValue(item.value, variant, locale)} ({share.toFixed(1)}%)
               </span>
             </div>
           );
@@ -466,11 +474,13 @@ function CircularChart({
 function ParetoChart({
   data,
   variant,
+  locale,
   labels,
 }: {
   data: DistributionDatum[];
   variant: "count" | "percent" | "index";
-  labels: Pick<DashboardUiDictionary, "noDataForPeriod" | "total" | "value">;
+  locale: string;
+  labels: Pick<DashboardUiDictionary, "noDataForPeriod" | "total" | "value" | "paretoLegend" | "cumulativePercent">;
 }) {
   const rawTotal = data.reduce((sum, item) => sum + item.value, 0);
   if (data.length === 0 || rawTotal === 0) {
@@ -486,9 +496,9 @@ function ParetoChart({
 
   return (
     <div className="overflow-x-auto">
-      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600" aria-label="Legenda do gráfico de Pareto">
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600" aria-label={labels.paretoLegend}>
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[var(--chart-series-1)]" aria-hidden="true" />{labels.value}</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 bg-[var(--chart-line)]" aria-hidden="true" />% acumulada</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 bg-[var(--chart-line)]" aria-hidden="true" />{labels.cumulativePercent}</span>
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} className="min-w-[720px]">
         <line x1="40" y1="220" x2="700" y2="220" stroke="var(--chart-axis)" />
@@ -499,8 +509,8 @@ function ParetoChart({
           const percentY = 220 - ((cumulativeValues[index] / total) * 170);
           return (
             <g key={item.key}>
-              <rect x={x} y={220 - barHeight} width={barWidth - 16} height={barHeight} rx="6" fill="var(--chart-series-1)"><title>{`${item.label}: ${formatValue(item.value, variant)} · ${(item.value / total * 100).toFixed(1)}%`}</title></rect>
-              <text x={x + (barWidth - 16) / 2} y={barHeight >= 22 ? 220 - barHeight + 15 : Math.max(38, 220 - barHeight - 8)} textAnchor="middle" fontSize="10" fontWeight="700" fill={barHeight >= 22 ? "white" : "var(--chart-text-strong)"}>{formatValue(item.value, variant)}</text>
+              <rect x={x} y={220 - barHeight} width={barWidth - 16} height={barHeight} rx="6" fill="var(--chart-series-1)"><title>{`${item.label}: ${formatValue(item.value, variant, locale)} · ${(item.value / total * 100).toFixed(1)}%`}</title></rect>
+              <text x={x + (barWidth - 16) / 2} y={barHeight >= 22 ? 220 - barHeight + 15 : Math.max(38, 220 - barHeight - 8)} textAnchor="middle" fontSize="10" fontWeight="700" fill={barHeight >= 22 ? "white" : "var(--chart-text-strong)"}>{formatValue(item.value, variant, locale)}</text>
               <circle cx={x + (barWidth - 16) / 2} cy={percentY} r="4" fill="var(--chart-line)"><title>{`${item.label}: ${(cumulativeValues[index] / total * 100).toFixed(1)}% acumulado`}</title></circle>
               {index > 0 ? (
                 <line
@@ -519,7 +529,7 @@ function ParetoChart({
           );
         })}
         <text x="40" y="24" fontSize="12" fill="var(--chart-text-muted)">
-          {labels.total}: {formatValue(total, variant)}
+          {labels.total}: {formatValue(total, variant, locale)}
         </text>
       </svg>
     </div>
@@ -532,7 +542,7 @@ function ChartLegend({ series }: { series: Array<{ key: string; label: string }>
       {series.map((entry, index) => (
         <div key={entry.key} className="app-chip h-8 text-xs">
           <span className="inline-flex h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-          {entry.label}
+          <span data-no-translate>{entry.label}</span>
         </div>
       ))}
     </div>
@@ -547,7 +557,8 @@ export function DashboardVisualizationStudio({
   storageKeyBase,
   rootCauseMetricLabel,
   departmentScope = false,
-  labels = getUiDictionary("en").dashboard,
+  labels,
+  locale = "en",
 }: Props) {
   const text = labels;
   const rootCauseLabel = rootCauseMetricLabel ?? text.sewoRootCauses;
@@ -590,12 +601,17 @@ export function DashboardVisualizationStudio({
   );
 
   useEffect(() => {
-    const nextIndicator = resolveStoredChartType(window.localStorage.getItem(indicatorChartStorageKey), trendChartsEnabled);
-    const nextRanking = resolveStoredChartType(window.localStorage.getItem(rankingChartStorageKey), trendChartsEnabled);
-    setIndicatorChartType(nextIndicator);
-    setRankingChartType(nextRanking);
-    window.localStorage.setItem(indicatorChartStorageKey, nextIndicator);
-    window.localStorage.setItem(rankingChartStorageKey, nextRanking);
+    // Stored preferences are read after hydration (the server renders the default),
+    // deferred like the favourites in CorporatePlantManager.
+    const timer = window.setTimeout(() => {
+      const nextIndicator = resolveStoredChartType(window.localStorage.getItem(indicatorChartStorageKey), trendChartsEnabled);
+      const nextRanking = resolveStoredChartType(window.localStorage.getItem(rankingChartStorageKey), trendChartsEnabled);
+      setIndicatorChartType(nextIndicator);
+      setRankingChartType(nextRanking);
+      window.localStorage.setItem(indicatorChartStorageKey, nextIndicator);
+      window.localStorage.setItem(rankingChartStorageKey, nextRanking);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [indicatorChartStorageKey, rankingChartStorageKey, trendChartsEnabled]);
 
   const selectedMetric = metricOptions.find((metric) => metric.id === selectedMetricId) ?? metricOptions[0];
@@ -706,7 +722,7 @@ export function DashboardVisualizationStudio({
                 <TrendBarChart
                   labels={indicatorTrend.labels}
                   series={indicatorTrend.series}
-                  variant={selectedMetric.variant}
+                  variant={selectedMetric.variant} locale={locale}
                   maxLabel={text.max}
                   title={`${text.monthlyTrend}: ${selectedMetric.label}`}
                   monthLabel={text.month}
@@ -717,15 +733,15 @@ export function DashboardVisualizationStudio({
                 <TrendPointsChart
                   labels={indicatorTrend.labels}
                   series={indicatorTrend.series}
-                  variant={selectedMetric.variant}
+                  variant={selectedMetric.variant} locale={locale}
                   maxLabel={text.max}
                   title={`${text.monthlyTrend}: ${selectedMetric.label}`}
                   monthLabel={text.month}
                   noDataLabel={text.noDataForPeriod}
                 />
               ) : null}
-              {indicatorChartType === "circular" ? <CircularChart data={indicatorDistribution} variant={selectedMetric.variant} labels={text} /> : null}
-              {indicatorChartType === "pareto" ? <ParetoChart data={indicatorDistribution} variant={selectedMetric.variant} labels={text} /> : null}
+              {indicatorChartType === "circular" ? <CircularChart data={indicatorDistribution} variant={selectedMetric.variant} locale={locale} labels={text} /> : null}
+              {indicatorChartType === "pareto" ? <ParetoChart data={indicatorDistribution} variant={selectedMetric.variant} locale={locale} labels={text} /> : null}
             </div>
           </AppCard>
 
@@ -753,7 +769,7 @@ export function DashboardVisualizationStudio({
                   <TrendBarChart
                     labels={rankingTrend.labels}
                     series={rankingTrend.series}
-                    variant={selectedRankingPanel.variant}
+                    variant={selectedRankingPanel.variant} locale={locale}
                     maxLabel={text.max}
                     title={`${text.monthlyTrend}: ${selectedRankingPanel.title}`}
                     monthLabel={text.month}
@@ -764,15 +780,15 @@ export function DashboardVisualizationStudio({
                   <TrendPointsChart
                     labels={rankingTrend.labels}
                     series={rankingTrend.series}
-                    variant={selectedRankingPanel.variant}
+                    variant={selectedRankingPanel.variant} locale={locale}
                     maxLabel={text.max}
                     title={`${text.monthlyTrend}: ${selectedRankingPanel.title}`}
                     monthLabel={text.month}
                     noDataLabel={text.noDataForPeriod}
                   />
                 ) : null}
-                {rankingChartType === "circular" ? <CircularChart data={rankingDistribution} variant={selectedRankingPanel.variant} labels={text} /> : null}
-                {rankingChartType === "pareto" ? <ParetoChart data={rankingDistribution} variant={selectedRankingPanel.variant} labels={text} /> : null}
+                {rankingChartType === "circular" ? <CircularChart data={rankingDistribution} variant={selectedRankingPanel.variant} locale={locale} labels={text} /> : null}
+                {rankingChartType === "pareto" ? <ParetoChart data={rankingDistribution} variant={selectedRankingPanel.variant} locale={locale} labels={text} /> : null}
               </div>
             </AppCard>
           ) : null}

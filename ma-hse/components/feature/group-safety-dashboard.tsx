@@ -7,8 +7,8 @@ import { AlertTriangle, ArrowDown, ArrowUp, CalendarDays, ChevronDown, Factory, 
 import { AppCard, AppKpiCard } from "@/components/ui/app-surface";
 import { SafetyCommunicationPyramid } from "@/components/feature/safety-communication-pyramid";
 import { RootCauseTopFiveCard } from "@/components/feature/root-cause-top-five-card";
-import { getUiDictionary } from "@/lib/ui-language";
-import type { GroupSafetyLabels } from "@/lib/group-safety-ui";
+import type { GroupSafetyDashboardLabels } from "@/lib/dashboard-labels";
+import { getGroupSafetyLabels, type GroupSafetyLabels } from "@/lib/group-safety-ui";
 import { GROUP_SAFETY_VIEWS, groupSafetyHref, resolveGroupSafetyView, selectGroupSafetyPlants, summarizeGroupSafety, topSafetyDistribution, type GroupSafetyPlant, type GroupSafetySummary, type SafetyDistribution, type SafetyMonth } from "@/lib/group-safety-dashboard";
 
 export type GroupDashboardPeriod = { year: number; month: number | null; from: string; to: string; mode: string; label: string };
@@ -23,15 +23,15 @@ function localLink(event: MouseEvent<HTMLAnchorElement>, href: string) {
   navigateLocally(href);
 }
 
-export function GroupDashboardAreaNavigation({ locale, area }: { locale: string; area: "safety" | "environment" }) {
+export function GroupDashboardAreaNavigation({ locale, area, labels }: { locale: string; area: "safety" | "environment"; labels: GroupSafetyDashboardLabels }) {
   const query = useSearchParams();
-  const text = getUiDictionary(locale).groupSafety;
+  const text = getGroupSafetyLabels(locale);
   return (
-    <nav aria-label={getUiDictionary(locale).dashboard.corporateTitle} className="mt-5 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 sm:inline-flex">
+    <nav aria-label={labels.corporateTitle} className="mt-5 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 sm:inline-flex">
       {(["safety", "environment"] as const).map(key => {
         const Icon = key === "safety" ? ShieldCheck : Leaf;
         return <Link key={key} href={groupSafetyHref(query.toString(), { area: key })} aria-current={area === key ? "page" : undefined}
-          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${area === key ? "bg-teal-700 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}>
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${area === key ? "bg-[var(--primary)] !text-[var(--primary-foreground)] shadow-sm" : "text-slate-600 hover:bg-white"}`}>
           <Icon aria-hidden="true" className="h-5 w-5" />{text[key]}
         </Link>;
       })}
@@ -39,9 +39,8 @@ export function GroupDashboardAreaNavigation({ locale, area }: { locale: string;
   );
 }
 
-export function GroupDashboardFilters({ locale, period, area }: { locale: string; period: GroupDashboardPeriod; area: "safety" | "environment" }) {
+export function GroupDashboardFilters({ locale, period, area, labels: ui }: { locale: string; period: GroupDashboardPeriod; area: "safety" | "environment"; labels: GroupSafetyDashboardLabels }) {
   const params = useSearchParams();
-  const ui = getUiDictionary(locale).dashboard;
   const clearHref = groupSafetyHref(params.toString(), { from: null, to: null, year: String(period.year), month: period.month ? String(period.month) : null });
   const currentHref = groupSafetyHref(params.toString(), { from: null, to: null, year: null, month: null });
   return <section className="app-panel mb-5 rounded-xl p-5">
@@ -56,7 +55,7 @@ export function GroupDashboardFilters({ locale, period, area }: { locale: string
       <label className="space-y-1 text-sm"><span>{ui.from}</span><input className="app-field w-full" type="date" name="from" defaultValue={period.mode === "range" ? period.from : ""} /></label>
       <label className="space-y-1 text-sm"><span>{ui.to}</span><input className="app-field w-full" type="date" name="to" defaultValue={period.mode === "range" ? period.to : ""} /></label>
       <div className="flex flex-wrap items-end gap-2 sm:col-span-2 xl:col-span-1">
-        <button type="submit" className="app-toolbar bg-slate-900 px-4 !text-white">{ui.apply}</button>
+        <button type="submit" className="app-toolbar bg-[var(--primary)] px-4 !text-[var(--primary-foreground)]">{ui.apply}</button>
         <Link href={clearHref} className="app-toolbar">{ui.clearDates}</Link><Link href={currentHref} className="app-toolbar">{ui.currentYear}</Link>
       </div>
     </form>
@@ -100,7 +99,7 @@ function comparison(current: number | null, previous: number | null, locale: str
 }
 
 function MetricCards({ data, locale, period, updated, compact = false, countsOnly = false }: { data: GroupSafetySummary; locale: string; period: string; updated: string; compact?: boolean; countsOnly?: boolean }) {
-  const text = getUiDictionary(locale).groupSafety;
+  const text = getGroupSafetyLabels(locale);
   const previousCountsAvailable = data.previous.events > 0 || data.previous.hours > 0;
   const metrics = [
     ...(!countsOnly ? [
@@ -133,7 +132,7 @@ function MetricCards({ data, locale, period, updated, compact = false, countsOnl
 }
 
 function SafetyDaysOverview({ data, locale, scope, loadedAt }: { data: GroupSafetySummary; locale: string; scope: string; loadedAt: string }) {
-  const text = getUiDictionary(locale).groupSafety;
+  const text = getGroupSafetyLabels(locale);
   const value = (number: number | null) => formatValue(number, locale, text, 0);
   return <section className="app-hero rounded-2xl p-5 sm:p-6" aria-label={text.currentDays}>
     <div className="grid gap-5 lg:grid-cols-[1fr_2fr]">
@@ -155,8 +154,8 @@ function SafetyDaysOverview({ data, locale, scope, loadedAt }: { data: GroupSafe
   </section>;
 }
 
-function Analyses({ data, locale, kind = "all" }: { data: GroupSafetySummary; locale: string; kind?: "all" | "roots" | "types" }) {
-  const { dashboard: ui, groupSafety: text } = getUiDictionary(locale);
+function Analyses({ data, locale, labels: ui, kind = "all" }: { data: GroupSafetySummary; locale: string; labels: GroupSafetyDashboardLabels; kind?: "all" | "roots" | "types" }) {
+  const text = getGroupSafetyLabels(locale);
   const panels: Array<{ title: string; source: SafetyDistribution; root: boolean }> = [
     ...(kind !== "types" ? [{ title: text.rootsNearMiss, source: data.rootsNearMiss, root: true }, { title: text.rootsInjury, source: data.rootsInjury, root: true }] : []),
     ...(kind !== "roots" ? [{ title: ui.unsafeActTypeTopFive, source: data.unsafeActs, root: false }, { title: ui.nearMissTypeTopFive, source: data.nearMissTypes, root: false }] : []),
@@ -173,7 +172,7 @@ function Analyses({ data, locale, kind = "all" }: { data: GroupSafetySummary; lo
 }
 
 function MonthlyTrends({ months, locale, rates = false }: { months: SafetyMonth[]; locale: string; rates?: boolean }) {
-  const text = getUiDictionary(locale).groupSafety;
+  const text = getGroupSafetyLabels(locale);
   const series = rates
     ? [{ label: text.frequency, values: months.map(month => month.rates.frequency), unit: text.perMillion }, { label: text.gravity, values: months.map(month => month.rates.gravity), unit: text.gravityUnit }]
     : [{ label: text.accidents, values: months.map(month => month.totals.accidents), unit: text.events }, { label: text.firstAids, values: months.map(month => month.totals.firstAids), unit: text.events }, { label: text.nearMisses, values: months.map(month => month.totals.nearMisses), unit: text.events }];
@@ -196,7 +195,7 @@ function MonthlyTrends({ months, locale, rates = false }: { months: SafetyMonth[
             {chartSeries.map((entry, seriesIndex) => <g key={entry.label}>
               {entry.values.map((value, index) => value === null ? null : <g key={index}>
                 {index > 0 && entry.values[index - 1] !== null && <line x1={x(index - 1)} y1={y(entry.values[index - 1]!)} x2={x(index)} y2={y(value)} stroke={`var(--chart-series-${seriesIndex + 1})`} strokeWidth="2.5" strokeDasharray={seriesIndex ? `${6 - seriesIndex} 3` : undefined} />}
-                <circle cx={x(index)} cy={y(value)} r={3 + seriesIndex} fill={`var(--chart-series-${seriesIndex + 1})`}><title>{entry.label} · {monthLabel(months[index].key)}: {formatValue(value, locale, text)}</title></circle>
+                <circle cx={x(index)} cy={y(value)} r={3 + seriesIndex} fill={`var(--chart-series-${seriesIndex + 1})`}><title>{`${entry.label} · ${monthLabel(months[index].key)}: ${formatValue(value, locale, text)}`}</title></circle>
               </g>)}
             </g>)}
             {months.map((month, index) => <text key={month.key} x={x(index)} y="159" textAnchor="middle" fontSize="9" fill="var(--text-muted)">{monthLabel(month.key)}</text>)}
@@ -210,7 +209,7 @@ function MonthlyTrends({ months, locale, rates = false }: { months: SafetyMonth[
 }
 
 function Rankings({ data, locale }: { data: GroupSafetySummary; locale: string }) {
-  const text = getUiDictionary(locale).groupSafety;
+  const text = getGroupSafetyLabels(locale);
   return <section className="space-y-3"><h2 className="text-lg font-bold text-slate-950">{text.rankings}</h2><p className="text-xs text-slate-600">{text.rankNote}</p><div className="grid gap-4 xl:grid-cols-3">
     {[{ title: text.frequency, rows: data.frequencyRanking }, { title: text.accidents, rows: data.accidentRanking }, { title: text.nearMisses, rows: data.nearMissRanking }].map(ranking => <AppCard key={ranking.title}>
       <h3 className="text-sm font-bold text-slate-900">{ranking.title}</h3>
@@ -219,9 +218,9 @@ function Rankings({ data, locale }: { data: GroupSafetySummary; locale: string }
   </div></section>;
 }
 
-export function GroupSafetyDashboard({ plants, locale, period, loadedAt, management }: { plants: GroupSafetyPlant[]; locale: string; period: GroupDashboardPeriod; loadedAt: string; management?: ReactNode }) {
+export function GroupSafetyDashboard({ plants, locale, period, loadedAt, management, labels: ui }: { plants: GroupSafetyPlant[]; locale: string; period: GroupDashboardPeriod; loadedAt: string; management?: ReactNode; labels: GroupSafetyDashboardLabels }) {
   const query = useSearchParams();
-  const { dashboard: ui, groupSafety: text } = getUiDictionary(locale);
+  const text = getGroupSafetyLabels(locale);
   const view = resolveGroupSafetyView(query.get("view"));
   useEffect(() => {
     if (query.get("view") !== view) window.history.replaceState(null, "", groupSafetyHref(query.toString(), { view }));
@@ -233,12 +232,12 @@ export function GroupSafetyDashboard({ plants, locale, period, loadedAt, managem
   const updated = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: "UTC" }).format(new Date(loadedAt)) + " UTC";
   const href = (changes: Record<string, string>) => groupSafetyHref(query.toString(), changes);
   const pyramid = <div className="min-w-0 space-y-2"><SafetyCommunicationPyramid
-    title={ui.communicationPyramid} counts={data.pyramid} locale={locale} scopeLabel={scope} periodLabel={period.label}
+    title={ui.communicationPyramid} counts={data.pyramid} text={ui} locale={locale} scopeLabel={scope} periodLabel={period.label}
     classificationRule={text.pyramidNote} hierarchyLabel={ui.pyramidHierarchyNote} emptyLabel={ui.pyramidEmptyState} helpLabel={ui.help}
     labels={{ fatal: ui.pyramidFatal, seriousInjury: ui.pyramidSeriousInjury, minorInjury: ui.pyramidMinorInjury, firstAid: ui.pyramidFirstAid, nearMiss: ui.pyramidNearMiss, unsafeCondition: ui.pyramidUnsafeCondition, unsafeAct: ui.pyramidUnsafeAct }}
   />{data.unclassifiedAccidents > 0 && <p className="text-xs text-amber-800">{text.pyramidUnclassified}: {data.unclassifiedAccidents}</p>}</div>;
   return <div className="space-y-5">
-    <GroupDashboardFilters locale={locale} period={period} area="safety" />
+    <GroupDashboardFilters locale={locale} period={period} area="safety" labels={ui} />
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <nav aria-label={text.view} className="hidden flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:flex">
         {GROUP_SAFETY_VIEWS.map(key => <a key={key} href={href({ view: key })} onClick={event => localLink(event, href({ view: key }))} aria-current={view === key ? "page" : undefined} className={`rounded-lg px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${view === key ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>{text[key]}</a>)}
@@ -247,7 +246,7 @@ export function GroupSafetyDashboard({ plants, locale, period, loadedAt, managem
       <ScopeSelector plants={plants} value={plantCode} text={text} onChange={code => navigateLocally(href({ plant: code, view }))} />
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-      <p role="status">{text[view]} · {scope} · {selected.length} {ui.plants.toLowerCase()} · {period.label}</p>
+      <p role="status">{text[view]} · {scope} · {selected.length} {ui.kpiUnitPlants} · {period.label}</p>
       {plantCode !== "group" && selected.length === 1 && <Link prefetch={false} href={`/app/${encodeURIComponent(plantCode)}/dashboards?${new URLSearchParams({ year: String(period.year), ...(period.month ? { month: String(period.month) } : {}), ...(period.mode === "range" ? { from: period.from, to: period.to } : {}) })}`} className="app-toolbar"><Factory aria-hidden="true" className="h-4 w-4" />{text.plantDetail}</Link>}
     </div>
     {!selected.length ? <p className="app-empty" role="status">{plantCode === "group" ? text.noPlants : text.invalidScope}</p> : <>
@@ -257,8 +256,8 @@ export function GroupSafetyDashboard({ plants, locale, period, loadedAt, managem
           <SafetyDaysOverview data={data} locale={locale} scope={scope} loadedAt={loadedAt} />
           <MetricCards data={data} locale={locale} period={period.label} updated={updated} />
           <p className="text-xs text-slate-600">{text.countRule}</p>
-          <div className="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">{pyramid}<Analyses data={data} locale={locale} kind="roots" /></div>
-          <Analyses data={data} locale={locale} kind="types" />
+          <div className="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">{pyramid}<Analyses data={data} locale={locale} labels={ui} kind="roots" /></div>
+          <Analyses data={data} locale={locale} labels={ui} kind="types" />
         </>}
         {view === "operational" && <>
           <AppCard><h2 className="flex items-center gap-2 text-base font-bold text-slate-950"><AlertTriangle aria-hidden="true" className="h-5 w-5" />{text.operationalAlerts}</h2><dl className="mt-3 grid gap-3 sm:grid-cols-3"><div><dt className="text-xs text-slate-600">{text.overdueActions}</dt><dd className={`mt-1 text-2xl font-black ${data.overdueActions ? "text-red-700" : "text-slate-800"}`}>{data.overdueActions}</dd></div><div><dt className="text-xs text-slate-600">{text.highPriorityActions}</dt><dd className="mt-1 text-2xl font-black text-slate-800">{data.highPriorityActions}</dd></div><div><dt className="text-xs text-slate-600">{text.missingHours}</dt><dd className="mt-1 text-2xl font-black text-slate-800">{data.missingHours.length}</dd></div></dl><p className="mt-3 text-xs text-slate-500">{text.actionsNote}</p></AppCard>
@@ -266,13 +265,13 @@ export function GroupSafetyDashboard({ plants, locale, period, loadedAt, managem
           <MonthlyTrends months={data.months} locale={locale} />
           <MonthlyTrends months={data.months} locale={locale} rates />
           <Rankings data={data} locale={locale} />
-          <Analyses data={data} locale={locale} />
+          <Analyses data={data} locale={locale} labels={ui} />
           {plantCode !== "group" && <Link prefetch={false} href={`/app/${encodeURIComponent(plantCode)}/actions`} className="app-toolbar">{ui.openActions}</Link>}
           {management}
         </>}
         {view === "risk" && <>
           <div className="grid items-start gap-5 xl:grid-cols-[1.5fr_1fr]">{pyramid}<div className="space-y-4"><MetricCards data={data} locale={locale} period={period.label} updated={updated} compact countsOnly /><MonthlyTrends months={data.months} locale={locale} rates /></div></div>
-          <Analyses data={data} locale={locale} />
+          <Analyses data={data} locale={locale} labels={ui} />
         </>}
       </section>
       <details className="app-card"><summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800"><CalendarDays aria-hidden="true" className="h-4 w-4" />{text.methodology}</summary><div className="mt-3 space-y-2 text-xs leading-5 text-slate-600">

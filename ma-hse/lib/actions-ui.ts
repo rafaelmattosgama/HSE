@@ -22,6 +22,8 @@ export const BASE_ACTIONS_UI = {
     exportExcel: "Export Excel",
     exportPdf: "Export PDF",
     exporting: "Exporting...",
+    plant: "Plant",
+    exportNeedsPlant: "Export is available after selecting a single plant.",
     select: "Select",
     action: "Action",
     source: "Source",

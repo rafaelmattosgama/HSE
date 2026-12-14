@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { createElement } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InternalAgentChat } from "@/components/feature/internal-agent-chat";
+import { getInternalAgentCopy } from "@/lib/agent/i18n";
 
 const quickActions = [
   ["Ações abertas", "LIST_OPEN_ACTIONS"],
@@ -45,6 +46,16 @@ describe("InternalAgentChat quick actions", () => {
     expect(grid?.className).toContain("grid-cols-2");
     expect(grid?.className).toContain("max-[359px]:grid-cols-1");
     expect(screen.getByRole("button", { name: "Ações abertas" }).className).toContain("focus-visible:ring-2");
+  });
+
+  it("shows the chat texts in the user's language, not only Portuguese or English", () => {
+    window.sessionStorage.clear();
+    render(createElement(InternalAgentChat, { plantCode: "de01", locale: "de" }));
+    fireEvent.click(screen.getByRole("button", { name: getInternalAgentCopy("de").ui.openChat }));
+
+    expect(screen.getByText("Wählen Sie eine Option oder schreiben Sie Ihre Frage.")).toBeTruthy();
+    expect(screen.getByText(/Beinaheunfall-Meldungen/)).toBeTruthy();
+    expect(screen.queryByText("Choose an option or write your question.")).toBeNull();
   });
 
   it("opens the existing chat, posts to the existing endpoint, and keeps history after closing and reopening", async () => {
@@ -167,5 +178,45 @@ describe("InternalAgentChat quick actions", () => {
     expect(view.container.querySelector(".max-mascot--error")).toBeTruthy();
     expect(view.container.querySelector(".max-mascot--header .max-mascot__error")).toBeNull();
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ plantCode: "fr01", message: "Mes KPI", intent: "SHOW_PLANT_KPIS" });
+  });
+});
+
+describe("InternalAgentChat focus and announcements", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("moves focus to the message field on open and back to the launcher on close", async () => {
+    const ui = getInternalAgentCopy("en").ui;
+    render(createElement(InternalAgentChat, { plantCode: "pt01", locale: "en" }));
+
+    fireEvent.click(screen.getByRole("button", { name: ui.openChat }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: ui.messageLabel })));
+
+    fireEvent.click(screen.getByRole("button", { name: ui.closeChat }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: ui.openChat })));
+  });
+
+  it("focuses the panel instead of the message field when opened by pointer, so touch screens keep the keyboard closed", async () => {
+    const ui = getInternalAgentCopy("en").ui;
+    render(createElement(InternalAgentChat, { plantCode: "pt01", locale: "en" }));
+
+    fireEvent.click(screen.getByRole("button", { name: ui.openChat }), { detail: 1 });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("region", { name: `MAX · ${ui.title}` })));
+  });
+
+  it("announces new messages through a polite log region", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(successResponse({ message: "Agent reply." })));
+    const ui = getInternalAgentCopy("en").ui;
+    render(createElement(InternalAgentChat, { plantCode: "pt01", locale: "en" }));
+
+    fireEvent.click(screen.getByRole("button", { name: ui.openChat }));
+    fireEvent.change(screen.getByRole("textbox", { name: ui.messageLabel }), { target: { value: "Status?" } });
+    fireEvent.click(screen.getByRole("button", { name: ui.send }));
+
+    const log = screen.getByRole("log");
+    expect(log.getAttribute("aria-live")).toBe("polite");
+    expect(await within(log).findByText("Agent reply.")).toBeTruthy();
   });
 });

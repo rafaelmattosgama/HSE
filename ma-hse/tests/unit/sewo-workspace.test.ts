@@ -74,6 +74,7 @@ function renderWorkspace(overrides: Partial<ComponentProps<typeof SewoWorkspace>
     ui,
     rootCauseGroups: [],
     canDeleteSewo: true,
+    timeZone: "Europe/Lisbon",
     ...overrides,
   }));
 }
@@ -149,8 +150,25 @@ describe("SewoWorkspace deletion", () => {
       ui,
       rootCauseGroups: [],
       canDeleteSewo: true,
+      timeZone: "Europe/Lisbon",
     }));
 
     expect(screen.getByRole("button", { name: /delete s-ewo maap-sewo-2026-0001/i }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("cancels the confirmation with Escape and returns focus to the delete button", () => {
+    renderWorkspace();
+    const deleteButton = screen.getByRole("button", { name: /delete s-ewo maap-sewo-2026-0001/i });
+
+    deleteButton.focus();
+    fireEvent.click(deleteButton);
+    const dialog = screen.getByRole("dialog", { name: "Delete S-EWO?" });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(deleteButton);
+    expect(screen.getByText("MAAP-SEWO-2026-0001")).toBeTruthy();
   });
 });

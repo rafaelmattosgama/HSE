@@ -443,9 +443,11 @@ export async function POST(request: Request) {
             ? "tool_call_limit_exceeded"
             : safeError.kind === "openai_quota"
               ? "openai_quota_error"
-              : safeError.kind === "openai_auth"
-                ? "openai_auth_error"
-                : "agent_error",
+              : safeError.kind === "rate_limit"
+                ? "provider_rate_limited"
+                : safeError.kind === "openai_auth"
+                  ? "openai_auth_error"
+                  : "agent_error",
       result: "error",
       mode: "real",
       errorCode: safeError.errorCode,

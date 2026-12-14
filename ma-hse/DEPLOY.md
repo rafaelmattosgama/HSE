@@ -104,11 +104,14 @@ SMTP_PASS
 SMTP_FROM
 SMTP_GATEWAY_BASE_URL
 SMTP_GATEWAY_API_KEY
+TRANSLATION_PROVIDER
 OPENAI_API_KEY
 OPENAI_TRANSLATION_MODEL
 OPENAI_BASE_URL
 ANTHROPIC_API_KEY
 ANTHROPIC_MODEL
+ANTHROPIC_TRANSLATION_MODEL
+AGENT_PROVIDER
 INCIDENT_KNOWLEDGE_EXTRACTION_PROVIDER
 RATE_LIMIT_POINTS
 RATE_LIMIT_WINDOW_SEC
@@ -177,6 +180,12 @@ ou `ANTHROPIC_MODEL` se estiver vazio) em vez da OpenAI. Correm na `app` e no
 `worker`, que precisam de HTTPS de saida para `api.anthropic.com`. A
 `OPENAI_API_KEY` continua necessaria para os embeddings da Base de
 Conhecimento (`OPENAI_EMBEDDING_MODEL`).
+
+O valor tem de estar em minusculas (`openai`, `anthropic` ou `disabled`): outro
+valor impede a app de arrancar. Sem a variavel, vale `openai`. Ate a v.4.1.4 o
+`.env.production.example` tinha as chaves `TRASNLATION_PROVIDER` e
+`ANTROPHIC_MODEL`, com erros de escrita, que a aplicacao ignora. Se o
+`.env.production` foi copiado desse ficheiro, corrigir os nomes das chaves.
 
 ## Build Das Imagens
 

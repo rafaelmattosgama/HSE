@@ -8,6 +8,7 @@ import { TrainingIndicators } from "@/components/feature/training-indicators";
 import { TrainingAreaNavigation } from "@/components/feature/training-area-navigation";
 import { AppHero } from "@/components/ui/app-surface";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCode } from "@/lib/plant-by-code";
 import { requirePlantAccess } from "@/lib/rbac/guards";
 import { getServerUiDictionary, getServerUiLocale } from "@/lib/server-ui-language";
 import { localizeMasterDataRows } from "@/lib/services/master-data-translation-service";
@@ -15,6 +16,9 @@ import { CompetenceService } from "@/lib/services/competence-service";
 import { PlantTrainingService } from "@/lib/services/plant-training-service";
 import { TRAINING_REGISTER_ROLES } from "@/lib/rbac/plant-training";
 import { getTrainingUi } from "@/lib/training-ui";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("competences");
 
 const VIEW_ROLES: RoleCode[] = [
   RoleCode.N0_ADMIN,
@@ -39,7 +43,7 @@ export default async function CompetencesPage({
   const { session } = auth;
   const role = "role" in auth ? auth.role : RoleCode.N5_OPERATOR;
 
-  const plantRow = await prisma.plant.findUnique({ where: { code: plant } });
+  const plantRow = await getPlantByCode(plant);
   if (!plantRow) notFound();
 
   const ui = await getServerUiDictionary({
@@ -111,6 +115,8 @@ export default async function CompetencesPage({
       areas={localizedAreas.map((area) => ({ id: area.id, name: area.name }))}
       owners={owners}
       viewerRole={role}
+      locale={uiLocale}
+      timeZone={plantRow.timezone}
     />
     </div>
   );

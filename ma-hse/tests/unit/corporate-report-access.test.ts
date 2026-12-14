@@ -7,6 +7,7 @@ vi.mock("@/lib/auth/session", () => ({ getServerAuthSession: mocks.session }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Error(`redirect:${path}`); } }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
 vi.mock("@/lib/prisma", () => ({ prisma: { plant: { findMany: mocks.plants, findFirst: mocks.factory }, reportRun: { findMany: mocks.runs } } }));
+vi.mock("@/lib/server-ui-language", () => ({ getServerUiLocale: async () => "en" }));
 vi.mock("@/lib/services/report-service", () => ({ ReportService: { generateAndShareCorporatePeriodReport: mocks.generate } }));
 
 import CorporateReportsPage from "@/app/(secure)/app/corporate/reports/page";

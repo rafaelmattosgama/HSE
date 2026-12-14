@@ -40,6 +40,7 @@ function toDateInputValue(value: Date | string) {
 export function computeCompetenceActionPrefill(
   input: CompetenceActionGapInput,
   labels: CompetencesUiDictionary,
+  locale: string,
 ): CompetenceActionPrefill {
   const isCorrectiveState = input.state === CompetenceCellState.EXPIRED || input.state === CompetenceCellState.MISSING;
   const category: CompetenceActionCategory = isCorrectiveState ? "CORRECTIVE" : "PREVENTIVE";
@@ -52,6 +53,7 @@ export function computeCompetenceActionPrefill(
   const stateLabel = formatCompetenceCellText(
     { state: input.state, validUntil: input.validUntil, daysToExpiry: input.daysToExpiry },
     labels,
+    locale,
   );
 
   const title = `${input.competenceTypeName} — ${stateLabel} — ${input.workerName}`;

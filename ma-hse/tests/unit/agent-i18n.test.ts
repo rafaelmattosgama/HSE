@@ -86,4 +86,15 @@ describe("internal agent language", () => {
     expect(getInternalAgentErrorMessage("fr", "AGENT_RATE_LIMITED")).toContain("Trop de demandes");
     expect(getInternalAgentErrorMessage("ro", "CONFIRMATION_EXPIRED")).toContain("expirat");
   });
+
+  it("tells users that a provider without credit is not a reason to retry", () => {
+    expect(getInternalAgentErrorMessage("pt", "AGENT_PROVIDER_QUOTA_EXHAUSTED")).toContain("crédito");
+    expect(getInternalAgentErrorMessage("en", "AGENT_PROVIDER_RATE_LIMITED")).toBe(getInternalAgentCopy("en").errors.rateLimited);
+    for (const locale of locales) {
+      const errors = getInternalAgentCopy(locale).errors;
+      expect(getInternalAgentErrorMessage(locale, "AGENT_PROVIDER_QUOTA_EXHAUSTED")).toBe(errors.providerQuota);
+      expect(errors.providerQuota.length).toBeGreaterThan(0);
+      expect(errors.providerQuota).not.toBe(errors.rateLimited);
+    }
+  });
 });

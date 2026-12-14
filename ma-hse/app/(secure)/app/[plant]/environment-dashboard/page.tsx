@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import {
   GLOBAL_MODULE_TOGGLES_PARAMETER_KEY,
   MODULE_TOGGLES_PARAMETER_KEY,
@@ -10,12 +9,16 @@ import {
 } from "@/lib/modules";
 import { isAllPlantsScope } from "@/lib/plant-scope";
 import { prisma } from "@/lib/prisma";
-import { getServerUiDictionary } from "@/lib/server-ui-language";
+import { getServerUiLocale } from "@/lib/server-ui-language";
+import { getUiDictionary } from "@/lib/ui-language";
 import { EnvironmentDashboardBoard } from "@/components/feature/environment-dashboard-board";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { buildEnvironmentDashboardPlant } from "@/lib/environment-dashboard";
 import { resolveDashboardPeriod, type DashboardSearchParams } from "@/lib/dashboard-period";
 import { buildMonthBuckets } from "@/lib/dashboard-visualization";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("environmentDashboard");
 
 function readParam(searchParams: DashboardSearchParams, key: string) {
   const value = searchParams[key];
@@ -96,7 +99,7 @@ export default async function EnvironmentDashboardPage({
 }) {
   const { plant } = await params;
   const currentSearchParams = await searchParams;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) {
     redirect("/login");
   }
@@ -135,10 +138,11 @@ export default async function EnvironmentDashboardPage({
     redirect(`/app/${plant}/dashboards`);
   }
 
-  const ui = await getServerUiDictionary({
+  const uiLocale = await getServerUiLocale({
     userLanguage: session.user.language,
     plantLanguage: plantRow.defaultLanguage,
   });
+  const ui = getUiDictionary(uiLocale);
   const filterApplied = hasDateFilter(currentSearchParams);
   const [latestInputRow, monthlyYearRange] = await prisma.$transaction([
     prisma.plantMonthlyInput.findFirst({
@@ -191,12 +195,14 @@ export default async function EnvironmentDashboardPage({
     code: plantRow.code,
     name: plantRow.name,
     rows: orderedRows,
+    locale: uiLocale,
   });
   const previousEnvironmentPlant = buildEnvironmentDashboardPlant({
     id: plantRow.id,
     code: plantRow.code,
     name: plantRow.name,
     rows: orderedPreviousRows,
+    locale: uiLocale,
   });
   const currentYear = new Date().getUTCFullYear();
   const yearOptions = buildYearOptions({
@@ -275,7 +281,7 @@ export default async function EnvironmentDashboardPage({
           <div className="flex flex-wrap items-end gap-2 xl:justify-end">
             <button
               type="submit"
-              className="inline-flex h-11 min-w-[108px] items-center justify-center whitespace-nowrap rounded-[10px] bg-slate-900 px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(6,26,82,0.14)] transition hover:opacity-95"
+              className="inline-flex h-11 min-w-[108px] items-center justify-center whitespace-nowrap rounded-[10px] bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] shadow-[0_10px_24px_rgba(6,26,82,0.14)] transition hover:opacity-95"
             >
               {ui.dashboard.apply}
             </button>

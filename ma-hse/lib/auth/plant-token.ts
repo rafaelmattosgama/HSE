@@ -13,7 +13,8 @@ export class ReportQrRegenerationDisabledError extends Error {
 
 export async function verifyPlantToken(input: {
   plantId: string;
-  type: PlantAccessTokenType;
+  /** One type, or several accepted types checked in a single lookup. */
+  type: PlantAccessTokenType | PlantAccessTokenType[];
   token: string;
 }) {
   const tokenHash = hashAccessToken(input.token);
@@ -21,7 +22,7 @@ export async function verifyPlantToken(input: {
   return prisma.plantAccessToken.findFirst({
     where: {
       plantId: input.plantId,
-      type: input.type,
+      type: Array.isArray(input.type) ? { in: input.type } : input.type,
       tokenHash,
       isActive: true,
       revokedAt: null,

@@ -14,6 +14,7 @@ Stack: Next.js App Router + TypeScript, Prisma + PostgreSQL, NextAuth, BullMQ + 
   - `GET /r/[plantCode]/report?t=TOKEN`
   - `POST /r/[plantCode]/report?t=TOKEN`
   - `GET /r/[plantCode]/kiosk?t=TOKEN`
+  - O `report` aceita o token Report e tambem o token Kiosk da mesma planta (o kiosk abre o reporte com o seu proprio token).
 - Notificacoes (dashboard + email) e estrutura de jobs agendados (digest, relatorios, overdue, alertas repetitivos).
 - Auditoria detalhada de entidades criticas.
 - Gestao de usuarios por planta:

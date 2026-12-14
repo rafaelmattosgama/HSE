@@ -14,6 +14,7 @@ import {
   Settings2,
   type LucideIcon,
 } from "lucide-react";
+import { useLocale } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   aggregateEnvironmentMonths,
@@ -23,7 +24,7 @@ import {
   type EnvironmentSummary,
   type EnvironmentWasteBreakdownItem,
 } from "@/lib/environment-dashboard";
-import { getUiDictionary, type DashboardUiDictionary } from "@/lib/ui-language";
+import type { DashboardUiDictionary } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -36,7 +37,7 @@ type Props = {
   periodMonthsCount?: number;
   storageKeyBase?: string;
   className?: string;
-  labels?: DashboardUiDictionary;
+  labels: DashboardUiDictionary;
 };
 
 type MetricKey = "energyMwh" | "waterM3" | "totalWasteTons" | "spills";
@@ -139,15 +140,15 @@ function localizeWasteItem(item: EnvironmentWasteBreakdownItem, labels: Dashboar
   return item;
 }
 
-function formatNumber(value: number, maximumFractionDigits = 0) {
-  return new Intl.NumberFormat("en-US", {
+function formatNumber(locale: string, value: number, maximumFractionDigits = 0) {
+  return new Intl.NumberFormat(locale, {
     maximumFractionDigits,
   }).format(value);
 }
 
-function formatMetric(value: number, unit: string, maximumFractionDigits = 0) {
-  if (!unit) return formatNumber(value, maximumFractionDigits);
-  return `${formatNumber(value, maximumFractionDigits)} ${unit}`;
+function formatMetric(locale: string, value: number, unit: string, maximumFractionDigits = 0) {
+  if (!unit) return formatNumber(locale, value, maximumFractionDigits);
+  return `${formatNumber(locale, value, maximumFractionDigits)} ${unit}`;
 }
 
 function percent(value: number, total: number) {
@@ -168,10 +169,9 @@ function percentChange(current: number, previous: number) {
   return ((current - previous) / previous) * 100;
 }
 
-function formatVariation(value: number | null) {
-  if (value === null) return "n/a";
-  if (value === 0) return "0.0%";
-  return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
+function formatVariation(locale: string, value: number | null) {
+  if (value === null) return "—";
+  return `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(value)}%`;
 }
 
 function variationTone(value: number | null) {
@@ -206,6 +206,7 @@ function KpiRailCard({
   accent: string;
   icon: LucideIcon;
 }) {
+  const locale = useLocale();
   const tone = variationTone(variation);
   const variationClassName =
     tone === "danger"
@@ -235,7 +236,7 @@ function KpiRailCard({
           {detailValue ? <span className="font-bold text-white"> {detailValue}</span> : null}
         </span>
         <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold", variationClassName)} title={variationContext}>
-          {formatVariation(variation)}
+          {formatVariation(locale, variation)}
         </span>
       </div>
     </article>
@@ -279,6 +280,7 @@ function TrendRow({
   metric: MetricKey;
   digits?: number;
 }) {
+  const locale = useLocale();
   const values = months.map((month) => month[metric]);
   const maxValue = Math.max(1, ...values);
   const total = values.reduce((sum, value) => sum + value, 0);
@@ -288,7 +290,7 @@ function TrendRow({
       <div>
         <p className="text-sm font-bold text-slate-900">{label}</p>
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          {formatMetric(total, unit, digits)}
+          {formatMetric(locale, total, unit, digits)}
         </p>
       </div>
       <div>
@@ -297,7 +299,7 @@ function TrendRow({
             const value = month[metric];
             const height = Math.max(8, percent(value, maxValue));
             return (
-              <div key={`${metric}-${month.key}`} className="flex min-w-0 flex-1 items-end" title={`${month.label}: ${formatMetric(value, unit, digits)}`}>
+              <div key={`${metric}-${month.key}`} className="flex min-w-0 flex-1 items-end" title={`${month.label}: ${formatMetric(locale, value, unit, digits)}`}>
                 <span className="block w-full rounded-t-[4px]" style={{ height: `${height}%`, backgroundColor: color }} />
               </div>
             );
@@ -327,7 +329,7 @@ function TrendPanel({ months, labels }: { months: EnvironmentMonthlySnapshot[]; 
       <TrendRow label={labels.energyConsumption} unit="MWh" color={METRIC_COLORS.energyMwh} months={visibleMonths} metric="energyMwh" digits={1} />
       <TrendRow label={labels.waterUsage} unit="m3" color={METRIC_COLORS.waterM3} months={visibleMonths} metric="waterM3" digits={1} />
       <TrendRow label={labels.waste} unit="t" color={METRIC_COLORS.totalWasteTons} months={visibleMonths} metric="totalWasteTons" digits={2} />
-      <TrendRow label={labels.spills} unit="events" color={METRIC_COLORS.spills} months={visibleMonths} metric="spills" />
+      <TrendRow label={labels.spills} unit={labels.kpiUnitEvents} color={METRIC_COLORS.spills} months={visibleMonths} metric="spills" />
     </div>
   );
 }
@@ -343,6 +345,7 @@ function HorizontalBreakdown({
   digits?: number;
   noDataLabel: string;
 }) {
+  const locale = useLocale();
   const total = rows.reduce((sum, row) => sum + row.value, 0);
 
   if (total <= 0) {
@@ -355,7 +358,7 @@ function HorizontalBreakdown({
         <div key={row.label}>
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold text-slate-700">{row.label}</span>
-            <span className="font-bold text-slate-950">{formatMetric(row.value, unit, digits)}</span>
+            <span className="font-bold text-slate-950">{formatMetric(locale, row.value, unit, digits)}</span>
           </div>
           <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
             <div className="h-full rounded-full" style={{ width: `${percent(row.value, total)}%`, backgroundColor: row.color }} />
@@ -380,15 +383,16 @@ function DonutChart({
   unit = "t",
   digits = 1,
   noDataLabel = "No data for this period.",
-  labels = getUiDictionary("en").dashboard,
+  labels,
 }: {
   items: EnvironmentWasteBreakdownItem[];
   centerLabel?: string;
   unit?: string;
   digits?: number;
   noDataLabel?: string;
-  labels?: DashboardUiDictionary;
+  labels: DashboardUiDictionary;
 }) {
+  const locale = useLocale();
   const data = donutItems(items, labels);
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
@@ -433,7 +437,7 @@ function DonutChart({
           {centerLabel}
         </text>
         <text x="80" y="96" textAnchor="middle" fontSize="18" fontWeight="900" fill="var(--chart-text-strong)">
-          {formatMetric(total, unit, digits)}
+          {formatMetric(locale, total, unit, digits)}
         </text>
       </svg>
       <div className="space-y-2">
@@ -443,7 +447,7 @@ function DonutChart({
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
               <span className="truncate">{item.label}</span>
             </span>
-            <span className="shrink-0 font-bold text-slate-950">{formatMetric(item.value, unit, digits)}</span>
+            <span className="shrink-0 font-bold text-slate-950">{formatMetric(locale, item.value, unit, digits)}</span>
           </div>
         ))}
       </div>
@@ -461,6 +465,7 @@ function MiniStat({ label, value, tone }: { label: string; value: string; tone: 
 }
 
 function OperationalContext({ summary, labels }: { summary: EnvironmentSummary; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   const selfProducedShare = percent(summary.selfProducedEnergyMwh, summary.energyMwh);
   const recycledShare = percent(summary.recycledWasteTons, summary.totalWasteTons);
   const waterPerWorker = summary.averageWorkers > 0 ? summary.waterM3 / summary.averageWorkers : 0;
@@ -472,21 +477,22 @@ function OperationalContext({ summary, labels }: { summary: EnvironmentSummary; 
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <MiniStat label={labels.avgWorkers} value={formatNumber(summary.averageWorkers, 0)} tone="text-slate-950" />
-      <MiniStat label={labels.standardHours} value={formatMetric(summary.standardHours, "h", 1)} tone="text-indigo-950" />
-      <MiniStat label={labels.selfProducedEnergy} value={`${formatNumber(selfProducedShare, 1)}%`} tone="text-emerald-700" />
-      <MiniStat label={labels.recycledWasteShare} value={`${formatNumber(recycledShare, 1)}%`} tone="text-teal-700" />
-      <MiniStat label={labels.energyPerWorker} value={formatMetric(energyPerWorker, "MWh", 2)} tone="text-orange-700" />
-      <MiniStat label={labels.energyPerStandardHour} value={formatMetric(energyPerStandardHour, "MWh/h", 4)} tone="text-orange-700" />
-      <MiniStat label={labels.waterPerWorker} value={formatMetric(waterPerWorker, "m3", 1)} tone="text-sky-700" />
-      <MiniStat label={labels.waterPerStandardHour} value={formatMetric(waterPerStandardHour, "m3/h", 2)} tone="text-sky-700" />
-      <MiniStat label={labels.wastePerWorker} value={formatMetric(wastePerWorker, "t", 3)} tone="text-emerald-700" />
-      <MiniStat label={labels.wastePerStandardHour} value={formatMetric(wastePerStandardHour, "t/h", 5)} tone="text-emerald-700" />
+      <MiniStat label={labels.avgWorkers} value={formatNumber(locale, summary.averageWorkers, 0)} tone="text-slate-950" />
+      <MiniStat label={labels.standardHours} value={formatMetric(locale, summary.standardHours, "h", 1)} tone="text-indigo-950" />
+      <MiniStat label={labels.selfProducedEnergy} value={`${formatNumber(locale, selfProducedShare, 1)}%`} tone="text-emerald-700" />
+      <MiniStat label={labels.recycledWasteShare} value={`${formatNumber(locale, recycledShare, 1)}%`} tone="text-teal-700" />
+      <MiniStat label={labels.energyPerWorker} value={formatMetric(locale, energyPerWorker, "MWh", 2)} tone="text-orange-700" />
+      <MiniStat label={labels.energyPerStandardHour} value={formatMetric(locale, energyPerStandardHour, "MWh/h", 4)} tone="text-orange-700" />
+      <MiniStat label={labels.waterPerWorker} value={formatMetric(locale, waterPerWorker, "m3", 1)} tone="text-sky-700" />
+      <MiniStat label={labels.waterPerStandardHour} value={formatMetric(locale, waterPerStandardHour, "m3/h", 2)} tone="text-sky-700" />
+      <MiniStat label={labels.wastePerWorker} value={formatMetric(locale, wastePerWorker, "t", 3)} tone="text-emerald-700" />
+      <MiniStat label={labels.wastePerStandardHour} value={formatMetric(locale, wastePerStandardHour, "t/h", 5)} tone="text-emerald-700" />
     </div>
   );
 }
 
 function PlantComparison({ plants, labels }: { plants: EnvironmentDashboardPlant[]; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   const summaries = plants
     .map((plant) => ({
       plant,
@@ -523,11 +529,11 @@ function PlantComparison({ plants, labels }: { plants: EnvironmentDashboardPlant
                 <div className="h-2 w-24 overflow-hidden rounded-full bg-orange-100">
                   <div className="h-full rounded-full bg-orange-500" style={{ width: `${percent(summary.energyMwh, maxEnergy)}%` }} />
                 </div>
-                <p className="mt-1 text-xs font-semibold text-slate-700">{formatMetric(summary.energyMwh, "MWh", 1)}</p>
+                <p className="mt-1 text-xs font-semibold text-slate-700">{formatMetric(locale, summary.energyMwh, "MWh", 1)}</p>
               </td>
-              <td className="px-3 py-3 font-semibold text-sky-800">{formatMetric(summary.waterM3, "m3", 1)}</td>
-              <td className="px-3 py-3 font-semibold text-emerald-800">{formatMetric(summary.totalWasteTons, "t", 2)}</td>
-              <td className="px-3 py-3 font-semibold text-rose-800">{formatNumber(summary.spills)}</td>
+              <td className="px-3 py-3 font-semibold text-sky-800">{formatMetric(locale, summary.waterM3, "m3", 1)}</td>
+              <td className="px-3 py-3 font-semibold text-emerald-800">{formatMetric(locale, summary.totalWasteTons, "t", 2)}</td>
+              <td className="px-3 py-3 font-semibold text-rose-800">{formatNumber(locale, summary.spills)}</td>
             </tr>
           ))}
         </tbody>
@@ -537,6 +543,7 @@ function PlantComparison({ plants, labels }: { plants: EnvironmentDashboardPlant
 }
 
 function SnapshotTable({ months, labels }: { months: EnvironmentMonthlySnapshot[]; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   const visibleMonths = months.slice(-6).reverse();
 
   if (visibleMonths.length === 0) {
@@ -559,10 +566,10 @@ function SnapshotTable({ months, labels }: { months: EnvironmentMonthlySnapshot[
           {visibleMonths.map((month) => (
             <tr key={month.key} className="border-t border-slate-100">
               <td className="px-3 py-2 font-semibold text-slate-900">{month.label}</td>
-              <td className="px-3 py-2 text-orange-700">{formatMetric(month.energyMwh, "MWh", 1)}</td>
-              <td className="px-3 py-2 text-sky-700">{formatMetric(month.waterM3, "m3", 1)}</td>
-              <td className="px-3 py-2 text-emerald-700">{formatMetric(month.totalWasteTons, "t", 2)}</td>
-              <td className="px-3 py-2 text-rose-700">{formatNumber(month.spills)}</td>
+              <td className="px-3 py-2 text-orange-700">{formatMetric(locale, month.energyMwh, "MWh", 1)}</td>
+              <td className="px-3 py-2 text-sky-700">{formatMetric(locale, month.waterM3, "m3", 1)}</td>
+              <td className="px-3 py-2 text-emerald-700">{formatMetric(locale, month.totalWasteTons, "t", 2)}</td>
+              <td className="px-3 py-2 text-rose-700">{formatNumber(locale, month.spills)}</td>
             </tr>
           ))}
         </tbody>
@@ -602,6 +609,7 @@ function ChartLegend({ series }: { series: Array<{ key: string; label: string; c
 }
 
 function MonthlyBarChart({ months, series, labels }: { months: EnvironmentMonthlySnapshot[]; series: MetricSeries[]; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   const visibleMonths = months.slice(-12);
 
   if (visibleMonths.length === 0) {
@@ -624,7 +632,7 @@ function MonthlyBarChart({ months, series, labels }: { months: EnvironmentMonthl
                     key={`${month.key}-${entry.key}`}
                     className="w-full max-w-5 rounded-t-[4px]"
                     style={{ height: `${Math.max(6, percent(value, maxValue))}%`, backgroundColor: entry.color }}
-                    title={`${month.label}: ${formatMetric(value, entry.unit, entry.digits ?? 0)}`}
+                    title={`${month.label}: ${formatMetric(locale, value, entry.unit, entry.digits ?? 0)}`}
                   />
                 );
               })}
@@ -638,6 +646,7 @@ function MonthlyBarChart({ months, series, labels }: { months: EnvironmentMonthl
 }
 
 function MonthlyLineChart({ months, series, labels }: { months: EnvironmentMonthlySnapshot[]; series: MetricSeries[]; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   const visibleMonths = months.slice(-12);
 
   if (visibleMonths.length === 0) {
@@ -678,7 +687,7 @@ function MonthlyLineChart({ months, series, labels }: { months: EnvironmentMonth
                     r="4.5"
                     fill={entry.color}
                   >
-                    <title>{`${month.label}: ${formatMetric(metricValue(month, entry.metric), entry.unit, entry.digits ?? 0)}`}</title>
+                    <title>{`${month.label}: ${formatMetric(locale, metricValue(month, entry.metric), entry.unit, entry.digits ?? 0)}`}</title>
                   </circle>
                 );
               })}
@@ -691,7 +700,7 @@ function MonthlyLineChart({ months, series, labels }: { months: EnvironmentMonth
           </text>
         ))}
         <text x="48" y="26" fontSize="12" fill="var(--chart-text-muted)">
-          {labels.max}: {formatNumber(maxValue, 1)}
+          {labels.max}: {formatNumber(locale, maxValue, 1)}
         </text>
       </svg>
     </div>
@@ -709,6 +718,7 @@ function MonthlyMetricTable({
   labels: DashboardUiDictionary;
   limit?: number;
 }) {
+  const locale = useLocale();
   const visibleMonths = months.slice(-limit).reverse();
 
   if (visibleMonths.length === 0) {
@@ -732,7 +742,7 @@ function MonthlyMetricTable({
               <td className="px-3 py-2 font-semibold text-slate-900">{month.label}</td>
               {series.map((entry) => (
                 <td key={`${month.key}-${entry.key}`} className="px-3 py-2 font-semibold text-slate-700">
-                  {formatMetric(metricValue(month, entry.metric), entry.unit, entry.digits ?? 0)}
+                  {formatMetric(locale, metricValue(month, entry.metric), entry.unit, entry.digits ?? 0)}
                 </td>
               ))}
             </tr>
@@ -754,6 +764,7 @@ function BreakdownTable({
   labels: DashboardUiDictionary;
   digits?: number;
 }) {
+  const locale = useLocale();
   const visibleRows = rows.filter((row) => row.value > 0);
 
   if (visibleRows.length === 0) {
@@ -773,7 +784,7 @@ function BreakdownTable({
           {visibleRows.map((row) => (
             <tr key={row.label} className="border-t border-slate-100">
               <td className="px-3 py-2 font-semibold text-slate-900">{row.label}</td>
-              <td className="px-3 py-2 text-slate-700">{formatMetric(row.value, unit, digits)}</td>
+              <td className="px-3 py-2 text-slate-700">{formatMetric(locale, row.value, unit, digits)}</td>
             </tr>
           ))}
         </tbody>
@@ -820,17 +831,19 @@ function trendSeries(labels: DashboardUiDictionary) {
 }
 
 function SummaryCards({ summary, labels }: { summary: EnvironmentSummary; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <MiniStat label={labels.energyConsumption} value={formatMetric(summary.energyMwh, "MWh", 1)} tone="text-orange-700" />
-      <MiniStat label={labels.waterUsage} value={formatMetric(summary.waterM3, "m3", 1)} tone="text-sky-700" />
-      <MiniStat label={labels.waste} value={formatMetric(summary.totalWasteTons, "t", 2)} tone="text-emerald-700" />
-      <MiniStat label={labels.spills} value={formatNumber(summary.spills)} tone="text-rose-700" />
+      <MiniStat label={labels.energyConsumption} value={formatMetric(locale, summary.energyMwh, "MWh", 1)} tone="text-orange-700" />
+      <MiniStat label={labels.waterUsage} value={formatMetric(locale, summary.waterM3, "m3", 1)} tone="text-sky-700" />
+      <MiniStat label={labels.waste} value={formatMetric(locale, summary.totalWasteTons, "t", 2)} tone="text-emerald-700" />
+      <MiniStat label={labels.spills} value={formatNumber(locale, summary.spills)} tone="text-rose-700" />
     </div>
   );
 }
 
 function PlantComparisonCards({ plants, labels }: { plants: EnvironmentDashboardPlant[]; labels: DashboardUiDictionary }) {
+  const locale = useLocale();
   const summaries = plants
     .map((plant) => ({ plant, summary: summarizeEnvironmentMonths(plant.months) }))
     .sort((left, right) => right.summary.energyMwh - left.summary.energyMwh || left.plant.name.localeCompare(right.plant.name))
@@ -846,7 +859,7 @@ function PlantComparisonCards({ plants, labels }: { plants: EnvironmentDashboard
         <div key={plant.id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{plant.code}</p>
           <p className="mt-1 text-sm font-black text-slate-950">{plant.name}</p>
-          <p className="mt-2 text-xs font-semibold text-orange-700">{formatMetric(summary.energyMwh, "MWh", 1)}</p>
+          <p className="mt-2 text-xs font-semibold text-orange-700">{formatMetric(locale, summary.energyMwh, "MWh", 1)}</p>
         </div>
       ))}
     </div>
@@ -859,8 +872,9 @@ function renderWidgetContent(input: {
   summary: EnvironmentSummary;
   plants: EnvironmentDashboardPlant[];
   labels: DashboardUiDictionary;
+  locale: string;
 }) {
-  const { preference, months, summary, plants, labels } = input;
+  const { preference, months, summary, plants, labels, locale } = input;
   const localizedWasteBreakdown = summary.wasteBreakdown.map((item) => localizeWasteItem(item, labels));
 
   if (preference.id === "trend") {
@@ -912,9 +926,9 @@ function renderWidgetContent(input: {
     if (preference.view === "card") {
       return (
         <div className="grid gap-3 sm:grid-cols-3">
-          <MiniStat label={labels.nonHazardous} value={formatMetric(summary.nonHazardousWasteTons, "t", 2)} tone="text-lime-700" />
-          <MiniStat label={labels.hazardous} value={formatMetric(summary.hazardousWasteTons, "t", 2)} tone="text-rose-700" />
-          <MiniStat label={labels.recycled} value={formatMetric(summary.recycledWasteTons, "t", 2)} tone="text-emerald-700" />
+          <MiniStat label={labels.nonHazardous} value={formatMetric(locale, summary.nonHazardousWasteTons, "t", 2)} tone="text-lime-700" />
+          <MiniStat label={labels.hazardous} value={formatMetric(locale, summary.hazardousWasteTons, "t", 2)} tone="text-rose-700" />
+          <MiniStat label={labels.recycled} value={formatMetric(locale, summary.recycledWasteTons, "t", 2)} tone="text-emerald-700" />
         </div>
       );
     }
@@ -967,8 +981,8 @@ function renderWidgetContent(input: {
       <>
         <HorizontalBreakdown unit="MWh" digits={1} rows={rows} noDataLabel={labels.noDataForThisPeriod} />
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <MiniStat label={labels.heating} value={formatMetric(summary.heatingM3, "m3", 1)} tone="text-orange-800" />
-          <MiniStat label={labels.compressedAir} value={formatMetric(summary.compressedAirM3, "m3", 1)} tone="text-violet-800" />
+          <MiniStat label={labels.heating} value={formatMetric(locale, summary.heatingM3, "m3", 1)} tone="text-orange-800" />
+          <MiniStat label={labels.compressedAir} value={formatMetric(locale, summary.compressedAirM3, "m3", 1)} tone="text-violet-800" />
         </div>
       </>
     );
@@ -979,7 +993,7 @@ function renderWidgetContent(input: {
     if (preference.view === "bar") return <MonthlyBarChart months={months} series={series} labels={labels} />;
     if (preference.view === "line") return <MonthlyLineChart months={months} series={series} labels={labels} />;
     if (preference.view === "table") return <MonthlyMetricTable months={months} series={series} labels={labels} />;
-    return <MiniStat label={labels.monthsWithInputs} value={formatNumber(summary.monthsCount)} tone="text-emerald-950" />;
+    return <MiniStat label={labels.monthsWithInputs} value={formatNumber(locale, summary.monthsCount)} tone="text-emerald-950" />;
   }
 
   if (preference.id === "waterReuse") {
@@ -987,14 +1001,14 @@ function renderWidgetContent(input: {
     if (preference.view === "bar") return <MonthlyBarChart months={months} series={series} labels={labels} />;
     if (preference.view === "line") return <MonthlyLineChart months={months} series={series} labels={labels} />;
     if (preference.view === "table") return <MonthlyMetricTable months={months} series={series} labels={labels} />;
-    return <MiniStat label={labels.capturedWater} value={formatMetric(summary.waterCapturedM3, "m3", 1)} tone="text-sky-950" />;
+    return <MiniStat label={labels.capturedWater} value={formatMetric(locale, summary.waterCapturedM3, "m3", 1)} tone="text-sky-950" />;
   }
 
   const series = [metricSeries("hoursWorked", labels.hoursWorked, "h", "#f97316", 1)];
   if (preference.view === "bar") return <MonthlyBarChart months={months} series={series} labels={labels} />;
   if (preference.view === "line") return <MonthlyLineChart months={months} series={series} labels={labels} />;
   if (preference.view === "table") return <MonthlyMetricTable months={months} series={series} labels={labels} />;
-  return <MiniStat label={labels.hoursWorked} value={formatMetric(summary.hoursWorked, "h", 1)} tone="text-orange-950" />;
+  return <MiniStat label={labels.hoursWorked} value={formatMetric(locale, summary.hoursWorked, "h", 1)} tone="text-orange-950" />;
 }
 
 function sanitizePreferences(value: unknown): WidgetPreference[] {
@@ -1089,6 +1103,7 @@ function DashboardCustomizer({
               <select
                 value={preference.view}
                 onChange={(event) => updatePreference(preference.id, { view: event.target.value as VisualizationType })}
+                aria-label={`${labels.chartView}: ${getWidgetTitle(labels, preference.id)}`}
                 className="h-10 rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900"
               >
                 {(Object.keys(VIEW_LABEL_KEYS) as VisualizationType[]).map((view) => (
@@ -1149,6 +1164,7 @@ function EnvironmentDashboardWidgets({
   storageKeyBase: string;
   labels: DashboardUiDictionary;
 }) {
+  const locale = useLocale();
   const storageKey = `${storageKeyBase}-layout`;
   const [preferences, setPreferences] = useState<WidgetPreference[]>(DEFAULT_WIDGETS);
   const [loaded, setLoaded] = useState(false);
@@ -1185,7 +1201,7 @@ function EnvironmentDashboardWidgets({
             eyebrow={widgetEyebrow(preference, plants, labels)}
             className={preference.id === "trend" ? "xl:row-span-2" : undefined}
           >
-            {renderWidgetContent({ preference, months, summary, plants, labels })}
+            {renderWidgetContent({ preference, months, summary, plants, labels, locale })}
           </Panel>
         ))}
       </div>
@@ -1194,7 +1210,7 @@ function EnvironmentDashboardWidgets({
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {compactWidgets.map((preference) => (
             <Panel key={preference.id} title={getWidgetTitle(labels, preference.id)} eyebrow={widgetEyebrow(preference, plants, labels)}>
-              {renderWidgetContent({ preference, months, summary, plants, labels })}
+              {renderWidgetContent({ preference, months, summary, plants, labels, locale })}
             </Panel>
           ))}
         </div>
@@ -1214,8 +1230,9 @@ function buildRailState(input: {
   isDefaultPeriod: boolean;
   periodMonthsCount: number;
   labels: DashboardUiDictionary;
+  locale: string;
 }) {
-  const { metric, unit, digits, months, summary, comparisonMonths, comparisonSummary, isDefaultPeriod, periodMonthsCount, labels } = input;
+  const { metric, unit, digits, months, summary, comparisonMonths, comparisonSummary, isDefaultPeriod, periodMonthsCount, labels, locale } = input;
   const latest = months.at(-1);
   const primaryValue = summary[metric];
 
@@ -1223,9 +1240,9 @@ function buildRailState(input: {
     const latestValue = latest?.[metric] ?? 0;
     const previousValue = latest ? findPreviousMonth(comparisonMonths, latest, metric) : 0;
     return {
-      value: formatNumber(primaryValue, digits),
+      value: formatNumber(locale, primaryValue, digits),
       detailLabel: latest ? formatTemplate(labels.latestMonth, { month: latest.label }) : labels.noMonthlyData,
-      detailValue: latest ? formatMetric(latestValue, unit, digits) : undefined,
+      detailValue: latest ? formatMetric(locale, latestValue, unit, digits) : undefined,
       variation: latest ? percentChange(latestValue, previousValue) : null,
       variationContext: latest ? formatTemplate(labels.comparedWithMonthYear, { month: latest.month, year: latest.year - 1 }) : labels.noPreviousYearData,
     };
@@ -1235,9 +1252,9 @@ function buildRailState(input: {
   const singleMonth = periodMonthsCount === 1;
 
   return {
-    value: formatNumber(primaryValue, digits),
+    value: formatNumber(locale, primaryValue, digits),
     detailLabel: singleMonth ? labels.previousYearSameMonth : labels.previousYearSamePeriod,
-    detailValue: formatMetric(previousValue, unit, digits),
+    detailValue: formatMetric(locale, previousValue, unit, digits),
     variation: percentChange(primaryValue, previousValue),
     variationContext: singleMonth ? labels.comparedWithSameMonthLastYear : labels.comparedWithSamePeriodLastYear,
   };
@@ -1253,8 +1270,9 @@ export function EnvironmentDashboardBoard({
   periodMonthsCount = 12,
   storageKeyBase = "ma-hse-environment-dashboard",
   className,
-  labels = getUiDictionary("en").dashboard,
+  labels,
 }: Props) {
+  const locale = useLocale();
   const months = aggregateEnvironmentMonths(plants);
   const summary = summarizeEnvironmentMonths(months);
   const comparisonMonths = aggregateEnvironmentMonths(comparisonPlants);
@@ -1286,7 +1304,7 @@ export function EnvironmentDashboardBoard({
     },
     {
       title: labels.spills,
-      unit: "events",
+      unit: labels.kpiUnitEvents,
       metric: "spills" as const,
       digits: 0,
       icon: AlertTriangle,
@@ -1295,6 +1313,7 @@ export function EnvironmentDashboardBoard({
   ].map((card) => ({
     ...card,
     state: buildRailState({
+      locale,
       metric: card.metric,
       unit: card.unit,
       digits: card.digits,

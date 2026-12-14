@@ -3,8 +3,9 @@ import { ValidationQueue } from "@/components/feature/validation-queue";
 import { SewoValidationHistory } from "@/components/feature/sewo-validation-history";
 import { SewoValidationQueue } from "@/components/feature/sewo-validation-queue";
 import { AppHero, AppSectionHeader } from "@/components/ui/app-surface";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCodeOrThrow } from "@/lib/plant-by-code";
 import { isAllPlantsScope } from "@/lib/plant-scope";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { getLocalizedCommunicationUi } from "@/lib/services/communication-ui-localization";
@@ -14,8 +15,10 @@ import { getPendingSewoValidationRows, getSewoValidationHistoryRows } from "@/li
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
 import { getUiDictionary } from "@/lib/ui-language";
 import { COMMUNICATION_IN_VALIDATION_STATUSES } from "@/lib/communication-status";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("validation");
 
 export default async function ValidationPage({
   params,
@@ -23,7 +26,7 @@ export default async function ValidationPage({
   params: Promise<{ plant: string }>;
 }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) redirect("/login");
 
   const canUseValidation = session.user.plantRoles.some((entry) => entry.role === RoleCode.N1_CORPORATE || entry.role === RoleCode.N3_SAFETY);
@@ -46,7 +49,7 @@ export default async function ValidationPage({
         where: hasGlobalPlantAccess ? { isActive: true } : { code: { in: scopedPlantCodes }, isActive: true },
         orderBy: { code: "asc" },
       })
-    : [await prisma.plant.findUniqueOrThrow({ where: { code: plant } })];
+    : [await getPlantByCodeOrThrow(plant)];
   if (isAllPlants && plantRows.length <= 1) {
     if (!plantRows[0]?.code && !scopedPlantCodes[0]) redirect("/app/corporate");
     redirect(`/app/${plantRows[0]?.code ?? scopedPlantCodes[0]}/validation`);
@@ -96,6 +99,8 @@ export default async function ValidationPage({
     localizeMasterDataRows(MasterDataEntityType.AREA, uniqueAreas, uiLocale),
     localizeMasterDataRows(MasterDataEntityType.WORKSTATION, uniqueWorkstations, uiLocale),
   ]);
+  // One plant: its own zone. All plants: UTC, labelled next to each time.
+  const sewoTimeZone = isAllPlants ? "UTC" : plantRows[0]?.timezone ?? "UTC";
   const localizedAreaById = new Map(localizedAreas.map((row) => [row.id, row.name]));
   const localizedWorkstationById = new Map(localizedWorkstations.map((row) => [row.id, row.name]));
 
@@ -110,14 +115,14 @@ export default async function ValidationPage({
       {isN1 && (
         <section className="space-y-4">
           <AppSectionHeader title={sewoUiResult.ui.n1ValidationSewoSection} />
-          <SewoValidationQueue rows={pendingSewoRows} ui={sewoUiResult.ui} showPlant={isAllPlants} />
+          <SewoValidationQueue rows={pendingSewoRows} ui={sewoUiResult.ui} showPlant={isAllPlants} timeZone={sewoTimeZone} />
         </section>
       )}
 
       {isN1 && (
         <section className="space-y-4">
           <AppSectionHeader title={sewoUiResult.ui.n1ValidationHistorySection} />
-          <SewoValidationHistory rows={sewoValidationHistoryRows} ui={sewoUiResult.ui} />
+          <SewoValidationHistory rows={sewoValidationHistoryRows} ui={sewoUiResult.ui} timeZone={sewoTimeZone} />
         </section>
       )}
 

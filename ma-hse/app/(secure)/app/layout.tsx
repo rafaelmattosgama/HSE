@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { RoleCode } from "@prisma/client";
 import { MaSymbol } from "@/components/branding/ma-symbol";
 import { ActionFloatingAlert } from "@/components/feature/action-floating-alert";
+import { FloatingAlertTray } from "@/components/feature/floating-alert-tray";
 import { SewoApprovalFloatingAlert } from "@/components/feature/sewo-approval-floating-alert";
 import { ProfileAlertsButton } from "@/components/layout/profile-alerts-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -12,10 +12,11 @@ import { UiLanguageRuntime } from "@/components/layout/ui-language-runtime";
 import { UserMenu } from "@/components/layout/user-menu";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { DashboardWidth } from "@/components/layout/dashboard-width";
+import { SkipLink } from "@/components/layout/skip-link";
 import { ONBOARDING_PERMISSIONS } from "@/components/onboarding/onboarding-config";
 import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { canUseAgent } from "@/lib/agent/permissions";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { getDemoScriptForEmail } from "@/lib/demo-mode";
 import { env } from "@/lib/env";
 import { ALL_PLANTS_SCOPE, LAST_PLANT_COOKIE } from "@/lib/plant-scope";
@@ -30,7 +31,7 @@ export default async function SecureAppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   const cookieStore = await cookies();
 
   if (!session?.user) {
@@ -85,6 +86,7 @@ export default async function SecureAppLayout({
 
   const appShell = (
     <div className="app-shell">
+      <SkipLink label={ui.shell.skipToContent} />
       <DemoBanner />
       <UiLanguageRuntime locale={uiLocale} />
       <header className="app-topbar" data-onboarding="topbar">
@@ -104,7 +106,7 @@ export default async function SecureAppLayout({
                 {ui.modules.validation}
               </Link>
             ) : null}
-            <ThemeToggle initialTheme={theme} />
+            <ThemeToggle initialTheme={theme} labels={ui.shell} />
             {hasProfileAlerts ? (
               <ProfileAlertsButton
                 initialUnreadCount={unreadProfileAlertCount}
@@ -116,9 +118,11 @@ export default async function SecureAppLayout({
           </div>
         </DashboardWidth>
       </header>
-      <ActionFloatingAlert enabled={true} />
-      {/* Demo data always has pending S-EWOs; the floating alerts would cover the screen and the guided tour. */}
-      <SewoApprovalFloatingAlert enabled={hasN1Validation && !env.DEMO_MODE} />
+      <FloatingAlertTray>
+        <ActionFloatingAlert enabled={true} />
+        {/* Demo data always has pending S-EWOs; the floating alerts would cover the screen and the guided tour. */}
+        <SewoApprovalFloatingAlert enabled={hasN1Validation && !env.DEMO_MODE} />
+      </FloatingAlertTray>
       <div className="app-content">{children}</div>
     </div>
   );

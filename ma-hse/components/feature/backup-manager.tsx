@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BACKUP_PASSWORD_MIN_LENGTH, RESTORE_CONFIRMATION_TEXT } from "@/lib/backup/constants";
 import { getBackupUi } from "@/lib/backup-ui";
+import { formatDateTime } from "@/lib/format";
 
 type JobView = {
   id: string;
@@ -99,7 +100,8 @@ export function BackupManager(props: BackupManagerProps) {
   const [emailBlock, setEmailBlock] = useState(props.emailBlock);
   const [emailMessage, setEmailMessage] = useState("");
 
-  const formatDate = (iso: string) => new Date(iso).toLocaleString(ui.dateLocale);
+  // N0 page, no plant: times in UTC, labelled.
+  const formatDate = (iso: string) => `${formatDateTime(iso, { locale: ui.dateLocale, timeZone: "UTC" })} UTC`;
   const describeError = useCallback((err: unknown) => {
     const code = err instanceof ApiError ? err.code : null;
     return (code && ui.errors[code]) || (err instanceof Error && err.message) || ui.genericError;

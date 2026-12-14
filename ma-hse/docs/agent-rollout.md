@@ -10,13 +10,16 @@ O agente e controlado por variaveis server-side:
 | --- | --- | --- |
 | `AGENT_ENABLED` | `false` em producao | Feature flag principal. Quando `false`, a UI nao aparece e o endpoint bloqueia antes de mock, OpenAI, tools e confirmations. |
 | `AGENT_MOCK_MODE` | `false` em producao | Quando `true`, usa runner mock e nao chama OpenAI. |
+| `AGENT_PROVIDER` | `anthropic` em producao | Decisao de 14/12/2026. Sem a variavel, vale `openai`. Com `anthropic` o agente usa `ANTHROPIC_API_KEY` e `ANTHROPIC_MODEL`. |
+| `ANTHROPIC_API_KEY` | apenas server-side | Chave do agente com `AGENT_PROVIDER=anthropic`. Nunca usar `NEXT_PUBLIC`. |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Modelo do agente com `AGENT_PROVIDER=anthropic`. |
 | `OPENAI_API_KEY` | vazio ate ativacao real | Deve existir apenas server-side. Nunca usar `NEXT_PUBLIC`. |
 | `OPENAI_AGENT_MODEL` | `gpt-5.4-mini` | Modelo do agente real. |
 | `AGENT_RATE_LIMIT_ENABLED` | `true` | Ativa o rate limit para roles nao isentas. |
 | `AGENT_RATE_LIMIT_WINDOW_SECONDS` | `60` | Janela do rate limit. |
 | `AGENT_RATE_LIMIT_MAX_REQUESTS` | `20` | Pedidos por janela para roles nao isentas. |
 | `AGENT_MAX_MESSAGE_CHARS` | `4000` | Limite de tamanho do input. Aplica-se tambem a N0, N1 e N3. |
-| `AGENT_REQUEST_TIMEOUT_MS` | `30000` | Timeout do agente real. |
+| `AGENT_REQUEST_TIMEOUT_MS` | `30000` | Timeout do agente real. Com `anthropic` o minimo efetivo e 60 s. |
 | `AGENT_MAX_TOOL_CALLS` | `8` | Limite de tools por request no agente real. |
 | `AGENT_MAX_OUTPUT_CHARS` | `4000` | Limite da resposta final. |
 
@@ -133,13 +136,14 @@ Com esta configuracao:
 
 ### Producao ativada
 
-Ativar apenas apos a checklist de pre-producao estar completa.
+Decisao de 14/12/2026: o agente passa a modo ativo em producao, com a Anthropic. Ativar apos a checklist de pre-producao. O contentor `app` precisa de saida HTTPS para `api.anthropic.com`.
 
 ```env
 AGENT_ENABLED=true
 AGENT_MOCK_MODE=false
-OPENAI_API_KEY=<server-side-secret>
-OPENAI_AGENT_MODEL=gpt-5.4-mini
+AGENT_PROVIDER=anthropic
+ANTHROPIC_API_KEY=<server-side-secret>
+ANTHROPIC_MODEL=claude-sonnet-5-5
 AGENT_RATE_LIMIT_ENABLED=true
 AGENT_RATE_LIMIT_WINDOW_SECONDS=60
 AGENT_RATE_LIMIT_MAX_REQUESTS=20
@@ -176,8 +180,25 @@ Para voltar ao agente real:
 ```env
 AGENT_ENABLED=true
 AGENT_MOCK_MODE=false
-OPENAI_API_KEY=<server-side-secret>
+AGENT_PROVIDER=anthropic
+ANTHROPIC_API_KEY=<server-side-secret>
 ```
+
+## Validar Anthropic API
+
+Com `AGENT_PROVIDER=anthropic`:
+
+1. Testar a chave, o modelo e a rede a partir do contentor `app` com o teste sanitizado da Anthropic em `docs/deploy-master-data-translations-production.md` (secao 5). Para testar o modelo do agente e nao o das traducoes, correr com `docker compose @Compose exec -T -e ANTHROPIC_TRANSLATION_MODEL= app node --input-type=module`. O resultado tem de ser HTTP 200.
+2. Abrir a app como uma role autorizada numa plant valida.
+3. Executar `kpis` no chat e confirmar resposta normal.
+4. Confirmar audit logs com o mesmo `requestId` para endpoint e resposta.
+
+Erros esperados, seguros:
+
+- Credito: `A conta Anthropic API nao tem credito disponivel.`
+- Autenticacao: `Nao foi possivel autenticar o agente Anthropic neste ambiente.`
+- Limite do fornecedor: `O fornecedor de IA recebeu demasiados pedidos. Tenta novamente dentro de alguns segundos.`
+- Timeout: `O agente demorou demasiado a responder. Tenta novamente.`
 
 ## Validar OpenAI API
 
@@ -301,9 +322,8 @@ Tambem validar apos restart do processo:
 - [ ] `npx next build` executado com sucesso.
 - [ ] `AGENT_ENABLED=false` definido por defeito em producao ate ativacao explicita.
 - [ ] `AGENT_MOCK_MODE=false` definido em producao.
-- [ ] `OPENAI_API_KEY` configurada apenas server-side.
-- [ ] Billing OpenAI confirmado.
-- [ ] Quota OpenAI confirmada.
+- [ ] Com `AGENT_PROVIDER=anthropic`: `ANTHROPIC_API_KEY` configurada apenas server-side, credito Anthropic confirmado e saida HTTPS para `api.anthropic.com` a partir do contentor `app`.
+- [ ] Com `AGENT_PROVIDER=openai`: `OPENAI_API_KEY` configurada apenas server-side, billing e quota OpenAI confirmados.
 - [ ] Audit logs acessiveis apenas a roles autorizadas.
 - [ ] `N2_PLANT_MANAGER` e inferiores sem acesso ao agente.
 - [ ] `N3_SAFETY` limitado a sua plant nos audit logs.

@@ -1,30 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
+import { getAccountUi } from "@/lib/account-ui";
+
+type PasswordField = "new" | "confirm";
 
 export function ChangePasswordForm() {
+  const ui = getAccountUi(useLocale());
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
+  const [invalidField, setInvalidField] = useState<PasswordField | null>(null);
+  const messageId = useId();
+
+  function fieldErrorProps(field: PasswordField) {
+    return invalidField === field ? { "aria-invalid": true, "aria-describedby": messageId } : {};
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setMessage("");
+    setInvalidField(null);
 
     if (newPassword.length < 8) {
-      setMessage("A nova senha precisa ter pelo menos 8 caracteres.");
+      setMessage(ui.password.minLength);
+      setInvalidField("new");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setMessage("A confirmacao da senha nao confere.");
+      setMessage(ui.password.mismatch);
+      setInvalidField("confirm");
       return;
     }
     if (currentPassword === newPassword) {
-      setMessage("A nova senha precisa ser diferente da senha atual.");
+      setMessage(ui.password.sameAsCurrent);
+      setInvalidField("new");
       return;
     }
 
@@ -43,17 +59,17 @@ export function ChangePasswordForm() {
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
         const apiMessage = json?.message as string | undefined;
-        setMessage(apiMessage ?? "Falha ao alterar a senha.");
+        setMessage(apiMessage ?? ui.password.changeFailed);
         return;
       }
 
       setSuccess(true);
-      setMessage("Senha alterada com sucesso. Redirecionando...");
+      setMessage(ui.forcedChange.changedRedirecting);
       window.setTimeout(() => {
         window.location.href = "/app/corporate";
       }, 700);
     } catch {
-      setMessage("Erro inesperado ao alterar senha.");
+      setMessage(ui.password.unexpected);
     } finally {
       setLoading(false);
     }
@@ -62,14 +78,12 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-slate-900">Troca obrigatoria de senha</h1>
-        <p className="text-sm text-slate-600">
-          Este usuario recebeu senha temporaria. Defina uma nova senha para continuar.
-        </p>
+        <h1 className="text-2xl font-semibold text-slate-900">{ui.forcedChange.title}</h1>
+        <p className="text-sm text-slate-600">{ui.forcedChange.description}</p>
       </header>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-slate-800">Senha atual</span>
+        <span className="mb-1 block text-sm font-medium text-slate-800">{ui.password.current}</span>
         <input
           type="password"
           value={currentPassword}
@@ -80,11 +94,15 @@ export function ChangePasswordForm() {
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-slate-800">Nova senha</span>
+        <span className="mb-1 block text-sm font-medium text-slate-800">{ui.password.new}</span>
         <input
           type="password"
           value={newPassword}
-          onChange={(event) => setNewPassword(event.target.value)}
+          onChange={(event) => {
+            setNewPassword(event.target.value);
+            setInvalidField(null);
+          }}
+          {...fieldErrorProps("new")}
           className="w-full rounded-md border border-slate-300 px-3 py-2"
           minLength={8}
           required
@@ -92,11 +110,15 @@ export function ChangePasswordForm() {
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-slate-800">Confirmar nova senha</span>
+        <span className="mb-1 block text-sm font-medium text-slate-800">{ui.password.confirm}</span>
         <input
           type="password"
           value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
+          onChange={(event) => {
+            setConfirmPassword(event.target.value);
+            setInvalidField(null);
+          }}
+          {...fieldErrorProps("confirm")}
           className="w-full rounded-md border border-slate-300 px-3 py-2"
           minLength={8}
           required
@@ -104,11 +126,11 @@ export function ChangePasswordForm() {
       </label>
 
       {message ? (
-        <p className={`text-sm ${success ? "text-emerald-700" : "text-red-700"}`}>{message}</p>
+        <FormMessage id={messageId} tone={success ? "status" : "error"} className={`text-sm ${success ? "text-emerald-700" : "text-red-700"}`}>{message}</FormMessage>
       ) : null}
 
       <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? "Salvando..." : "Alterar senha"}
+        {loading ? ui.forcedChange.saving : ui.forcedChange.submit}
       </Button>
     </form>
   );

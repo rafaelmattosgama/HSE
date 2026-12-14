@@ -1,13 +1,5 @@
+import { escapeHtml } from "@/lib/html";
 import { sendViaSmtpGateway } from "@/lib/services/smtp-gateway-client";
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 export async function sendVerificationEmailViaGateway(input: {
   identifier: string;

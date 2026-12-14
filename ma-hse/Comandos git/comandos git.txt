@@ -17,7 +17,7 @@ Teste final
 
 cd C:\HSE\ma-hse
 docker compose up -d
-3.0.2
+npm run dev:all
 
 
 cd C:\HSE\ma-hse
@@ -27,8 +27,7 @@ npm run dev:all
 
 Teste
 
-user: admin@maxsafety.com
-palavra-passe: pNh68JBNTq
+
 
 
 

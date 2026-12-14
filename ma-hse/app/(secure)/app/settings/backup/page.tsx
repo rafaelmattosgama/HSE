@@ -1,17 +1,20 @@
 import { RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { BackupManager } from "@/components/feature/backup-manager";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { describeBackupJob, findActiveBackupJob, findLatestCompletedExportJob, findLatestRestoreJob } from "@/lib/backup/backup-jobs";
 import { BACKUP_KEYS, deleteExpiredBackupObjects, headBackupObject } from "@/lib/backup/backup-storage";
 import { getOutboundEmailBlock } from "@/lib/backup/platform-flags";
 import { getBackupUi } from "@/lib/backup-ui";
 import { env } from "@/lib/env";
 import { getServerUiLocale } from "@/lib/server-ui-language";
+import { MAIN_CONTENT_ID } from "@/components/layout/skip-link";
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = pageMetadata((_ui, locale) => getBackupUi(locale).title);
 
 export default async function BackupSettingsPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) redirect("/login");
   if (!session.user.plantRoles.some((entry) => entry.role === RoleCode.N0_ADMIN)) redirect("/app/corporate");
 
@@ -28,7 +31,7 @@ export default async function BackupSettingsPage() {
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-6">
+    <main id={MAIN_CONTENT_ID} className="mx-auto w-full max-w-5xl space-y-6 px-6 py-6">
       <header className="rounded-2xl bg-white p-6 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{ui.eyebrow}</p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">{ui.title}</h1>

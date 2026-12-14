@@ -52,7 +52,7 @@ export function ProfessionalRiskSelect({
   const groups = groupProfessionalRisks(risks);
 
   return (
-    <select value={value} onChange={(event) => onChange(event.target.value)} className={className} disabled={disabled} required={required}>
+    <select value={value} onChange={(event) => onChange(event.target.value)} aria-label={placeholder} className={className} disabled={disabled} required={required}>
       <option value="">{placeholder}</option>
       {groups.map((group) => (
         <optgroup key={group.category} label={group.category}>

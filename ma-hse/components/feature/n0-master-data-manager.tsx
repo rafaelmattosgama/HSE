@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { parseApiResponse, requireApiResponse } from "@/lib/client-api";
 import { isPl01Code } from "@/lib/defaults/pl01-master-data";
@@ -768,7 +769,7 @@ export function N0MasterDataManager({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+              className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
               onClick={() => void deactivateAllCatalog(type)}
               disabled={!hasActiveItems || Boolean(deletingKey)}
             >
@@ -787,6 +788,7 @@ export function N0MasterDataManager({
           onChange={(event) => updateForm(type, { code: event.target.value })}
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
           placeholder={section.codePlaceholder}
+          aria-label={section.codePlaceholder}
           required
         />
 
@@ -796,6 +798,7 @@ export function N0MasterDataManager({
             onChange={(event) => updateForm(type, { category: event.target.value })}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.category}
+            aria-label={labels.category}
             required
           />
         ) : null}
@@ -805,13 +808,14 @@ export function N0MasterDataManager({
           onChange={(event) => updateForm(type, { name: event.target.value })}
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
           placeholder={section.namePlaceholder}
+          aria-label={section.namePlaceholder}
           required
         />
 
         <Button type="submit" size="sm" disabled={savingKey === `catalog:${type}`}>
           {savingKey === `catalog:${type}` ? labels.saving : form.id ? labels.saveChanges : section.createLabel}
         </Button>
-        {catalogMessages[type] ? <p className="text-xs text-slate-600" aria-live="polite">{catalogMessages[type]}</p> : null}
+        {catalogMessages[type] ? <FormMessage className="text-xs text-slate-600">{catalogMessages[type]}</FormMessage> : null}
 
         <div className="max-h-56 space-y-2 overflow-y-auto text-xs text-slate-600">
           {catalogs[type].length === 0 ? (
@@ -828,13 +832,13 @@ export function N0MasterDataManager({
                   ) : null}
                 </p>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button type="button" className="text-xs font-medium text-slate-600 hover:text-slate-900" onClick={() => startEdit(type, item)} disabled={Boolean(deletingKey)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900" onClick={() => startEdit(type, item)} disabled={Boolean(deletingKey)}>
                     {labels.edit}
                   </button>
                   {type === "equipment" && item.isActive === false ? (
                     <button
                       type="button"
-                      className="text-xs font-medium text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
+                      className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                       onClick={() => void activateEquipment(item)}
                       disabled={Boolean(deletingKey) || Boolean(savingKey)}
                     >
@@ -843,7 +847,7 @@ export function N0MasterDataManager({
                   ) : (
                     <button
                       type="button"
-                      className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+                      className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
                       onClick={() => void deactivateCatalog(type, item)}
                       disabled={Boolean(deletingKey) || Boolean(savingKey)}
                     >
@@ -895,7 +899,7 @@ export function N0MasterDataManager({
           ) : null}
         </div> : null}
       </header>
-      {globalMessage ? <p className="text-xs text-slate-600" aria-live="polite">{globalMessage}</p> : null}
+      {globalMessage ? <FormMessage className="text-xs text-slate-600">{globalMessage}</FormMessage> : null}
 
       <div className="grid gap-4 xl:grid-cols-2">
         {catalogTypes.filter((type) => type === "area" || type === "workstation" || type === "equipment").map(renderCatalogCard)}
@@ -908,7 +912,7 @@ export function N0MasterDataManager({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+                className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
                 onClick={() => void deactivateAllWorkers()}
                 disabled={workers.length === 0 || Boolean(deletingKey)}
               >
@@ -916,7 +920,7 @@ export function N0MasterDataManager({
               </button>
               {workerForm.id ? (
                 <>
-                  <button type="button" className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void permanentlyDeleteWorker()} disabled={Boolean(deletingKey)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void permanentlyDeleteWorker()} disabled={Boolean(deletingKey)}>
                     {labels.workerPermanentDelete}
                   </button>
                   <button type="button" className="text-xs font-medium text-slate-500 hover:text-slate-700" onClick={() => setWorkerForm({ ...EMPTY_WORKER_FORM })}>
@@ -932,6 +936,7 @@ export function N0MasterDataManager({
             onChange={(event) => updateWorkerForm({ employeeNo: event.target.value })}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.employeeNumber}
+            aria-label={labels.employeeNumber}
             required
           />
           <input
@@ -939,6 +944,7 @@ export function N0MasterDataManager({
             onChange={(event) => updateWorkerForm({ name: event.target.value })}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.workerName}
+            aria-label={labels.workerName}
             required
           />
           <input
@@ -946,6 +952,7 @@ export function N0MasterDataManager({
             onChange={(event) => updateWorkerForm({ dept: event.target.value })}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.department}
+            aria-label={labels.department}
           />
 
           {workerForm.id ? (
@@ -957,7 +964,7 @@ export function N0MasterDataManager({
           <Button type="submit" size="sm" disabled={savingKey === "worker"}>
             {savingKey === "worker" ? labels.saving : workerForm.id ? labels.saveChanges : labels.saveWorker}
           </Button>
-          {workerMessage ? <p className="text-xs text-slate-600" aria-live="polite">{workerMessage}</p> : null}
+          {workerMessage ? <FormMessage className="text-xs text-slate-600">{workerMessage}</FormMessage> : null}
 
           <div className="max-h-56 space-y-2 overflow-y-auto text-xs text-slate-600">
             {workers.length === 0 ? (
@@ -967,15 +974,15 @@ export function N0MasterDataManager({
                 <div key={worker.id} className="flex items-center justify-between gap-3 rounded-md border border-slate-100 px-2 py-1.5">
                   <p className="min-w-0 truncate">
                     <span data-no-translate>{worker.employeeNo}</span>
-                    <span> - {worker.name}{worker.dept ? ` (${worker.dept})` : ""} · {worker.isActive === false ? labels.inactive : labels.active}</span>
+                    <span data-no-translate> - {worker.name}{worker.dept ? ` (${worker.dept})` : ""} · {worker.isActive === false ? labels.inactive : labels.active}</span>
                   </p>
                   <div className="flex shrink-0 items-center gap-2">
-                    <button type="button" className="text-xs font-medium text-slate-600 hover:text-slate-900" onClick={() => startWorkerEdit(worker)} disabled={Boolean(deletingKey)}>
+                    <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900" onClick={() => startWorkerEdit(worker)} disabled={Boolean(deletingKey)}>
                       {labels.edit}
                     </button>
                     <button
                       type="button"
-                      className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+                      className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
                       onClick={() => void deactivateWorker(worker)}
                       disabled={Boolean(deletingKey) || worker.isActive === false}
                     >

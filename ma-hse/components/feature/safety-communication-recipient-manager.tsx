@@ -10,6 +10,7 @@ import type {
   SafetyCommunicationAlertRecipientRow,
   SafetyCommunicationAlertRecipientUserOption,
 } from "@/lib/services/safety-communication-alert-service";
+import { FormMessage } from "@/components/ui/form-message";
 
 function sortRecipients(rows: SafetyCommunicationAlertRecipientRow[]) {
   return [...rows].sort(
@@ -205,7 +206,7 @@ export function SafetyCommunicationRecipientManager({
                 </div>
                 <button
                   type="button"
-                  className="text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
+                  className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
                   onClick={() => void removeRecipient(row)}
                   disabled={Boolean(deletingId)}
                 >
@@ -217,7 +218,7 @@ export function SafetyCommunicationRecipientManager({
         </div>
       </div>
 
-      {message ? <p className="mt-4 text-sm text-slate-600">{message}</p> : null}
+      {message ? <FormMessage className="mt-4 text-sm text-slate-600">{message}</FormMessage> : null}
     </section>
   );
 }

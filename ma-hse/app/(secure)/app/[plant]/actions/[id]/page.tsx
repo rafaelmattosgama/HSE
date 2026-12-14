@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth";
 import { notFound } from "next/navigation";
 import {
   formatLocalizedActionCategory,
@@ -9,14 +8,18 @@ import {
   formatLocalizedActionStatus,
 } from "@/lib/actions-ui";
 import { getActionLinkedRecordCodes, getActionLinkedRecordDescription } from "@/lib/action-linked-record";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCode } from "@/lib/plant-by-code";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { canCloseAction } from "@/lib/rbac/action-close";
 import { getLocalizedActionsUi } from "@/lib/services/actions-ui-localization";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
 import { ActionFollowUp } from "@/components/feature/action-follow-up";
 import { RoleCode } from "@prisma/client";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("actions");
 
 export default async function ActionDetailPage({
   params,
@@ -24,9 +27,9 @@ export default async function ActionDetailPage({
   params: Promise<{ plant: string; id: string }>;
 }) {
   const { plant, id } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
 
-  const plantRow = await prisma.plant.findUnique({ where: { code: plant } });
+  const plantRow = await getPlantByCode(plant);
   if (!plantRow) notFound();
   const uiLocale = await getServerUiLocale({
     userLanguage: session?.user.language,
@@ -66,15 +69,14 @@ export default async function ActionDetailPage({
   });
 
   if (!action) notFound();
-  const actionsUi = await getLocalizedActionsUi(uiLocale);
   const linkedRecordDescription = getActionLinkedRecordDescription(action);
   const linkedRecordCodes = getActionLinkedRecordCodes(action);
-  const [translatedTitle, translatedDescription, translatedLinkedRecordDescription] = await translateForViewer(uiLocale, [
-    action.title,
-    action.description,
-    linkedRecordDescription,
+  // Independent lookups that each wait for the translation provider on a cache miss.
+  const [actionsUi, [translatedTitle, translatedDescription, translatedLinkedRecordDescription], translatedUpdates] = await Promise.all([
+    getLocalizedActionsUi(uiLocale),
+    translateForViewer(uiLocale, [action.title, action.description, linkedRecordDescription]),
+    translateForViewer(uiLocale, action.updates.map((update) => update.content)),
   ]);
-  const translatedUpdates = await translateForViewer(uiLocale, action.updates.map((update) => update.content));
   const actorRole = session?.user.plantRoles.some((entry) => entry.role === RoleCode.N0_ADMIN)
     ? RoleCode.N0_ADMIN
     : session?.user.plantRoles.some((entry) => entry.role === RoleCode.N1_CORPORATE)
@@ -122,12 +124,12 @@ export default async function ActionDetailPage({
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{actionsUi.detail.description}</h2>
-        <p className="mt-3 text-sm text-slate-800">{translatedDescription || "-"}</p>
+        <p data-no-translate className="mt-3 text-sm text-slate-800">{translatedDescription || "-"}</p>
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{actionsUi.detail.linkedRecordDescription}</h2>
-        <p className="mt-3 text-sm text-slate-800">{translatedLinkedRecordDescription || "-"}</p>
+        <p data-no-translate className="mt-3 text-sm text-slate-800">{translatedLinkedRecordDescription || "-"}</p>
       </section>
 
       <section className="grid gap-4 md:grid-cols-3">
@@ -142,14 +144,14 @@ export default async function ActionDetailPage({
 
         <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{actionsUi.detail.coOwners}</h2>
-          <div className="mt-3 space-y-2 text-sm">
+          <div data-no-translate className="mt-3 space-y-2 text-sm">
             {action.coOwners.length > 0 ? action.coOwners.map((entry) => <p key={entry.id}>{entry.user.name}</p>) : <p>-</p>}
           </div>
         </article>
 
         <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{actionsUi.detail.evidence}</h2>
-          <div className="mt-3 space-y-2 text-sm">
+          <div data-no-translate className="mt-3 space-y-2 text-sm">
             {action.evidenceAttachments.length > 0 ? (
               action.evidenceAttachments.map((entry) => <p key={entry.id}>{entry.fileName}</p>)
             ) : (
@@ -161,6 +163,8 @@ export default async function ActionDetailPage({
 
       <ActionFollowUp
         plant={plant}
+        locale={uiLocale}
+        timeZone={plantRow.timezone}
         actionId={action.id}
         status={action.status}
         canAddUpdate={canAddUpdate}

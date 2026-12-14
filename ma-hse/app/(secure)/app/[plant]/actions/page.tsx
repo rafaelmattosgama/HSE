@@ -1,12 +1,13 @@
 import { CommunicationStatus, MasterDataEntityType, RoleCode } from "@prisma/client";
 import { CreateActionQuick } from "@/components/feature/create-action-quick";
 import { ActionsTable } from "@/components/feature/actions-table";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import {
   formatLocalizedActionManualOrigin,
   formatLocalizedActionSourceType,
 } from "@/lib/actions-ui";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCodeOrThrow } from "@/lib/plant-by-code";
 import { isAllPlantsScope } from "@/lib/plant-scope";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { getLocalizedActionsUi } from "@/lib/services/actions-ui-localization";
@@ -14,8 +15,11 @@ import { getLocalizedCommunicationUi } from "@/lib/services/communication-ui-loc
 import { localizeMasterDataRows } from "@/lib/services/master-data-translation-service";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
 import { getUiDictionary } from "@/lib/ui-language";
-import { getServerSession } from "next-auth";
+import { getMissingCodeLabel } from "@/lib/record-code-ui";
 import { redirect } from "next/navigation";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("actions");
 
 const DELETE_ACTION_ROLES: RoleCode[] = [
   RoleCode.N0_ADMIN,
@@ -35,7 +39,7 @@ function isPresent<T>(value: T): value is NonNullable<T> {
 
 export default async function ActionsPage({ params }: { params: Promise<{ plant: string }> }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) redirect("/login");
 
   const isAllPlants = isAllPlantsScope(plant);
@@ -48,7 +52,7 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
         where: hasGlobalPlantAccess ? { isActive: true } : { code: { in: scopedPlantCodes }, isActive: true },
         orderBy: { code: "asc" },
       })
-    : [await prisma.plant.findUniqueOrThrow({ where: { code: plant } })];
+    : [await getPlantByCodeOrThrow(plant)];
   if (isAllPlants && plantRows.length <= 1) {
     if (!plantRows[0]?.code && !scopedPlantCodes[0]) redirect("/app/corporate");
     redirect(`/app/${plantRows[0]?.code ?? scopedPlantCodes[0]}/actions`);
@@ -141,10 +145,19 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
         : session.user.plantRoles.find((entry) => entry.plantCode === plant)?.role ?? null;
   const canDeleteActions = Boolean(actorRole && DELETE_ACTION_ROLES.includes(actorRole));
 
-  const communicationUi = await getLocalizedCommunicationUi(uiLocale);
-  const actionsUi = await getLocalizedActionsUi(uiLocale);
-  const translatedTitles = await translateForViewer(uiLocale, actions.map((action) => action.title));
-  const [localizedCommunicationAreas, localizedCommunicationWorkstations, localizedActionLocals] = await Promise.all([
+  // Independent translation and localisation lookups: on a translation cache miss each one waits
+  // for the provider, so they run together instead of one after another.
+  const [
+    communicationUi,
+    actionsUi,
+    translatedTitles,
+    localizedCommunicationAreas,
+    localizedCommunicationWorkstations,
+    localizedActionLocals,
+  ] = await Promise.all([
+    getLocalizedCommunicationUi(uiLocale),
+    getLocalizedActionsUi(uiLocale),
+    translateForViewer(uiLocale, actions.map((action) => action.title)),
     localizeMasterDataRows(
       MasterDataEntityType.AREA,
       actions
@@ -195,7 +208,7 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
           }))}
           communicationOptions={communications.map((entry) => ({
             id: entry.id,
-            label: `${entry.codigoCompleto ?? entry.codigoAbreviado ?? "Requires code update"} | ${entry.eventDatetime.toISOString().slice(0, 10)} | ${communicationUi.communicationTypeLabels[entry.type] ?? entry.type} | ${entry.reporterName}`,
+            label: `${entry.codigoCompleto ?? entry.codigoAbreviado ?? getMissingCodeLabel(uiLocale)} | ${entry.eventDatetime.toISOString().slice(0, 10)} | ${communicationUi.communicationTypeLabels[entry.type] ?? entry.type} | ${entry.reporterName}`,
           }))}
           sewoOptions={sewoRecords.map((entry) => ({
             id: entry.id,
@@ -209,7 +222,7 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
         />
       ) : (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
-          Para criar acoes, selecione uma planta especifica no seletor.
+          {ui.shell.actionsRequirePlant}
         </div>
       )}
 
@@ -219,6 +232,7 @@ export default async function ActionsPage({ params }: { params: Promise<{ plant:
         labels={actionsUi.table}
         statusLabels={actionsUi.statusLabels}
         priorityLabels={actionsUi.priorityLabels}
+        paginationLabels={ui.pagination}
         showPlant={isAllPlants}
         actions={actions.map((row, index) => ({
           id: row.id,

@@ -47,7 +47,7 @@ describe("SewoValidationQueue", () => {
   it("opens the share choice before validation and sends Don't share as a normal validation", async () => {
     const fetchMock = vi.fn().mockResolvedValue(successResponse());
     vi.stubGlobal("fetch", fetchMock);
-    render(createElement(SewoValidationQueue, { rows: [row], ui, showPlant: true }));
+    render(createElement(SewoValidationQueue, { rows: [row], ui, showPlant: true, timeZone: "Europe/Lisbon" }));
 
     expect(screen.queryByTitle(ui.n1ValidationExportExcel)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: ui.n1ValidationApprove }));
@@ -68,7 +68,7 @@ describe("SewoValidationQueue", () => {
   it("uses the existing approval endpoint with sharing when Share is chosen", async () => {
     const fetchMock = vi.fn().mockResolvedValue(successResponse());
     vi.stubGlobal("fetch", fetchMock);
-    render(createElement(SewoValidationQueue, { rows: [row], ui }));
+    render(createElement(SewoValidationQueue, { rows: [row], ui, timeZone: "Europe/Lisbon" }));
 
     fireEvent.click(screen.getByRole("button", { name: ui.n1ValidationApprove }));
     fireEvent.click(screen.getByRole("button", { name: ui.n1ValidationSharePromptShare }));
@@ -84,7 +84,7 @@ describe("SewoValidationQueue", () => {
     const fetchMock = vi.fn().mockResolvedValue(successResponse());
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("confirm", vi.fn(() => true));
-    render(createElement(SewoValidationQueue, { rows: [row], ui }));
+    render(createElement(SewoValidationQueue, { rows: [row], ui, timeZone: "Europe/Lisbon" }));
 
     fireEvent.click(screen.getByRole("button", { name: ui.n1ValidationReject }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));

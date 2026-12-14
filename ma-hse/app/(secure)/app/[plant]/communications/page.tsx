@@ -1,12 +1,12 @@
 import { CommunicationStatus, MasterDataEntityType, RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { CreateCommunicationQuick } from "@/components/feature/create-communication-quick";
 import { CommunicationsTable } from "@/components/feature/communications-table";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { canManageCommunicationClassification } from "@/lib/communication-classification";
 import { DEFAULT_NEAR_MISS_TYPE_CODES } from "@/lib/defaults/near-miss-types";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCodeOrThrow } from "@/lib/plant-by-code";
 import { isAllPlantsScope } from "@/lib/plant-scope";
 import { localizeBodyPartRows, localizeInjuryTypeRows } from "@/lib/public-report";
 import { getServerUiLocale } from "@/lib/server-ui-language";
@@ -21,6 +21,9 @@ import { ensureDefaultNearMissTypes } from "@/lib/services/near-miss-type-servic
 import { ensureDefaultUnsafeActTypes } from "@/lib/services/unsafe-act-type-service";
 import { ensureDefaultUnsafeConditionTypes } from "@/lib/services/unsafe-condition-type-service";
 import { getUiDictionary } from "@/lib/ui-language";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("communications");
 
 const LINKED_ACTION_ROLES: RoleCode[] = [
   RoleCode.N1_CORPORATE,
@@ -40,7 +43,7 @@ export default async function CommunicationsPage({
   params: Promise<{ plant: string }>;
 }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) redirect("/login");
 
   const isAllPlants = isAllPlantsScope(plant);
@@ -53,7 +56,7 @@ export default async function CommunicationsPage({
         where: hasGlobalPlantAccess ? { isActive: true } : { code: { in: scopedPlantCodes }, isActive: true },
         orderBy: { code: "asc" },
       })
-    : [await prisma.plant.findUniqueOrThrow({ where: { code: plant } })];
+    : [await getPlantByCodeOrThrow(plant)];
   if (isAllPlants && plantRows.length <= 1) {
     if (!plantRows[0]?.code && !scopedPlantCodes[0]) redirect("/app/corporate");
     redirect(`/app/${plantRows[0]?.code ?? scopedPlantCodes[0]}/communications`);
@@ -112,7 +115,8 @@ export default async function CommunicationsPage({
         nearMissType: true,
       },
       // No row cap: filtering, search and export run client-side over this list,
-      // so a cap hides older communications from every filter.
+      // so a cap hides older communications from every filter. The table renders
+      // it 50 rows at a time (components/ui/table-pagination.tsx).
       orderBy: { eventDatetime: "desc" },
     }),
     prisma.area.findMany({
@@ -212,7 +216,7 @@ export default async function CommunicationsPage({
         />
       ) : (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
-          Para criar comunicacoes, selecione uma planta especifica no seletor.
+          {ui.shell.communicationsRequirePlant}
         </div>
       )}
 
@@ -223,6 +227,7 @@ export default async function CommunicationsPage({
         labels={communicationUi.communicationsTable}
         typeLabels={communicationUi.communicationTypeLabels}
         statusLabels={communicationUi.communicationStatusLabels}
+        paginationLabels={ui.pagination}
         showPlant={isAllPlants}
         rows={communications.map((row) => {
           const reporterEmployee = employeeByPlantAndNumber.get(`${row.plantId}:${row.reporterEmployeeNo ?? ""}`);
