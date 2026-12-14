@@ -14,6 +14,7 @@ const prismaMock = vi.hoisted(() => ({
 }));
 const plantMock = vi.hoisted(() => ({ getPlantByCode: vi.fn(), findPlantByCode: vi.fn() }));
 const storageMock = vi.hoisted(() => ({ StorageService: { getObjectBuffer: vi.fn(), uploadObject: vi.fn(), deleteObject: vi.fn() } }));
+const translationMock = vi.hoisted(() => ({ translateForViewer: vi.fn() }));
 const queuesMock = vi.hoisted(() => ({
   incidentKnowledgeExtractionQueue: { add: vi.fn() },
   incidentKnowledgeIndexQueue: { add: vi.fn(), addBulk: vi.fn() },
@@ -26,6 +27,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/lib/plant", () => plantMock);
 vi.mock("@/lib/services/storage-service", () => storageMock);
 vi.mock("@/jobs/queues", () => queuesMock);
+vi.mock("@/lib/services/viewer-translation-service", () => translationMock);
 vi.mock("@/lib/services/incident-knowledge-import-batch-service", () => ({ refreshIncidentKnowledgeImportBatch: vi.fn() }));
 vi.mock("@/lib/services/incident-knowledge-index-service", () => ({ createIncidentKnowledgeEmbeddings: vi.fn(async () => { throw new Error("offline"); }) }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
@@ -72,10 +74,16 @@ const ROLE_PLANT: Record<RoleCode, { plantId: string | null; plantCode: string |
   N6_HR: { plantId: "plant-1", plantCode: "pl01" },
 };
 
-function signIn(role: RoleCode) {
+function signIn(role: RoleCode, language = "en") {
   sessionMock.getServerAuthSession.mockResolvedValue({
-    user: { id: `user-${role}`, plantRoles: [{ role, ...ROLE_PLANT[role] }] },
+    user: { id: `user-${role}`, language, plantRoles: [{ role, ...ROLE_PLANT[role] }] },
   });
+}
+
+// Stand-in provider: prefixes every non-empty text with the target language.
+function translateWithPrefix() {
+  translationMock.translateForViewer.mockImplementation(async (locale: string, texts: Array<string | null | undefined>) =>
+    texts.map((text) => (text ? `${locale.toUpperCase()}:${text}` : text ?? "")));
 }
 
 const plantParams = { params: Promise.resolve({ plantCode: OTHER_PLANT }) };
@@ -137,6 +145,8 @@ beforeEach(() => {
   prismaMock.incidentKnowledgeDocument.findMany.mockResolvedValue([]);
   prismaMock.incidentKnowledgeDocument.findFirst.mockResolvedValue(null);
   storageMock.StorageService.getObjectBuffer.mockResolvedValue(Buffer.from("%PDF-1.7"));
+  // Default: the provider is unavailable, so every text comes back unchanged.
+  translationMock.translateForViewer.mockImplementation(async (_locale: string, texts: Array<string | null | undefined>) => texts.map((text) => text ?? ""));
 });
 
 describe("incident knowledge read access for N1 and N3", () => {
@@ -286,6 +296,38 @@ describe("incident knowledge read access for N1 and N3", () => {
     expect(JSON.stringify(payload)).not.toContain("Joana Pereira");
   });
 
+  it.each([RoleCode.N1_CORPORATE, RoleCode.N3_SAFETY])("gives %s the privacy-filtered text translated into the reader's language", async (role) => {
+    signIn(role, "ro");
+    translateWithPrefix();
+    prismaMock.incidentKnowledgeDocument.findFirst.mockResolvedValue(structuredClone(detailDocument));
+
+    const payload = await (await getDocument(request("/doc-1"), documentParams)).json();
+
+    expect(translationMock.translateForViewer).toHaveBeenCalledWith("ro", expect.any(Array));
+    const translation = payload.data.translation;
+    expect(translation.locale).toBe("ro");
+    expect(translation.record.occurrenceMechanism).toBe("RO:Slip on wet floor.");
+    expect(translation.record.department).toContain("[REDACTED_EMAIL]");
+    expect(translation.actions[0].description).toContain("[REDACTED_WORKER_ID]");
+    // Sanitizing happens before translation, so personal data never reaches the provider.
+    const sent = JSON.stringify(translationMock.translateForViewer.mock.calls[0][1]);
+    expect(sent).not.toContain("John Smith");
+    expect(sent).not.toContain("Maria Lopes");
+    expect(sent).not.toContain("ops@example.com");
+    expect(JSON.stringify(payload)).not.toContain("Joana Pereira");
+  });
+
+  it("sends no translation when the provider returns every text unchanged", async () => {
+    signIn(RoleCode.N3_SAFETY, "pt");
+    prismaMock.incidentKnowledgeDocument.findFirst.mockResolvedValue(structuredClone(detailDocument));
+
+    const payload = await (await getDocument(request("/doc-1"), documentParams)).json();
+
+    expect(translationMock.translateForViewer).toHaveBeenCalledWith("pt", expect.any(Array));
+    expect(payload.data.translation).toBeNull();
+    expect(payload.data.document.record.occurrenceMechanism).toBe("Slip on wet floor.");
+  });
+
   it("returns 404 to a reader when the document is not approved", async () => {
     signIn(RoleCode.N3_SAFETY);
     const response = await getDocument(request("/doc-1"), documentParams);
@@ -416,6 +458,42 @@ describe("incident knowledge access for N0 is unchanged", () => {
     const response = await listDocuments(request(""), plantParams);
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ ok: false, errorCode: "PLANT_NOT_FOUND" });
+  });
+
+  it("translates the free-text fields of an approved document into the N0's language", async () => {
+    signIn(RoleCode.N0_ADMIN, "pl");
+    translateWithPrefix();
+    prismaMock.incidentKnowledgeDocument.findFirst.mockResolvedValue(structuredClone(detailDocument));
+
+    const payload = await (await getDocument(request("/doc-1"), documentParams)).json();
+
+    expect(translationMock.translateForViewer).toHaveBeenCalledWith("pl", expect.any(Array));
+    // The stored record is untouched; the copy travels beside it.
+    expect(payload.data.document.record.occurrenceMechanism).toBe("Slip on wet floor.");
+    expect(payload.data.translation).toMatchObject({
+      locale: "pl",
+      incidentType: "PL:Near miss",
+      record: { occurrenceMechanism: "PL:Slip on wet floor.", department: "PL:Logistics - contact ops@example.com", previousRelatedOccurrences: null },
+      causes: [{ originalCauseLabel: "PL:Failure", normalizedCategory: null, description: "PL:The operator Maria Lopes ignored the sign." }],
+      actions: [{ description: "PL:Retrain employee number: 12345.", actionType: "PL:Training" }],
+    });
+    // Codes, dates, the SIF/PSIF class and names are never sent for translation.
+    const sent = translationMock.translateForViewer.mock.calls[0][1];
+    expect(sent).not.toContain("S-EWO-05");
+    expect(sent).not.toContain("PSIF");
+    expect(sent).not.toContain("6.5");
+    expect(sent).not.toContain("Joana Pereira");
+  });
+
+  it("keeps the stored text for a document the N0 is still reviewing", async () => {
+    signIn(RoleCode.N0_ADMIN, "pl");
+    translateWithPrefix();
+    prismaMock.incidentKnowledgeDocument.findFirst.mockResolvedValue({ ...structuredClone(detailDocument), reviewStatus: "PENDING", extractionStatus: "PENDING_REVIEW" });
+
+    const payload = await (await getDocument(request("/doc-1"), documentParams)).json();
+
+    expect(payload.data.translation).toBeNull();
+    expect(translationMock.translateForViewer).not.toHaveBeenCalled();
   });
 
   it("still reaches the write handlers", async () => {

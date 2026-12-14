@@ -6,7 +6,7 @@ import { useId, useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { HelpPopover } from "@/components/ui/help-popover";
-import { getAccountUi } from "@/lib/account-ui";
+import { getAccountUi, passwordChangeErrorMessage, profileSaveErrorMessage } from "@/lib/account-ui";
 import { DASHBOARD_LANGUAGES } from "@/lib/ui-locale";
 
 type PasswordField = "new" | "confirm";
@@ -18,7 +18,8 @@ type UserSettingsPanelProps = {
 
 export function UserSettingsPanel({ initialName, initialLanguage }: UserSettingsPanelProps) {
   const router = useRouter();
-  const { settings: ui, password: passwordUi } = getAccountUi(useLocale());
+  const accountUi = getAccountUi(useLocale());
+  const { settings: ui, password: passwordUi } = accountUi;
   const [isRefreshing, startTransition] = useTransition();
 
   const [name, setName] = useState(initialName);
@@ -73,7 +74,7 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        setProfileMessage(json?.message ?? ui.saveFailed);
+        setProfileMessage(profileSaveErrorMessage(accountUi, json?.errorCode));
         return;
       }
 
@@ -127,7 +128,7 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        setPasswordMessage(json?.message ?? passwordUi.changeFailed);
+        setPasswordMessage(passwordChangeErrorMessage(accountUi, json?.errorCode));
         return;
       }
 

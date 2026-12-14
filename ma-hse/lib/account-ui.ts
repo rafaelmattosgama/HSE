@@ -41,6 +41,8 @@ const en = {
     sameAsCurrent: "The new password must be different from the current one.",
     changeFailed: "Could not change the password.",
     unexpected: "Unexpected error while changing the password.",
+    currentIncorrect: "The current password is incorrect.",
+    notSet: "This account has no password yet. Ask your administrator to set one.",
   },
   forcedChange: {
     title: "Password change required",
@@ -125,6 +127,8 @@ const pt: AccountUi = {
     sameAsCurrent: "A nova palavra-passe deve ser diferente da atual.",
     changeFailed: "Não foi possível alterar a palavra-passe.",
     unexpected: "Erro inesperado ao alterar a palavra-passe.",
+    currentIncorrect: "A palavra-passe atual está incorreta.",
+    notSet: "Esta conta ainda não tem palavra-passe. Peça ao administrador que defina uma.",
   },
   forcedChange: {
     title: "Alteração obrigatória da palavra-passe",
@@ -207,6 +211,8 @@ const it: AccountUi = {
     sameAsCurrent: "La nuova password deve essere diversa da quella attuale.",
     changeFailed: "Impossibile modificare la password.",
     unexpected: "Errore imprevisto durante la modifica della password.",
+    currentIncorrect: "La password attuale non è corretta.",
+    notSet: "Questo account non ha ancora una password. Chiedi all'amministratore di impostarne una.",
   },
   forcedChange: {
     title: "Cambio password obbligatorio",
@@ -289,6 +295,8 @@ const pl: AccountUi = {
     sameAsCurrent: "Nowe hasło musi być inne niż obecne.",
     changeFailed: "Nie udało się zmienić hasła.",
     unexpected: "Nieoczekiwany błąd podczas zmiany hasła.",
+    currentIncorrect: "Obecne hasło jest nieprawidłowe.",
+    notSet: "To konto nie ma jeszcze hasła. Poproś administratora o jego ustawienie.",
   },
   forcedChange: {
     title: "Wymagana zmiana hasła",
@@ -371,6 +379,8 @@ const de: AccountUi = {
     sameAsCurrent: "Das neue Passwort muss sich vom aktuellen unterscheiden.",
     changeFailed: "Das Passwort konnte nicht geändert werden.",
     unexpected: "Unerwarteter Fehler beim Ändern des Passworts.",
+    currentIncorrect: "Das aktuelle Passwort ist falsch.",
+    notSet: "Dieses Konto hat noch kein Passwort. Bitten Sie Ihren Administrator, eines festzulegen.",
   },
   forcedChange: {
     title: "Passwortänderung erforderlich",
@@ -453,6 +463,8 @@ const ro: AccountUi = {
     sameAsCurrent: "Parola nouă trebuie să fie diferită de cea actuală.",
     changeFailed: "Parola nu a putut fi schimbată.",
     unexpected: "Eroare neașteptată la schimbarea parolei.",
+    currentIncorrect: "Parola actuală este incorectă.",
+    notSet: "Acest cont nu are încă o parolă. Cere administratorului să seteze una.",
   },
   forcedChange: {
     title: "Schimbarea parolei este obligatorie",
@@ -535,6 +547,8 @@ const fr: AccountUi = {
     sameAsCurrent: "Le nouveau mot de passe doit être différent de l'actuel.",
     changeFailed: "Impossible de modifier le mot de passe.",
     unexpected: "Erreur inattendue lors de la modification du mot de passe.",
+    currentIncorrect: "Le mot de passe actuel est incorrect.",
+    notSet: "Ce compte n'a pas encore de mot de passe. Demandez à votre administrateur d'en définir un.",
   },
   forcedChange: {
     title: "Changement de mot de passe obligatoire",
@@ -583,4 +597,17 @@ export const ACCOUNT_UI: Record<UiLocale, AccountUi> = { en, pt, it, pl, de, ro,
 
 export function getAccountUi(locale: string | null | undefined): AccountUi {
   return ACCOUNT_UI[normalizeUiLocale(locale)];
+}
+
+/** An /api/auth/change-password error in the UI language: the API's own messages are English. */
+export function passwordChangeErrorMessage(ui: AccountUi, errorCode: unknown) {
+  if (errorCode === "INVALID_CREDENTIALS") return ui.password.currentIncorrect;
+  if (errorCode === "PASSWORD_NOT_SET") return ui.password.notSet;
+  if (errorCode === "UNAUTHORIZED") return ui.login.errors.SessionRequired;
+  return ui.password.changeFailed;
+}
+
+/** An /api/auth/profile error in the UI language. The form already checks the name and language, so only an expired session gets its own text. */
+export function profileSaveErrorMessage(ui: AccountUi, errorCode: unknown) {
+  return errorCode === "UNAUTHORIZED" ? ui.login.errors.SessionRequired : ui.settings.saveFailed;
 }

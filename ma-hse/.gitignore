@@ -46,3 +46,6 @@ tmp_transfer_*.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local notes with credentials: never commit
+/Comandos git/
