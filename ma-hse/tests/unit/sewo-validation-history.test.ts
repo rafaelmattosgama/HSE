@@ -56,7 +56,7 @@ describe("SewoValidationHistory", () => {
       approvedAt: "2026-08-18T10:30:00.000Z",
     }));
     vi.stubGlobal("fetch", fetchMock);
-    render(createElement(SewoValidationHistory, { rows, ui }));
+    render(createElement(SewoValidationHistory, { rows, ui, timeZone: "Europe/Lisbon" }));
 
     expect(screen.getByRole("columnheader", { name: ui.n1ValidationCreationDate })).toBeTruthy();
     expect(screen.getByText("VALIDATED")).toBeTruthy();
@@ -76,7 +76,7 @@ describe("SewoValidationHistory", () => {
   it("reuses the share endpoint for validated and rejected reports", async () => {
     const fetchMock = vi.fn().mockResolvedValue(response({ shared: true }));
     vi.stubGlobal("fetch", fetchMock);
-    render(createElement(SewoValidationHistory, { rows, ui }));
+    render(createElement(SewoValidationHistory, { rows, ui, timeZone: "Europe/Lisbon" }));
 
     const approvedShare = screen.getByRole("button", { name: `${ui.n1ValidationShareReport} ${rows[0].code}` });
     const rejectedShare = screen.getByRole("button", { name: `${ui.n1ValidationShareReport} ${rows[1].code}` });

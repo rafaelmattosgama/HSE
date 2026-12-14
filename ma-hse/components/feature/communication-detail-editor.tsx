@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { getMissingCodeLabel } from "@/lib/record-code-ui";
 import { ActionStatus, CommunicationImprovementSubtype, CommunicationStatus, CommunicationType } from "@prisma/client";
 import { useState } from "react";
 import Link from "next/link";
@@ -9,6 +11,7 @@ import { ProfessionalRiskSelect } from "@/components/feature/professional-risk-s
 import { UnsafeActTypeSelect } from "@/components/feature/unsafe-act-type-select";
 import { UnsafeConditionTypeSelect } from "@/components/feature/unsafe-condition-type-select";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { SearchableEmployeeSelect } from "@/components/ui/searchable-employee-select";
 import { supportsUnsafeActType } from "@/lib/communication-classification";
 import { sanitizeCommunicationPdfFileName, supportsCommunicationPdfReport } from "@/lib/communication-report";
@@ -177,7 +180,8 @@ export function CommunicationDetailEditor({
   const needsClinicalFields = type === "FIRST_AID" || type === "ACCIDENT";
   const selectedReporter = employees.find((employee) => employee.employeeNo === reporterEmployeeNo) ?? null;
   const selectedTarget = employees.find((employee) => employee.id === targetEmployeeId) ?? null;
-  const communicationCode = communication.codigoCompleto ?? communication.codigoAbreviado ?? "Requires code update";
+  const missingCodeLabel = getMissingCodeLabel(useLocale());
+  const communicationCode = communication.codigoCompleto ?? communication.codigoAbreviado ?? missingCodeLabel;
   const communicationLabel = `${communicationCode} | ${typeLabels[communication.type] ?? communication.type} | ${statusLabel}`;
   const hasBlockingLinkedActions = hasOpenLinkedActions(communication.linkedActionStatuses);
   const canExportPdf = supportsCommunicationPdfReport(communication.type);
@@ -332,7 +336,7 @@ export function CommunicationDetailEditor({
             </div>
           </div>
         </div>
-        {exportMessage ? <p className="text-sm text-red-700">{exportMessage}</p> : null}
+        {exportMessage ? <FormMessage tone="error" className="text-sm text-red-700">{exportMessage}</FormMessage> : null}
 
         {canManageStatus ? (
           <div data-onboarding="communication-status-valid" className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
@@ -348,6 +352,7 @@ export function CommunicationDetailEditor({
               rows={3}
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
               placeholder={text.statusChangeReason}
+              aria-label={text.statusChangeReason}
               disabled={changingStatus}
             />
             <div className="flex flex-wrap gap-3">
@@ -377,7 +382,7 @@ export function CommunicationDetailEditor({
             {communication.status !== CommunicationStatus.CLOSED && hasBlockingLinkedActions ? (
               <p className="text-sm text-amber-700">{text.cannotCloseWithOpenActions}</p>
             ) : null}
-            {statusMessage ? <p className="text-sm text-slate-600">{statusMessage}</p> : null}
+            {statusMessage ? <FormMessage tone={statusMessage === text.statusChangeSaved ? "status" : "error"} className="text-sm text-slate-600">{statusMessage}</FormMessage> : null}
           </div>
         ) : null}
 
@@ -392,12 +397,12 @@ export function CommunicationDetailEditor({
             if (nextType === "FIVE_S_IMPROVEMENT" || nextType === "IMPROVEMENT_SUGGESTION") {
               setTargetEmployeeId("");
             }
-          }} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit}>
+          }} aria-label={text.communicationType} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit}>
             {COMMUNICATION_TYPES.map((option) => (
               <option key={option} value={option}>{typeLabels[option] ?? option}</option>
             ))}
           </select>
-          <input type="datetime-local" value={eventDatetime} onChange={(event) => setEventDatetime(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" disabled={!canEdit} required />
+          <input type="datetime-local" aria-label={text.eventDatetime} value={eventDatetime} onChange={(event) => setEventDatetime(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2" disabled={!canEdit} required />
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -409,6 +414,7 @@ export function CommunicationDetailEditor({
               if (employee) setReporterName(employee.name);
             }}
             searchPlaceholder={text.searchEmployee}
+            label={text.reporterFromPlantWorkers}
             requiredMessage={text.employeeSelectionRequired}
             noResultsMessage={text.noEmployeesFound}
             disabled={!canEdit}
@@ -419,23 +425,23 @@ export function CommunicationDetailEditor({
               searchText: employee.employeeNo,
             }] : [])}
           />
-          <input value={reporterName} onChange={(event) => setReporterName(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required />
+          <input value={reporterName} onChange={(event) => setReporterName(event.target.value)} aria-label={text.reporterName} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required />
         </div>
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <select value={areaId} onChange={(event) => setAreaId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
+          <select value={areaId} onChange={(event) => setAreaId(event.target.value)} aria-label={text.department} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
             <option value="">{text.department}</option>
             {areas.map((area) => (
               <option key={area.id} value={area.id}>{area.name}</option>
             ))}
           </select>
-          <select value={workstationId} onChange={(event) => setWorkstationId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
+          <select value={workstationId} onChange={(event) => setWorkstationId(event.target.value)} aria-label={text.location} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
             <option value="">{text.location}</option>
             {workstations.map((workstation) => (
               <option key={workstation.id} value={workstation.id}>{workstation.name}</option>
             ))}
           </select>
-          <select value={equipmentId} onChange={(event) => setEquipmentId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit}>
+          <select value={equipmentId} onChange={(event) => setEquipmentId(event.target.value)} aria-label={text.equipment} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit}>
             <option value="">{text.equipment}</option>
             {equipments.map((equipment) => (
               <option key={equipment.id} value={equipment.id}>{equipment.name}</option>
@@ -455,7 +461,7 @@ export function CommunicationDetailEditor({
               required
             />
           ) : null}
-          <select value={severityPotential} onChange={(event) => setSeverityPotential(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit}>
+          <select value={severityPotential} onChange={(event) => setSeverityPotential(event.target.value)} aria-label={text.severityPotential} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit}>
             <option value="">{text.severityPotential}</option>
             <option value="LOW">{text.low}</option>
             <option value="MED">{text.medium}</option>
@@ -488,7 +494,7 @@ export function CommunicationDetailEditor({
         ) : null}
 
         {needsNearMissType ? (
-          <select value={nearMissTypeId} onChange={(event) => setNearMissTypeId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
+          <select value={nearMissTypeId} onChange={(event) => setNearMissTypeId(event.target.value)} aria-label={text.nearMissType} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
             <option value="">{text.nearMissType}</option>
             {nearMissTypes.map((entry) => (
               <option key={entry.id} value={entry.id}>{entry.name}</option>
@@ -497,7 +503,7 @@ export function CommunicationDetailEditor({
         ) : null}
 
         {needsImprovementSubtype ? (
-          <select value={improvementSubtype} onChange={(event) => setImprovementSubtype(event.target.value as CommunicationImprovementSubtype)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
+          <select value={improvementSubtype} onChange={(event) => setImprovementSubtype(event.target.value as CommunicationImprovementSubtype)} aria-label={text.improvementSubtype} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
             <option value="">{text.improvementSubtype}</option>
             {improvementSubtypeOptions.map((option) => (
               <option key={option} value={option}>{improvementSubtypeLabels[option] ?? option}</option>
@@ -510,6 +516,7 @@ export function CommunicationDetailEditor({
             value={targetEmployeeId}
             onChange={setTargetEmployeeId}
             searchPlaceholder={text.searchEmployee}
+            label={text.involvedWorker}
             requiredMessage={text.employeeSelectionRequired}
             noResultsMessage={text.noEmployeesFound}
             disabled={!canEdit}
@@ -525,7 +532,7 @@ export function CommunicationDetailEditor({
         {needsClinicalFields ? (
           <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
             <div className="grid gap-3 md:grid-cols-2">
-              <select value={injuryTypeId} onChange={(event) => setInjuryTypeId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
+              <select value={injuryTypeId} onChange={(event) => setInjuryTypeId(event.target.value)} aria-label={text.injuryType} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required>
                 <option value="">{text.injuryType}</option>
                 {injuryTypes.map((injuryType) => (
                   <option key={injuryType.id} value={injuryType.id}>{injuryType.name}</option>
@@ -566,15 +573,15 @@ export function CommunicationDetailEditor({
           </div>
         ) : null}
 
-        <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={4} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required />
-        <textarea value={suggestedAction} onChange={(event) => setSuggestedAction(event.target.value)} rows={3} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} placeholder={text.suggestedAction} />
+        <textarea value={description} onChange={(event) => setDescription(event.target.value)} aria-label={text.description} rows={4} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} required />
+        <textarea value={suggestedAction} onChange={(event) => setSuggestedAction(event.target.value)} rows={3} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" disabled={!canEdit} placeholder={text.suggestedAction} aria-label={text.suggestedAction} />
 
         {canEdit ? (
           <div className="flex items-center gap-3">
             <Button type="submit" size="sm" disabled={saving}>
               {saving ? text.saving : text.saveCommunication}
             </Button>
-            {message ? <p className="text-sm text-slate-600">{message}</p> : null}
+            {message ? <FormMessage tone={message === text.updatedSuccessfully ? "status" : "error"} className="text-sm text-slate-600">{message}</FormMessage> : null}
           </div>
         ) : (
           <p className="text-sm text-slate-500">{text.editingRestricted}</p>

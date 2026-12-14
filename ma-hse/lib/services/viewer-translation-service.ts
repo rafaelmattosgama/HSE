@@ -3,6 +3,9 @@ import { getTranslationProvider } from "@/lib/services/translation-provider";
 
 const SUPPORTED_LOCALES = new Set(["pt", "it", "en", "pl", "de", "ro", "fr"]);
 const TRANSLATION_BATCH_SIZE = 20;
+// The server-side callers also cache user content (action titles, S-EWO locations), so the cache is
+// bounded: the least recently used entry goes first. 20,000 entries are a few MB.
+export const VIEWER_TRANSLATION_CACHE_LIMIT = 20_000;
 
 declare global {
   var __viewerTranslationCache: Map<string, string> | undefined;
@@ -25,11 +28,31 @@ function shouldTranslate(text: string) {
   return text.trim().length >= 2;
 }
 
+function readCache(key: string) {
+  const value = translationCache.get(key);
+  if (value !== undefined) {
+    translationCache.delete(key);
+    translationCache.set(key, value);
+  }
+  return value;
+}
+
+function writeCache(key: string, value: string) {
+  translationCache.delete(key);
+  translationCache.set(key, value);
+  for (const oldest of translationCache.keys()) {
+    if (translationCache.size <= VIEWER_TRANSLATION_CACHE_LIMIT) break;
+    translationCache.delete(oldest);
+  }
+}
+
 export async function translateForViewer(locale: string, texts: Array<string | null | undefined>) {
   const normalizedLocale = normalizeLocale(locale);
   const input = texts.map((value) => value ?? "");
   const uniqueToTranslate: string[] = [];
   const pendingKeys = new Set<string>();
+  // This call's own results, so a call larger than the cache still returns every translation.
+  const fresh = new Map<string, string>();
 
   for (const text of input) {
     if (!shouldTranslate(text)) continue;
@@ -55,12 +78,16 @@ export async function translateForViewer(locale: string, texts: Array<string | n
     }
 
     batch.forEach((text, batchIndex) => {
-      translationCache.set(cacheKey(normalizedLocale, text), translations[batchIndex] ?? text);
+      const key = cacheKey(normalizedLocale, text);
+      const translated = translations[batchIndex] ?? text;
+      fresh.set(key, translated);
+      writeCache(key, translated);
     });
   }
 
   return input.map((text) => {
     if (!shouldTranslate(text)) return text;
-    return translationCache.get(cacheKey(normalizedLocale, text)) ?? text;
+    const key = cacheKey(normalizedLocale, text);
+    return fresh.get(key) ?? readCache(key) ?? text;
   });
 }

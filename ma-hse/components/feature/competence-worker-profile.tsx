@@ -8,19 +8,15 @@ import { CompetenceCellDetailPanel } from "@/components/feature/competence-cell-
 import { STATE_META } from "@/components/feature/competence-matrix-manager";
 import type { CompetenceActionOwnerOption } from "@/components/feature/create-competence-action";
 import { AppHero, AppPanel } from "@/components/ui/app-surface";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCompetenceCellText } from "@/lib/competence-cell-text";
 import { groupCompetenceHistory } from "@/lib/competence-history-grouping";
 import { requireApiResponse } from "@/lib/client-api";
+import { formatDate, formatDateTime } from "@/lib/format";
 import type { CompetenceWorkerProfileView } from "@/lib/services/competence-service";
 import type { CompetencesUiDictionary } from "@/lib/ui-language";
+import { FormMessage } from "@/components/ui/form-message";
 
-function formatDate(value: Date | string) {
-  return new Date(value).toLocaleDateString();
-}
-
-function formatDateTime(value: Date | string) {
-  return new Date(value).toLocaleString();
-}
 
 export function CompetenceWorkerProfile({
   plant,
@@ -28,12 +24,17 @@ export function CompetenceWorkerProfile({
   viewerRole,
   profile,
   owners,
+  locale,
+  timeZone,
 }: {
   plant: string;
   labels: CompetencesUiDictionary;
   viewerRole: RoleCode;
   profile: CompetenceWorkerProfileView;
   owners: CompetenceActionOwnerOption[];
+  locale: string;
+  /** The plant's time zone (Plant.timezone), for history timestamps. */
+  timeZone: string;
 }) {
   const [activeCompetenceTypeId, setActiveCompetenceTypeId] = useState<string | null>(null);
   const [savingRequirementFor, setSavingRequirementFor] = useState<string | null>(null);
@@ -86,7 +87,7 @@ export function CompetenceWorkerProfile({
             {labels.profileBackToMatrix}
           </Link>
         }
-        title={profile.worker.name}
+        title={<span data-no-translate>{profile.worker.name}</span>}
         description={profile.worker.employeeNo}
       />
 
@@ -105,10 +106,10 @@ export function CompetenceWorkerProfile({
           <h2 className="app-section-eyebrow">{labels.profileComplementaryTitle}</h2>
           {profile.occupationalHealth ? (
             <dl className="mt-2 space-y-2 text-sm">
-              <Row label={labels.profileBirthDateLabel} value={formatDate(profile.occupationalHealth.birthDate)} />
+              <Row label={labels.profileBirthDateLabel} value={formatDate(profile.occupationalHealth.birthDate, { locale, timeZone: "UTC" })} />
               <Row label={labels.profileGenderLabel} value={profile.occupationalHealth.gender} />
-              <Row label={labels.profileHireDateLabel} value={formatDate(profile.occupationalHealth.hireDate)} />
-              <Row label={labels.profileRoleStartDateLabel} value={formatDate(profile.occupationalHealth.roleStartDate)} />
+              <Row label={labels.profileHireDateLabel} value={formatDate(profile.occupationalHealth.hireDate, { locale, timeZone: "UTC" })} />
+              <Row label={labels.profileRoleStartDateLabel} value={formatDate(profile.occupationalHealth.roleStartDate, { locale, timeZone: "UTC" })} />
               <Row label={labels.profileNationalityLabel} value={profile.occupationalHealth.nationality ?? "—"} />
               <Row label={labels.profileWorkstationLabel} value={profile.occupationalHealth.workstationName ?? "—"} />
             </dl>
@@ -129,7 +130,7 @@ export function CompetenceWorkerProfile({
             </div>
           ) : null}
         </div>
-        {requirementError ? <p className="mt-2 text-sm font-medium text-rose-600">{requirementError}</p> : null}
+        {requirementError ? <FormMessage tone="error" className="mt-2 text-sm font-medium text-rose-600">{requirementError}</FormMessage> : null}
         {profile.competences.length === 0 ? (
           <div className="app-empty mt-2 py-6 text-center" role="status">
             <p className="font-semibold text-slate-700">{labels.catalogEmptyTitle}</p>
@@ -151,10 +152,10 @@ export function CompetenceWorkerProfile({
                 <div key={row.competenceTypeId} className="flex flex-col gap-2 rounded-lg border border-slate-200 p-3">
                   <button type="button" onClick={() => setActiveCompetenceTypeId(row.competenceTypeId)} className="flex items-center justify-between gap-2 text-left hover:opacity-80">
                     <span className="font-medium text-slate-900">{row.name}</span>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}`}><Icon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompetenceCellText(row, labels)}</span>
+                    <StatusBadge tone={meta.tone}><Icon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompetenceCellText(row, labels, locale)}</StatusBadge>
                   </button>
                   {canEditRequirements ? <label className="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={row.isRequired} disabled={savingRequirementFor !== null} onChange={(event) => setRequirement(row.competenceTypeId, event.target.checked)} />{labels.workerRequirementCheckboxLabel}</label> : null}
-                  {row.requirementSource && row.requirementSetAt ? <p className="text-xs text-slate-400">{labels.workerRequirementSetByPrefix.replace("{name}", row.requirementSource).replace("{date}", new Date(row.requirementSetAt).toLocaleDateString())}</p> : null}
+                  {row.requirementSource && row.requirementSetAt ? <p className="text-xs text-slate-400">{labels.workerRequirementSetByPrefix.replace("{name}", row.requirementSource).replace("{date}", formatDate(row.requirementSetAt, { locale, timeZone }))}</p> : null}
                 </div>
               );
             })}
@@ -191,7 +192,7 @@ export function CompetenceWorkerProfile({
                     {event.type === "AUTHORIZATION_REACTIVATED" && labels.eventAuthorizationReactivated}
                     {event.type === "AUTHORIZATION_REVOKED" && labels.eventAuthorizationRevoked}
                   </p>
-                  <p className="text-slate-500">{formatDateTime(event.occurredAt)}</p>
+                  <p className="text-slate-500">{formatDateTime(event.occurredAt, { locale, timeZone })}</p>
                 </li>
               );
                 })}
@@ -206,6 +207,8 @@ export function CompetenceWorkerProfile({
         <CompetenceCellDetailPanel
           plant={plant}
           labels={labels}
+          locale={locale}
+          timeZone={timeZone}
           viewerRole={viewerRole}
           competenceWorkerId={profile.worker.id}
           competenceTypeId={activeCompetence.competenceTypeId}

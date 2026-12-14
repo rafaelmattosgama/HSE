@@ -447,6 +447,26 @@ describe("agent route security abuse cases", () => {
     expect(payload.message).toContain("Anthropic");
   });
 
+  it("names Anthropic in no-credit errors for the Anthropic provider", async () => {
+    envMock.env.AGENT_PROVIDER = "anthropic";
+    envMock.env.ANTHROPIC_API_KEY = "test-key";
+    envMock.env.ANTHROPIC_MODEL = "claude-sonnet-5-5";
+    agentMock.createInternalHseAgent.mockReturnValue({ name: "test-agent", instructions: "HSE instructions", tools: [] });
+    anthropicRunnerMock.runAgentWithAnthropic.mockRejectedValue(
+      Object.assign(new Error("Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."), { status: 400 }),
+    );
+    permissionsMock.resolveAgentToolContext.mockResolvedValue({ ok: true, context: ctx({ role: RoleCode.N3_SAFETY }) });
+
+    const response = await POST(request({ plantCode: "pl01", message: "Quais as acoes abertas?" }));
+
+    expect(response.status).toBe(503);
+    expect(await json(response)).toMatchObject({
+      ok: false,
+      errorCode: "AGENT_PROVIDER_QUOTA_EXHAUSTED",
+      message: "A conta Anthropic API nao tem credito disponivel.",
+    });
+  });
+
   it("still validates session before mock mode execution", async () => {
     envMock.env.AGENT_MOCK_MODE = true;
     permissionsMock.resolveAgentToolContext.mockResolvedValue({
@@ -709,7 +729,7 @@ describe("agent route security abuse cases", () => {
     );
   });
 
-  it("converts OpenAI quota or 429 errors into a safe message", async () => {
+  it("converts OpenAI quota errors into a safe message", async () => {
     const resolvedContext = ctx();
     permissionsMock.resolveAgentToolContext.mockResolvedValue({ ok: true, context: resolvedContext });
     openAiMock.run.mockRejectedValue(Object.assign(new Error("quota exceeded for api key sk-test"), { status: 429 }));
@@ -720,7 +740,7 @@ describe("agent route security abuse cases", () => {
     expect(response.status).toBe(503);
     expect(payload).toMatchObject({
       ok: false,
-      errorCode: "OPENAI_QUOTA_OR_RATE_LIMIT",
+      errorCode: "AGENT_PROVIDER_QUOTA_EXHAUSTED",
       message: "A conta OpenAI API nao tem quota ou billing disponivel.",
     });
     expect(JSON.stringify(payload)).not.toContain("sk-test");
@@ -728,7 +748,26 @@ describe("agent route security abuse cases", () => {
       expect.objectContaining({
         ctx: resolvedContext,
         eventType: "openai_quota_error",
-        errorCode: "OPENAI_QUOTA_OR_RATE_LIMIT",
+        errorCode: "AGENT_PROVIDER_QUOTA_EXHAUSTED",
+      }),
+    );
+  });
+
+  it("reports provider rate limits separately from quota errors", async () => {
+    const resolvedContext = ctx();
+    permissionsMock.resolveAgentToolContext.mockResolvedValue({ ok: true, context: resolvedContext });
+    openAiMock.run.mockRejectedValue(Object.assign(new Error("Rate limit reached for requests"), { status: 429 }));
+
+    const response = await POST(request({ plantCode: "pl01", message: "Preciso de ajuda com o portal." }));
+    const payload = await json(response);
+
+    expect(response.status).toBe(503);
+    expect(payload).toMatchObject({ ok: false, errorCode: "AGENT_PROVIDER_RATE_LIMITED" });
+    expect(agentAuditMock.writeAgentAuditEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ctx: resolvedContext,
+        eventType: "provider_rate_limited",
+        errorCode: "AGENT_PROVIDER_RATE_LIMITED",
       }),
     );
   });

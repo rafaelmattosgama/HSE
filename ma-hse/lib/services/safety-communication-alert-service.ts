@@ -24,6 +24,7 @@ import {
   getSifPsifResultFromTemplateData,
 } from "@/lib/services/sewo-validation-service";
 import { sendNotificationEmail } from "@/src/email/systemEmailHelpers.js";
+import { escapeHtml } from "@/lib/html";
 
 export const SAFETY_COMMUNICATION_APPROVED_CHANNEL = "SAFETY_COMMUNICATION_APPROVED";
 export const SAFETY_COMMUNICATION_N3_CHANNEL = "SAFETY_COMMUNICATION_N3_ALERT";
@@ -425,15 +426,6 @@ function formatDate(value: Date) {
 
 function normalizeDepartmentValue(value: string) {
   return value.trim().toLowerCase();
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 function buildCommunicationDetailPaths(input: {

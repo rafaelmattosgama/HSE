@@ -9,6 +9,7 @@ import { ProfessionalRiskSelect } from "@/components/feature/professional-risk-s
 import { UnsafeActTypeSelect } from "@/components/feature/unsafe-act-type-select";
 import { UnsafeConditionTypeSelect } from "@/components/feature/unsafe-condition-type-select";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { SearchableEmployeeSelect } from "@/components/ui/searchable-employee-select";
 import { uploadAttachment } from "@/lib/client-api";
 import { supportsUnsafeActType } from "@/lib/communication-classification";
@@ -266,7 +267,7 @@ export function CreateCommunicationQuick({
             if (nextType === "FIVE_S_IMPROVEMENT" || nextType === "IMPROVEMENT_SUGGESTION") {
               setTargetEmployeeId("");
             }
-          }} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+          }} aria-label={text.communicationType} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
             {COMMUNICATION_TYPES.map((option) => (
               <option key={option} value={option}>
                 {communicationTypeLabels[option] ?? option}
@@ -274,13 +275,13 @@ export function CreateCommunicationQuick({
             ))}
           </select>
           <div className="grid gap-3 md:grid-cols-2">
-            <select value={areaId} onChange={(event) => setAreaId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
+            <select value={areaId} onChange={(event) => setAreaId(event.target.value)} aria-label={text.department} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
               <option value="">{text.department}</option>
               {areas.map((area) => (
                 <option key={area.id} value={area.id}>{area.name}</option>
               ))}
             </select>
-            <select value={workstationId} onChange={(event) => setWorkstationId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
+            <select value={workstationId} onChange={(event) => setWorkstationId(event.target.value)} aria-label={text.location} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
               <option value="">{text.location}</option>
               {workstations.map((workstation) => (
                 <option key={workstation.id} value={workstation.id}>{workstation.name}</option>
@@ -319,7 +320,7 @@ export function CreateCommunicationQuick({
             />
           ) : null}
           {needsNearMissType ? (
-            <select value={nearMissTypeId} onChange={(event) => setNearMissTypeId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
+            <select value={nearMissTypeId} onChange={(event) => setNearMissTypeId(event.target.value)} aria-label={text.nearMissType} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
               <option value="">{text.nearMissType}</option>
               {nearMissTypes.map((entry) => (
                 <option key={entry.id} value={entry.id}>{entry.name}</option>
@@ -331,6 +332,7 @@ export function CreateCommunicationQuick({
               value={reporterEmployeeId}
               onChange={setReporterEmployeeId}
               searchPlaceholder={text.searchEmployee}
+              label={text.reporterFromPlantWorkers}
               requiredMessage={text.employeeSelectionRequired}
               noResultsMessage={text.noEmployeesFound}
               required
@@ -340,13 +342,14 @@ export function CreateCommunicationQuick({
                 searchText: employee.employeeNo,
               }))}
             />
-            <input value={reporterEmployee?.employeeNo ?? ""} placeholder={text.reporterNumber} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-slate-50" readOnly />
+            <input value={reporterEmployee?.employeeNo ?? ""} placeholder={text.reporterNumber} aria-label={text.reporterNumber} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-slate-50" readOnly />
           </div>
           {needsInvolvedWorker ? (
             <SearchableEmployeeSelect
               value={targetEmployeeId}
               onChange={setTargetEmployeeId}
               searchPlaceholder={text.searchEmployee}
+              label={text.involvedWorker}
               requiredMessage={text.employeeSelectionRequired}
               noResultsMessage={text.noEmployeesFound}
               required
@@ -358,7 +361,7 @@ export function CreateCommunicationQuick({
             />
           ) : null}
           {needsImprovementSubtype ? (
-            <select value={improvementSubtype} onChange={(event) => setImprovementSubtype(event.target.value as CommunicationImprovementSubtype)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
+            <select value={improvementSubtype} onChange={(event) => setImprovementSubtype(event.target.value as CommunicationImprovementSubtype)} aria-label={text.improvementSubtype} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
               <option value="">{text.improvementSubtype}</option>
               {improvementSubtypeOptions.map((option) => (
                 <option key={option} value={option}>{improvementSubtypeLabels[option] ?? option}</option>
@@ -373,6 +376,7 @@ export function CreateCommunicationQuick({
                   value={targetEmployeeId}
                   onChange={setTargetEmployeeId}
                   searchPlaceholder={text.searchEmployee}
+                  label={text.involvedWorker}
                   requiredMessage={text.employeeSelectionRequired}
                   noResultsMessage={text.noEmployeesFound}
                   required
@@ -382,7 +386,7 @@ export function CreateCommunicationQuick({
                     searchText: employee.employeeNo,
                   }))}
                 />
-                <select value={injuryTypeId} onChange={(event) => setInjuryTypeId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
+                <select value={injuryTypeId} onChange={(event) => setInjuryTypeId(event.target.value)} aria-label={text.injuryType} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required>
                   <option value="">{text.injuryType}</option>
                   {injuryTypes.map((injuryType) => (
                     <option key={injuryType.id} value={injuryType.id}>{injuryType.name}</option>
@@ -402,28 +406,28 @@ export function CreateCommunicationQuick({
           ) : null}
         </div>
         <div className="min-w-0 space-y-3">
-          <input type="file" accept="image/*" multiple onChange={(event) => setPhotos(Array.from(event.target.files ?? []))} className="w-full min-w-0 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder={text.description} rows={3} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required />
-          <textarea value={suggestedAction} onChange={(event) => setSuggestedAction(event.target.value)} placeholder={text.suggestedAction} rows={2} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+          <input type="file" accept="image/*" multiple aria-label={text.photos} onChange={(event) => setPhotos(Array.from(event.target.files ?? []))} className="w-full min-w-0 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+          <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder={text.description} aria-label={text.description} rows={3} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required />
+          <textarea value={suggestedAction} onChange={(event) => setSuggestedAction(event.target.value)} placeholder={text.suggestedAction} aria-label={text.suggestedAction} rows={2} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           {canLinkAction ? (
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <h4 className="text-sm font-semibold text-slate-900">{text.linkedAction}</h4>
               <div className="mt-3 space-y-3">
-                <input value={actionTitle} onChange={(event) => setActionTitle(event.target.value)} placeholder={text.actionTitle} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
-                <textarea value={actionDescription} onChange={(event) => setActionDescription(event.target.value)} placeholder={text.actionDescription} rows={3} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                <input value={actionTitle} onChange={(event) => setActionTitle(event.target.value)} placeholder={text.actionTitle} aria-label={text.actionTitle} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                <textarea value={actionDescription} onChange={(event) => setActionDescription(event.target.value)} placeholder={text.actionDescription} aria-label={text.actionDescription} rows={3} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
                 <div className="grid gap-3 md:grid-cols-3">
-                  <select value={actionOwnerUserId} onChange={(event) => setActionOwnerUserId(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required={shouldCreateAction}>
+                  <select value={actionOwnerUserId} onChange={(event) => setActionOwnerUserId(event.target.value)} aria-label={text.actionOwner} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" required={shouldCreateAction}>
                     <option value="">{text.actionOwner}</option>
                     {actionOwners.map((owner) => (
                       <option key={owner.id} value={owner.id}>{owner.name}</option>
                     ))}
                   </select>
-                  <select value={actionPriority} onChange={(event) => setActionPriority(event.target.value as ActionPriority)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+                  <select value={actionPriority} onChange={(event) => setActionPriority(event.target.value as ActionPriority)} aria-label={text.actionPriority} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
                     <option value="LOW">{text.priorityLabels.LOW}</option>
                     <option value="MEDIUM">{text.priorityLabels.MEDIUM}</option>
                     <option value="HIGH">{text.priorityLabels.HIGH}</option>
                   </select>
-                  <input type="date" value={actionDueDate} onChange={(event) => setActionDueDate(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                  <input type="date" aria-label={text.actionDueDate} value={actionDueDate} onChange={(event) => setActionDueDate(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
                 </div>
               </div>
             </div>
@@ -431,7 +435,7 @@ export function CreateCommunicationQuick({
           <Button type="submit" size="sm" disabled={loading || !isReady}>
             {loading ? text.saving : text.create}
           </Button>
-          {message ? <p className="text-xs text-slate-600" data-onboarding={message === text.created ? "communication-created" : undefined}>{message}</p> : null}
+          {message ? <FormMessage tone={message === text.created ? "status" : "error"} className="text-xs text-slate-600" data-onboarding={message === text.created ? "communication-created" : undefined}>{message}</FormMessage> : null}
         </div>
       </form>
     </details>

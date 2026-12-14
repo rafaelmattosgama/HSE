@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BASE_COMMUNICATION_UI, type CommunicationUi } from "@/lib/communication-ui";
+import { FormMessage } from "@/components/ui/form-message";
 
 export function ValidationActions({
   plant,
@@ -67,7 +68,7 @@ export function ValidationActions({
 
   return (
     <div className="space-y-2">
-      <textarea value={notes} onChange={(event) => setNotes(event.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" rows={3} />
+      <textarea value={notes} onChange={(event) => setNotes(event.target.value)} aria-label={text.notes} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" rows={3} />
       <div className="flex gap-2">
         <Button type="button" size="sm" onClick={() => submit(true)} disabled={submitting} aria-label={text.validateCommunication} title={text.validate}>
           <Check className="h-4 w-4" />
@@ -76,7 +77,7 @@ export function ValidationActions({
           <X className="h-4 w-4" />
         </Button>
       </div>
-      {message ? <p className="text-xs text-slate-600">{message}</p> : null}
+      {message ? <FormMessage tone={message === text.saved || message === text.rejectedDeleted ? "status" : "error"} className="text-xs text-slate-600">{message}</FormMessage> : null}
     </div>
   );
 }

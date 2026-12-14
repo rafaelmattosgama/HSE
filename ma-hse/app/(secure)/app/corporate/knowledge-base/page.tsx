@@ -1,18 +1,21 @@
 import { redirect } from "next/navigation";
 import { IncidentKnowledgeReviewStatus, RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { IncidentKnowledgeWorkspace } from "@/components/feature/incident-knowledge-workspace";
+import { MAIN_CONTENT_ID } from "@/components/layout/skip-link";
 import { canReadIncidentKnowledge, canViewIncidentKnowledgeOriginal } from "@/lib/incident-knowledge-access";
 import { prisma } from "@/lib/prisma";
 import { getServerUiLocale } from "@/lib/server-ui-language";
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = pageMetadata((ui) => ui.modules.knowledgeBase);
 
 export default async function CorporateIncidentKnowledgePage({
   searchParams,
 }: {
   searchParams: Promise<{ documentId?: string }>;
 }) {
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) redirect("/login");
   // N1/N3 consult the approved knowledge of the whole group read-only; the APIs enforce the same rules.
   if (!canReadIncidentKnowledge(session.user.plantRoles)) redirect("/app/corporate");
@@ -33,14 +36,16 @@ export default async function CorporateIncidentKnowledgePage({
   const locale = await getServerUiLocale({ userLanguage: session.user.language });
 
   return (
-    <IncidentKnowledgeWorkspace
-      plants={plants}
-      storagePlantCode={storagePlant?.code ?? ""}
-      locale={locale}
-      canManage={canManage}
-      canViewOriginal={canViewOriginal}
-      initialDocumentId={documentId ?? null}
-      initialDocumentPlantCode={initialDocument?.plant.code ?? ""}
-    />
+    <main id={MAIN_CONTENT_ID}>
+      <IncidentKnowledgeWorkspace
+        plants={plants}
+        storagePlantCode={storagePlant?.code ?? ""}
+        locale={locale}
+        canManage={canManage}
+        canViewOriginal={canViewOriginal}
+        initialDocumentId={documentId ?? null}
+        initialDocumentPlantCode={initialDocument?.plant.code ?? ""}
+      />
+    </main>
   );
 }

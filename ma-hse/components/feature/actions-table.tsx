@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseApiResponse } from "@/lib/client-api";
-import { formatActionCode, getActionStatusClasses } from "@/lib/helpers";
+import { formatActionCode } from "@/lib/helpers";
+import { actionStatusTone } from "@/lib/status-tone";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   BASE_ACTIONS_UI,
   formatLocalizedActionPriority,
@@ -13,6 +15,9 @@ import {
   type ActionsUi,
 } from "@/lib/actions-ui";
 import { formatRecordLevel } from "@/lib/record-level";
+import { FormMessage } from "@/components/ui/form-message";
+import { TablePagination, usePagedRows, type TablePaginationLabels } from "@/components/ui/table-pagination";
+import { cn } from "@/lib/utils";
 
 type ActionRow = {
   id: string;
@@ -61,6 +66,7 @@ export function ActionsTable({
   labels,
   statusLabels,
   priorityLabels,
+  paginationLabels,
   showPlant = false,
 }: {
   plant: string;
@@ -70,6 +76,7 @@ export function ActionsTable({
   labels?: ActionsUi["table"];
   statusLabels?: ActionsUi["statusLabels"];
   priorityLabels?: ActionsUi["priorityLabels"];
+  paginationLabels?: TablePaginationLabels;
 }) {
   const text = labels ?? BASE_ACTIONS_UI.table;
   const localizedStatusLabels = statusLabels ?? BASE_ACTIONS_UI.statusLabels;
@@ -122,6 +129,10 @@ export function ActionsTable({
     () => filteredActions.filter((action) => action.status === "OPEN" || action.status === "ONGOING"),
     [filteredActions],
   );
+  const pager = usePagedRows(
+    filteredActions,
+    JSON.stringify([localFilter, statusFilter, ownerFilter, dateFromFilter, dateToFilter, dateSortDirection]),
+  );
   async function deleteAction(actionId: string) {
     const action = actions.find((entry) => entry.id === actionId);
     const actionPlant = action?.plantCode ?? plant;
@@ -153,7 +164,7 @@ export function ActionsTable({
 
     try {
       if (showPlant) {
-        throw new Error("Export is available after selecting a single plant.");
+        throw new Error(text.exportNeedsPlant);
       }
 
       const response = await fetch(`/api/plants/${plant}/actions/export?format=${format}`, {
@@ -272,11 +283,11 @@ export function ActionsTable({
             </button>
           </div>
         </div>
-        <div className="relative isolate overflow-x-auto rounded-b-xl">
+        <div className={cn("relative isolate overflow-x-auto", pager.pageCount <= 1 && "rounded-b-xl")}>
           <table className="w-full min-w-[1040px] text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                {showPlant ? <th className="px-4 py-3">Plant</th> : null}
+                {showPlant ? <th className="px-4 py-3">{text.plant}</th> : null}
                 <th className="px-4 py-3">{text.action}</th>
                 <th className="px-4 py-3">{text.local}</th>
                 <th className="px-4 py-3">{text.source}</th>
@@ -288,7 +299,7 @@ export function ActionsTable({
               </tr>
             </thead>
             <tbody>
-              {filteredActions.map((row) => {
+              {pager.pageRows.map((row) => {
                 return (
                     <tr key={row.id} className="border-t border-slate-200">
                       {showPlant ? <td className="px-4 py-3 font-semibold text-slate-700">{row.plantName ?? row.plantCode?.toUpperCase() ?? "-"}</td> : null}
@@ -301,7 +312,7 @@ export function ActionsTable({
                       <td className="px-4 py-3">{row.local}</td>
                       <td className="px-4 py-3">
                         {row.sourceHref ? (
-                          <Link href={row.sourceHref} className="font-medium text-teal-700 hover:underline">
+                          <Link href={row.sourceHref} className="inline-flex min-h-6 items-center font-medium text-teal-700 hover:underline">
                             {row.sourceLabel}
                           </Link>
                         ) : (
@@ -310,9 +321,9 @@ export function ActionsTable({
                       </td>
                       <td className="px-4 py-3">{formatLocalizedActionPriority(row.priority, { priorityLabels: localizedPriorityLabels })}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-center text-xs font-semibold ${getActionStatusClasses(row.status)}`}>
+                        <StatusBadge tone={actionStatusTone(row.status)} className="px-3">
                           {formatLocalizedActionStatus(row.status, { statusLabels: localizedStatusLabels })}
-                        </span>
+                        </StatusBadge>
                       </td>
                       <td className="px-4 py-3"><div className="max-w-56 break-words">{row.ownerName}</div></td>
                       <td className="whitespace-nowrap px-4 py-3">{row.dueDate}</td>
@@ -347,10 +358,11 @@ export function ActionsTable({
             </tbody>
           </table>
         </div>
+        <TablePagination pager={pager} labels={paginationLabels} className="border-t border-slate-200 px-4 py-3" />
       </section>
 
       <div className="text-sm text-slate-600">
-        {message ? <p className="mt-1 text-rose-700">{message}</p> : null}
+        {message ? <FormMessage tone="error" className="mt-1 text-rose-700">{message}</FormMessage> : null}
       </div>
     </div>
   );

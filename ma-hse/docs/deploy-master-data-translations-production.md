@@ -32,14 +32,18 @@ Não prossiga se o comando não devolver uma linha.
 
 ## 2. Validar variáveis sem mostrar valores
 
-As variáveis obrigatórias para este fluxo são `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_URL`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `S3_ENDPOINT`, `S3_BUCKET`, `TRANSLATION_PROVIDER`, `OPENAI_API_KEY`, `OPENAI_TRANSLATION_MODEL`, `APP_ENV` e `DEPLOY_VERSION`.
+As variáveis obrigatórias para este fluxo são `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_URL`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `S3_ENDPOINT`, `S3_BUCKET`, `TRANSLATION_PROVIDER`, `APP_ENV` e `DEPLOY_VERSION`, mais as do fornecedor escolhido:
+
+- `openai`: `OPENAI_API_KEY` e `OPENAI_TRANSLATION_MODEL`;
+- `anthropic`: `ANTHROPIC_API_KEY`. `ANTHROPIC_TRANSLATION_MODEL` é opcional; vazio usa `ANTHROPIC_MODEL` (por defeito `claude-sonnet-5-5`).
+
+`TRANSLATION_PROVIDER` tem de estar em minúsculas; outro valor impede a app de arrancar. Confirme também que a chave não está escrita `TRASNLATION_PROVIDER`, como no `.env.production.example` até à v.4.1.4.
 
 ```powershell
 $Required = @(
   'POSTGRES_USER','POSTGRES_PASSWORD','POSTGRES_DB','DATABASE_URL','REDIS_URL',
   'MINIO_ROOT_USER','MINIO_ROOT_PASSWORD','S3_ENDPOINT','S3_BUCKET',
-  'TRANSLATION_PROVIDER','OPENAI_API_KEY','OPENAI_TRANSLATION_MODEL',
-  'APP_ENV','DEPLOY_VERSION'
+  'TRANSLATION_PROVIDER','APP_ENV','DEPLOY_VERSION'
 )
 $EnvMap = @{}
 foreach ($Line in Get-Content -LiteralPath .env.production) {
@@ -47,10 +51,12 @@ foreach ($Line in Get-Content -LiteralPath .env.production) {
   $Pair = $Line -split '=', 2
   $EnvMap[$Pair[0].Trim()] = $Pair[1]
 }
+if ($EnvMap['TRANSLATION_PROVIDER'] -cnotin @('openai','anthropic')) { throw 'TRANSLATION_PROVIDER must be openai or anthropic (lowercase)' }
+$ProviderVars = if ($EnvMap['TRANSLATION_PROVIDER'] -eq 'anthropic') { @('ANTHROPIC_API_KEY') } else { @('OPENAI_API_KEY','OPENAI_TRANSLATION_MODEL') }
+$Required = $Required + $ProviderVars
 foreach ($Name in $Required) {
   [pscustomobject]@{ Name = $Name; Present = -not [string]::IsNullOrWhiteSpace([string]$EnvMap[$Name]) }
 }
-if ($EnvMap['TRANSLATION_PROVIDER'] -notin @('openai','anthropic')) { throw 'TRANSLATION_PROVIDER must be openai or anthropic' }
 if ($EnvMap['DEPLOY_VERSION'] -ne $TargetSha) { throw 'DEPLOY_VERSION must match the approved SHA' }
 ```
 
@@ -91,9 +97,13 @@ docker compose @Compose exec -T app npx prisma migrate status
 docker compose @Compose exec -T worker npx prisma migrate status
 ```
 
-## 5. Teste sanitizado do provider OpenAI
+## 5. Teste sanitizado do provider de tradução
 
-Execute antes de iniciar o backfill. O resultado tem de ser HTTP 200. `insufficient_quota` exige regularizar a quota associada a `OPENAI_API_KEY`; não execute o backfill completo enquanto persistir.
+Execute antes de iniciar o backfill, só o bloco do fornecedor configurado em `TRANSLATION_PROVIDER`. O resultado tem de ser HTTP 200. Os testes mostram o estado e o tipo de erro, nunca a chave.
+
+### OpenAI
+
+`insufficient_quota` exige regularizar a quota associada a `OPENAI_API_KEY`; não execute o backfill completo enquanto persistir.
 
 ```powershell
 $ProviderCheck = @'
@@ -105,6 +115,36 @@ process.exitCode=response.ok?0:1;
 '@
 $ProviderCheck | docker compose @Compose exec -T app node --input-type=module
 ```
+
+### Anthropic
+
+Usa o modelo das traduções (`ANTHROPIC_TRANSLATION_MODEL`, ou `ANTHROPIC_MODEL` se estiver vazio). Leitura do resultado:
+
+- `stopReason` pode ser `max_tokens`; o que conta é o estado 200;
+- `AuthenticationError` (401): chave inválida;
+- `PermissionDeniedError` (403) ou `NotFoundError` (404): a conta não tem acesso ao modelo;
+- `RateLimitError` (429): limite de pedidos;
+- `connection` sem estado: o contentor não tem saída HTTPS para `api.anthropic.com`.
+
+```powershell
+$ProviderCheck = @'
+const { default: Anthropic } = await import("@anthropic-ai/sdk");
+const model = process.env.ANTHROPIC_TRANSLATION_MODEL?.trim() || process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-5-5";
+try {
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: 30000 });
+  const response = await client.messages.create({ model, max_tokens: 256, messages: [{ role: "user", content: "Return the single word OK." }] });
+  console.log(JSON.stringify({ status: 200, model, stopReason: response.stop_reason }));
+} catch (error) {
+  const status = error instanceof Anthropic.APIError ? (error.status ?? null) : null;
+  const errorType = error instanceof Anthropic.APIConnectionError ? "connection" : (error?.constructor?.name ?? "unknown");
+  console.log(JSON.stringify({ status, errorType, model }));
+  process.exitCode = 1;
+}
+'@
+$ProviderCheck | docker compose @Compose exec -T app node --input-type=module
+```
+
+Repita no `worker` (`exec -T worker`), que também traduz.
 
 ## 6. Build, evidência do SHA e migrações
 
@@ -133,7 +173,7 @@ Invoke-WebRequest -UseBasicParsing http://127.0.0.1:3004/api/health/ready
 docker compose @Compose logs --since=10m app worker postgres
 ```
 
-Confirme `healthy` para a app, `running` para o worker, zero ciclos de restart e ausência de `Authentication failed`, `password authentication failed`, `P1000`, erros Redis, erros storage e erros OpenAI.
+Confirme `healthy` para a app, `running` para o worker, zero ciclos de restart e ausência de `Authentication failed`, `password authentication failed`, `P1000`, erros Redis, erros storage e erros do fornecedor de tradução (OpenAI ou Anthropic).
 
 ## 8. Backfill real
 

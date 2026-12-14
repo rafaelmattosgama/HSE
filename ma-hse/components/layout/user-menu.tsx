@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import { isClientDemoMode } from "@/components/layout/demo-banner";
 import { useOnboarding } from "@/components/onboarding/onboarding-provider";
 import { getUserMenuUi } from "@/lib/user-menu-ui";
+import { FormMessage } from "@/components/ui/form-message";
 
 type UserMenuProps = {
   userName: string;
@@ -142,7 +143,7 @@ export function UserMenu({ userName, locale = "pt" }: UserMenuProps) {
               {loggingOut ? ui.loggingOut : ui.logout}
             </button>
           </div>
-          {error ? <p className="px-3 pb-2 text-xs text-red-600">{error}</p> : null}
+          {error ? <FormMessage tone="error" className="px-3 pb-2 text-xs text-red-600">{error}</FormMessage> : null}
         </div>
       ) : null}
     </div>

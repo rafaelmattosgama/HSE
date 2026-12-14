@@ -41,6 +41,7 @@ import type {
   UpdateSewoLeaveInput,
 } from "@/lib/validation/dtos";
 import { calculateLeaveFields, dateOnlyDayIndex, plantDayIndex } from "@/lib/services/workflow";
+import { escapeHtml } from "@/lib/html";
 
 type SewoApprovedExternalEmailCopy = {
   subject: string;
@@ -1033,15 +1034,6 @@ function buildSewoRejectedEmailHtml(input: {
       </p>
     </div>
   `;
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 export const SewaService = {

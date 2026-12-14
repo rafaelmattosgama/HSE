@@ -14,7 +14,7 @@ export function SettingsScopeNavigation({ scope, labels }: { scope: "general" | 
         params.set("scope", key);
         const Icon = key === "general" ? Settings2 : Factory;
         return <Link key={key} href={`/app/settings?${params}`} aria-current={scope === key ? "page" : undefined}
-          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${scope === key ? "bg-teal-700 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}>
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${scope === key ? "bg-[var(--primary)] !text-[var(--primary-foreground)] shadow-sm" : "text-slate-600 hover:bg-white"}`}>
           <Icon aria-hidden="true" className="h-5 w-5" />{key === "general" ? labels.generalSettingsTitle : labels.plantSettingsTitle}
         </Link>;
       })}

@@ -1,6 +1,7 @@
 import { ActionStatus, MasterDataEntityType, RoleCode } from "@prisma/client";
 import { SewoWorkspace } from "@/components/feature/sewo-workspace";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCodeOrThrow } from "@/lib/plant-by-code";
 import { localizeBodyPartRows, localizeInjuryTypeRows } from "@/lib/public-report";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { getLocalizedSewoUi } from "@/lib/services/sewo-ui-localization";
@@ -9,9 +10,11 @@ import { ensureDefaultShifts } from "@/lib/services/shift-service";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
 import { buildMachineTranslation } from "@/lib/services/machine-translation";
 import { formatLocalizedCommunicationType, formatLocalizedSewoStatus } from "@/lib/sewo-ui";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { canUseActionSuggestions } from "@/lib/action-suggestion-access";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("sewo");
 
 function monthLabel(date: Date, locale = "en-US") {
   return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(date);
@@ -56,8 +59,8 @@ export default async function SewoPage({
 }) {
   const { plant } = await params;
   const currentSearchParams = await searchParams;
-  const session = await getServerSession(authOptions);
-  const plantRow = await prisma.plant.findUniqueOrThrow({ where: { code: plant } });
+  const session = await getRequestSession();
+  const plantRow = await getPlantByCodeOrThrow(plant);
   const uiLocale = await getServerUiLocale({
     userLanguage: session?.user.language,
     plantLanguage: plantRow.defaultLanguage,
@@ -399,6 +402,7 @@ export default async function SewoPage({
       machineTranslation={machineTranslation}
       canUseActionSuggestions={canUseSuggestions}
       uiLocale={uiLocale}
+      timeZone={plantRow.timezone}
     />
   );
 }

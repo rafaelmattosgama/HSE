@@ -4,6 +4,7 @@ import { createElement, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next-intl", () => ({ useLocale: () => "pt" }));
 vi.mock("next/link", () => ({
   default: ({ href, onClick, children, ...rest }: { href: string; onClick?: () => void; children: ReactNode }) =>
     createElement("a", {
@@ -48,11 +49,11 @@ describe("floating alerts: open closes the panel", () => {
 
   it("closes the safety communication alert window and marks the opened alert as read", async () => {
     render(createElement(SafetyCommunicationFloatingAlert, { plantCode: "maap", enabled: true }));
-    const [openFirst] = await screen.findAllByText("Abrir comunicacao");
+    const [openFirst] = await screen.findAllByText("Abrir comunicação");
 
     fireEvent.click(openFirst);
 
-    await waitFor(() => expect(screen.queryByText("Alertas de comunicacoes de seguranca")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Alertas de comunicações de segurança")).toBeNull());
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
     expect(post?.[0]).toBe("/api/plants/maap/notifications/acknowledge");
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ notificationIds: ["a1"] });
@@ -72,6 +73,16 @@ describe("floating alerts: open closes the panel", () => {
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
     expect(post?.[0]).toBe("/api/plants/maap/notifications/acknowledge");
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ notificationIds: ["a1"] });
+  });
+
+  it("shows one action alert card on phones with a count for the rest", async () => {
+    render(createElement(ActionFloatingAlert, { enabled: true }));
+    const cards = (await screen.findAllByText("Abrir ação")).map((link) => link.closest("section"));
+
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.className).not.toContain("hidden");
+    expect(cards[1]?.className).toContain("hidden sm:block");
+    expect(screen.getByText("+1 outro alerta").className).toContain("sm:hidden");
   });
 
   it("closes the action alerts and marks the opened alert as read", async () => {

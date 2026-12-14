@@ -6,8 +6,10 @@ import { logger } from "@/lib/logger";
 import { getPlantByCode } from "@/lib/plant";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { verifyPlantToken } from "@/lib/auth/plant-token";
+import { escapeHtml } from "@/lib/html";
 
 function renderKioskHtml(plantCode: string, token: string, plantName: string) {
+  const reportHref = `/r/${encodeURIComponent(plantCode)}/report?t=${encodeURIComponent(token)}`;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -25,13 +27,13 @@ function renderKioskHtml(plantCode: string, token: string, plantName: string) {
   <body>
     <main class="wrap">
       <section class="banner">
-        <h1 style="margin:0">${plantName} - Safety Kiosk</h1>
+        <h1 style="margin:0">${escapeHtml(plantName)} - Safety Kiosk</h1>
         <p style="margin:6px 0 0">N6 access without email using fixed plant token.</p>
       </section>
 
       <section class="panel">
         <p>Use quick report flow:</p>
-        <a href="/r/${plantCode}/report?t=${token}">Open report</a>
+        <a href="${escapeHtml(reportHref)}">Open report</a>
       </section>
     </main>
   </body>

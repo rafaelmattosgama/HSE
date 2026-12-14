@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { CommunicationStatus, CommunicationType, MasterDataEntityType, RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { notFound } from "next/navigation";
 import { CommunicationDetailEditor } from "@/components/feature/communication-detail-editor";
 import { ValidationActions } from "@/components/feature/validation-actions";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { canManageCommunicationClassification } from "@/lib/communication-classification";
 import { DEFAULT_NEAR_MISS_TYPE_CODES } from "@/lib/defaults/near-miss-types";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCode } from "@/lib/plant-by-code";
 import { localizeBodyPartRows, localizeInjuryTypeRows } from "@/lib/public-report";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import {
@@ -24,9 +24,13 @@ import { ensureDefaultUnsafeConditionTypes } from "@/lib/services/unsafe-conditi
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
 import { buildMachineTranslation } from "@/lib/services/machine-translation";
 import { MachineTranslationPanel } from "@/components/feature/machine-translation-panel";
+import { getMissingCodeLabel } from "@/lib/record-code-ui";
 import { ActionSuggestionsPanel } from "@/components/feature/action-suggestions-panel";
 import { canUseActionSuggestions } from "@/lib/action-suggestion-access";
 import { LINKABLE_COMMUNICATION_STATUSES } from "@/lib/communication-status";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("communications");
 
 const EDIT_ROLES: RoleCode[] = [RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY];
 const VALID_COMMUNICATION_STATUSES: CommunicationStatus[] = [
@@ -46,8 +50,8 @@ export default async function CommunicationDetailPage({
 }) {
   const { plant, id } = await params;
   const currentSearchParams = (await searchParams) ?? {};
-  const session = await getServerSession(authOptions);
-  const plantRow = await prisma.plant.findUnique({ where: { code: plant } });
+  const session = await getRequestSession();
+  const plantRow = await getPlantByCode(plant);
   if (!plantRow) notFound();
   await ensureDefaultProfessionalRisks(plantRow.id);
   await ensureDefaultNearMissTypes(plantRow.id);
@@ -215,7 +219,7 @@ export default async function CommunicationDetailPage({
     { label: communicationUi.detailEditor.suggestedAction, text: communication.suggestedAction },
   ]);
   const statusLabel = communicationUi.communicationStatusLabels[communication.status] ?? communication.status;
-  const communicationCode = communication.codigoCompleto ?? communication.codigoAbreviado ?? "Requires code update";
+  const communicationCode = communication.codigoCompleto ?? communication.codigoAbreviado ?? getMissingCodeLabel(uiLocale);
   const backHref = currentSearchParams.from === "validation" ? `/app/${plant}/validation` : `/app/${plant}/communications`;
   const backLabel =
     currentSearchParams.from === "validation"
@@ -328,6 +332,7 @@ export default async function CommunicationDetailPage({
                       href={attachmentHref}
                       target="_blank"
                       rel="noreferrer"
+                      data-no-translate
                       className="group block overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
                     >
                       {isImage ? (
@@ -362,12 +367,12 @@ export default async function CommunicationDetailPage({
             <p>{communicationUi.detailPage.sewoRecords}: {communication.sewoRecords.length}</p>
             {communication.sewoRecords.slice(0, 5).map((sewo) => (
               <p key={sewo.id}>
-                S-EWO: {sewo.codigoSewo ?? "Requires code update"}
+                S-EWO: {sewo.codigoSewo ?? getMissingCodeLabel(uiLocale)}
               </p>
             ))}
             {communication.actions.slice(0, 5).map((action, index) => (
               <p key={action.id}>
-                {translatedActionTitles[index] ?? action.title} ({communicationUi.actionStatusLabels[action.status] ?? action.status})
+                <span data-no-translate>{translatedActionTitles[index] ?? action.title}</span> ({communicationUi.actionStatusLabels[action.status] ?? action.status})
               </p>
             ))}
           </div>

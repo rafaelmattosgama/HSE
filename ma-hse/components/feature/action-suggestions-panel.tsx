@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getActionSuggestionsUi } from "@/lib/action-suggestions-ui";
 import type { ActionSuggestionView, GenerateSuggestionsResult, SuggestionTarget } from "@/lib/services/action-suggestion-service";
+import { FormMessage } from "@/components/ui/form-message";
 
 type Owner = { id: string; name: string };
 type Mode = { kind: "accept"; id: string } | { kind: "reject"; id: string } | null;
@@ -94,7 +95,7 @@ export function ActionSuggestionsPanel({ plantCode, target, owners, locale = "pt
         </Button>
       </div>
 
-      {notice ? <p className="mt-3 rounded-lg bg-white px-3 py-2 text-slate-600">{ui.notices[notice]}</p> : null}
+      {notice ? <FormMessage className="mt-3 rounded-lg bg-white px-3 py-2 text-slate-600">{ui.notices[notice]}</FormMessage> : null}
       {error ? <p role="alert" className="mt-3 text-rose-700">{error}</p> : null}
       {!pending.length && !decided.length && !notice ? <p className="mt-3 text-slate-500">{ui.empty}</p> : null}
 

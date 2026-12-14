@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { CreateSmatAudit } from "@/components/feature/create-smat-audit";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCodeOrThrow } from "@/lib/plant-by-code";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { getSmatUi, type SmatUi } from "@/lib/smat-ui";
 import { translateForViewer } from "@/lib/services/viewer-translation-service";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("smat");
 
 const ALLOWED_ROLES: RoleCode[] = [
   RoleCode.N0_ADMIN,
@@ -44,7 +47,7 @@ function renderObservationList(input: unknown, ui: SmatUi) {
 
 export default async function SmatPage({ params }: { params: Promise<{ plant: string }> }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
 
   if (!session?.user) {
     redirect("/login");
@@ -60,7 +63,7 @@ export default async function SmatPage({ params }: { params: Promise<{ plant: st
     redirect(`/app/${plant}/dashboards`);
   }
 
-  const plantRow = await prisma.plant.findUniqueOrThrow({ where: { code: plant } });
+  const plantRow = await getPlantByCodeOrThrow(plant);
   const uiLocale = await getServerUiLocale({
     userLanguage: session.user.language,
     plantLanguage: plantRow.defaultLanguage,

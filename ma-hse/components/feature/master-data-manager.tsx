@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { isPl01Code } from "@/lib/defaults/pl01-master-data";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
@@ -529,7 +530,7 @@ export function MasterDataManager({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+                className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
                 onClick={() => void deleteAllMasterData("area")}
                 disabled={areas.length === 0 || Boolean(deleting)}
               >
@@ -547,6 +548,7 @@ export function MasterDataManager({
             onChange={(event) => setAreaCode(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
             placeholder={labels.sections.area.codePlaceholder}
+            aria-label={labels.sections.area.codePlaceholder}
             required
             disabled={Boolean(editing.areaId)}
           />
@@ -555,6 +557,7 @@ export function MasterDataManager({
             onChange={(event) => setAreaName(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.sections.area.namePlaceholder}
+            aria-label={labels.sections.area.namePlaceholder}
             required
           />
           <Button type="submit" size="sm">{editing.areaId ? labels.saveChanges : labels.sections.area.createLabel}</Button>
@@ -564,10 +567,10 @@ export function MasterDataManager({
               <div key={item.id} className="flex items-center justify-between gap-3 rounded-md border border-slate-100 px-2 py-1.5">
                 <p className="min-w-0 truncate">{item.code} - {item.name}</p>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button type="button" className="text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50" onClick={() => startAreaEdit(item)} disabled={Boolean(deleting)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50" onClick={() => startAreaEdit(item)} disabled={Boolean(deleting)}>
                     {labels.edit}
                   </button>
-                  <button type="button" className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void deleteMasterData("area", item)} disabled={Boolean(deleting)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void deleteMasterData("area", item)} disabled={Boolean(deleting)}>
                     {isDeleting("area", item.id) ? labels.updating : labels.deactivate}
                   </button>
                 </div>
@@ -585,7 +588,7 @@ export function MasterDataManager({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+                className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
                 onClick={() => void deleteAllMasterData("workstation")}
                 disabled={workstations.length === 0 || Boolean(deleting)}
               >
@@ -603,6 +606,7 @@ export function MasterDataManager({
             onChange={(event) => setWorkstationCode(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
             placeholder={labels.sections.workstation.codePlaceholder}
+            aria-label={labels.sections.workstation.codePlaceholder}
             required
             disabled={Boolean(editing.workstationId)}
           />
@@ -611,6 +615,7 @@ export function MasterDataManager({
             onChange={(event) => setWorkstationName(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.sections.workstation.namePlaceholder}
+            aria-label={labels.sections.workstation.namePlaceholder}
             required
           />
           <Button type="submit" size="sm">{editing.workstationId ? labels.saveChanges : labels.sections.workstation.createLabel}</Button>
@@ -620,10 +625,10 @@ export function MasterDataManager({
               <div key={item.id} className="flex items-center justify-between gap-3 rounded-md border border-slate-100 px-2 py-1.5">
                 <p className="min-w-0 truncate">{item.code} - {item.name}</p>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button type="button" className="text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50" onClick={() => startWorkstationEdit(item)} disabled={Boolean(deleting)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50" onClick={() => startWorkstationEdit(item)} disabled={Boolean(deleting)}>
                     {labels.edit}
                   </button>
-                  <button type="button" className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void deleteMasterData("workstation", item)} disabled={Boolean(deleting)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void deleteMasterData("workstation", item)} disabled={Boolean(deleting)}>
                     {isDeleting("workstation", item.id) ? labels.updating : labels.deactivate}
                   </button>
                 </div>
@@ -641,7 +646,7 @@ export function MasterDataManager({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
+                className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50"
                 onClick={() => void deleteAllWorkers()}
                 disabled={workers.length === 0 || Boolean(deleting)}
               >
@@ -649,7 +654,7 @@ export function MasterDataManager({
               </button>
               {editing.employeeNo ? (
                 <>
-                  <button type="button" className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void permanentlyDeleteWorker()} disabled={Boolean(deleting)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void permanentlyDeleteWorker()} disabled={Boolean(deleting)}>
                     {labels.workerPermanentDelete}
                   </button>
                   <button type="button" className="text-xs font-medium text-slate-500 hover:text-slate-700" onClick={cancelWorkerEdit}>
@@ -664,6 +669,7 @@ export function MasterDataManager({
             onChange={(event) => setEmployeeNo(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
             placeholder={labels.employeeNumber}
+            aria-label={labels.employeeNumber}
             required
             disabled={Boolean(editing.employeeNo)}
           />
@@ -672,6 +678,7 @@ export function MasterDataManager({
             onChange={(event) => setWorkerName(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.workerName}
+            aria-label={labels.workerName}
             required
           />
           <input
@@ -679,6 +686,7 @@ export function MasterDataManager({
             onChange={(event) => setWorkerDept(event.target.value)}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             placeholder={labels.department}
+            aria-label={labels.department}
           />
           {editing.employeeNo ? (
             <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -691,12 +699,12 @@ export function MasterDataManager({
             {workers.length === 0 ? <p>{labels.noWorkers}</p> : null}
             {workers.map((item) => (
               <div key={item.id} className="flex items-center justify-between gap-3 rounded-md border border-slate-100 px-2 py-1.5">
-                <p className="min-w-0 truncate">{item.employeeNo} - {item.name}{item.dept ? ` (${item.dept})` : ""} · {item.isActive === false ? labels.inactive : labels.active}</p>
+                <p data-no-translate className="min-w-0 truncate">{item.employeeNo} - {item.name}{item.dept ? ` (${item.dept})` : ""} · {item.isActive === false ? labels.inactive : labels.active}</p>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button type="button" className="text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50" onClick={() => startWorkerEdit(item)} disabled={Boolean(deleting)}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50" onClick={() => startWorkerEdit(item)} disabled={Boolean(deleting)}>
                     {labels.edit}
                   </button>
-                  <button type="button" className="text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void deleteWorker(item)} disabled={Boolean(deleting) || item.isActive === false}>
+                  <button type="button" className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-medium text-red-700 hover:text-red-900 disabled:opacity-50" onClick={() => void deleteWorker(item)} disabled={Boolean(deleting) || item.isActive === false}>
                     {isDeleting("worker", item.id) ? labels.updating : labels.deactivate}
                   </button>
                 </div>
@@ -706,7 +714,7 @@ export function MasterDataManager({
         </form>
       </div>
 
-      {message ? <p className="text-xs text-slate-600">{message}</p> : null}
+      {message ? <FormMessage className="text-xs text-slate-600">{message}</FormMessage> : null}
     </section>
   );
 }

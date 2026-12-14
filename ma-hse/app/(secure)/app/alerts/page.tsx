@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { ProfileAlertsPanel } from "@/components/feature/profile-alerts-panel";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { ProfileAlertService } from "@/lib/services/profile-alert-service";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { getAlertsUi } from "@/lib/alerts-ui";
+import { MAIN_CONTENT_ID } from "@/components/layout/skip-link";
+import { pageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = pageMetadata((_ui, locale) => getAlertsUi(locale).title(""));
 
 export default async function ProfileAlertsPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (!session?.user) {
     redirect("/login");
   }
@@ -33,7 +36,7 @@ export default async function ProfileAlertsPage() {
   const alertsUi = getAlertsUi(uiLocale);
 
   return (
-    <main className="mx-auto w-full max-w-none px-6 py-6">
+    <main id={MAIN_CONTENT_ID} className="mx-auto w-full max-w-none px-6 py-6">
       <div className="mb-5">
         <Link href={homeHref} className="app-toolbar inline-flex items-center gap-2">
           <span aria-hidden="true">&larr;</span>

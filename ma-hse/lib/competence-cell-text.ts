@@ -3,6 +3,7 @@ import {
   BLOCKED_REASON_MEDICAL_FITNESS_EXPIRED,
   BLOCKED_REASON_TRAINING_CERTIFICATE_EXPIRED,
 } from "@/lib/services/competence-state-service";
+import { formatMonthYear } from "@/lib/format";
 import type { CompetencesUiDictionary } from "@/lib/ui-language";
 
 type CellLike = {
@@ -11,22 +12,19 @@ type CellLike = {
   daysToExpiry: number | null;
 };
 
-function formatMonthYear(value: Date | string) {
-  const date = new Date(value);
-  return date.toLocaleDateString(undefined, { month: "2-digit", year: "numeric" });
-}
-
-/** §4: cell text is dynamic (date / days), never a static label alone. */
-export function formatCompetenceCellText(cell: CellLike, labels: CompetencesUiDictionary): string {
+/** §4: cell text is dynamic (date / days), never a static label alone. Validity dates are
+ * date-only values stored at midnight UTC, so the month is read in UTC. */
+export function formatCompetenceCellText(cell: CellLike, labels: CompetencesUiDictionary, locale: string): string {
+  const monthYear = (value: Date | string) => formatMonthYear(value, { locale, timeZone: "UTC" });
   switch (cell.state) {
     case CompetenceCellState.VALID:
-      return cell.validUntil ? labels.cellValidUntil.replace("{date}", formatMonthYear(cell.validUntil)) : labels.stateValid;
+      return cell.validUntil ? labels.cellValidUntil.replace("{date}", monthYear(cell.validUntil)) : labels.stateValid;
     case CompetenceCellState.EXPIRING:
       return cell.daysToExpiry != null
         ? labels.cellExpiringInDays.replace("{days}", String(cell.daysToExpiry))
         : labels.stateExpiring;
     case CompetenceCellState.EXPIRED:
-      return cell.validUntil ? labels.cellExpiredOn.replace("{date}", formatMonthYear(cell.validUntil)) : labels.stateExpired;
+      return cell.validUntil ? labels.cellExpiredOn.replace("{date}", monthYear(cell.validUntil)) : labels.stateExpired;
     case CompetenceCellState.MISSING:
       return labels.stateMissing;
     case CompetenceCellState.AWAITING_ASSESSMENT:

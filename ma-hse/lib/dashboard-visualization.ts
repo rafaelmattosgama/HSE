@@ -1,3 +1,4 @@
+import { formatShortMonthYear } from "@/lib/format";
 import type { SafetyDaysSummary } from "@/lib/safety-days";
 
 export type MonthlyMetricSnapshot = {
@@ -78,7 +79,8 @@ export type RankingSeriesSnapshot = {
   entries: RankingEntry[];
 };
 
-export function buildMonthBuckets(from: Date, to: Date) {
+/** Month buckets between two dates. Labels use the given UI locale (English by default). */
+export function buildMonthBuckets(from: Date, to: Date, locale = "en-US") {
   const buckets: Array<{
     key: string;
     label: string;
@@ -93,11 +95,7 @@ export function buildMonthBuckets(from: Date, to: Date) {
     const month = cursor.getUTCMonth() + 1;
     buckets.push({
       key: `${year}-${String(month).padStart(2, "0")}`,
-      label: cursor.toLocaleString("en-US", {
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      }),
+      label: formatShortMonthYear(year, month, locale),
       year,
       month,
     });

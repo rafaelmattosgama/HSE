@@ -1,3 +1,5 @@
+import { formatShortMonthYear } from "@/lib/format";
+
 type DecimalLike = {
   toString(): string;
 };
@@ -123,12 +125,8 @@ function monthKey(year: number, month: number) {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
-function monthLabel(year: number, month: number) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, 1)));
+function monthLabel(year: number, month: number, locale: string) {
+  return formatShortMonthYear(year, month, locale);
 }
 
 function positiveWasteItem(key: string, label: string, value: number, color: string): EnvironmentWasteBreakdownItem | null {
@@ -197,6 +195,8 @@ export function buildEnvironmentDashboardPlant(input: {
   code: string;
   name: string;
   rows: EnvironmentMonthlyInputRecord[];
+  /** UI locale for the month labels (English by default). */
+  locale?: string;
 }): EnvironmentDashboardPlant {
   return {
     id: input.id,
@@ -214,7 +214,7 @@ export function buildEnvironmentDashboardPlant(input: {
 
         return {
           key: monthKey(row.year, row.month),
-          label: monthLabel(row.year, row.month),
+          label: monthLabel(row.year, row.month, input.locale ?? "en-US"),
           year: row.year,
           month: row.month,
           workers: row.workerCount ?? 0,

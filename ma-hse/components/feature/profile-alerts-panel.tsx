@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import { CheckCheck, MailOpen, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { requireApiResponse } from "@/lib/client-api";
 import type { ProfileAlertRow } from "@/lib/services/profile-alert-service";
 import { getAlertsUi } from "@/lib/alerts-ui";
+import { formatDateTime } from "@/lib/format";
 
 type AlertStatus = "READ" | "UNREAD";
 
@@ -14,11 +16,9 @@ type UpdateAlertsResponse = {
   unreadCount: number;
 };
 
+// The profile page has no plant: times in UTC, labelled.
 function formatAlertDate(value: string, dateLocale: string) {
-  return new Intl.DateTimeFormat(dateLocale, {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return `${formatDateTime(value, { locale: dateLocale, timeZone: "UTC" })} UTC`;
 }
 
 export function ProfileAlertsPanel({
@@ -139,7 +139,7 @@ export function ProfileAlertsPanel({
       </div>
 
       {message ? (
-        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3 text-sm text-slate-700">
+        <div role="status" className="border-b border-slate-200 bg-slate-50 px-5 py-3 text-sm text-slate-700">
           {message}
         </div>
       ) : null}
@@ -194,14 +194,10 @@ export function ProfileAlertsPanel({
                     </p>
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 align-top">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        unread ? "bg-sky-100 text-sky-800" : "bg-emerald-100 text-emerald-800"
-                      }`}
-                    >
+                    <StatusBadge tone={unread ? "info" : "success"} className="gap-1">
                       {unread ? null : <CheckCheck className="h-3.5 w-3.5" />}
                       {unread ? ui.unread : ui.read}
-                    </span>
+                    </StatusBadge>
                   </td>
                 </tr>
               );

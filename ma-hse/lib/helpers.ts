@@ -74,38 +74,6 @@ export function normalizeCommunicationStatus(status: CommunicationStatus | strin
   return labels[status] ?? "to_do";
 }
 
-export function getCommunicationStatusClasses(status: CommunicationStatus | string) {
-  const normalized = normalizeCommunicationStatus(status);
-
-  if (normalized === "closed") {
-    return "bg-emerald-100 text-emerald-700";
-  }
-
-  if (normalized === "in_validation") {
-    return "bg-slate-100 text-slate-600";
-  }
-
-  if (normalized === "on_going") {
-    return "bg-amber-100 text-amber-700";
-  }
-
-  return "bg-red-100 text-red-700";
-}
-
-export function getActionStatusClasses(status: string) {
-  const normalized = status.toUpperCase();
-
-  if (normalized === "CLOSED") {
-    return "bg-emerald-100 text-emerald-700";
-  }
-
-  if (normalized === "ONGOING") {
-    return "bg-amber-100 text-amber-700";
-  }
-
-  return "bg-rose-100 text-rose-700";
-}
-
 export function formatActionCode(plantCode: string, sequenceNumber?: number | null) {
   if (!sequenceNumber) {
     return `${plantCode.toUpperCase()}-PENDING`;

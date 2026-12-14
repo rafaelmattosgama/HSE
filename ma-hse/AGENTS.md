@@ -57,8 +57,8 @@ Public QR/link submissions are not user roles; they are represented by `PlantAcc
 - CSS classes: `.app-card`, `.app-hero`, `.app-kpi-card`, `.app-card-muted`, `.app-panel`
 - Tables: `.app-table-shell` wrapper + `.app-table` (uppercase thead, bordered rows)
 - Forms: `.app-field` (styled input/select/textarea), `.app-chip` (toggles), `.app-section-eyebrow`
-- Status classes: `bg-emerald-100 text-emerald-700` (closed), `bg-amber-100 text-amber-700` (pending), `bg-red-100 text-red-700` (open)
-- Navigation: `.app-nav-link`, `.app-toolbar` (horizontal button), `.app-icon-button`
+- Status chips: `<StatusBadge tone>` (`components/ui/status-badge.tsx`) with the state→tone map in `lib/status-tone.ts` (closed = success, ongoing/pending = warning, open = danger); SIF/PSIF uses `<SifPsifBadge>`
+- Navigation: `.app-toolbar` (horizontal button), `.app-icon-button`
 - Empty state: `.app-empty` (dashed border)
 - Theme toggle between "normal"/"black" via cookie `ma-hse-theme`
 

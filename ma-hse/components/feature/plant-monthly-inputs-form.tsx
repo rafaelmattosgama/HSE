@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale } from "next-intl";
 import { CalendarDays, ChevronLeft, ChevronRight, Download, LayoutGrid, Save, Search, TableProperties, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -15,12 +16,11 @@ import {
 } from "@/lib/services/monthly-input-layout";
 import type { CustomMonthlyRow, MonthlyIndicatorConfig } from "@/lib/services/monthly-input-layout";
 import type { MonthlyInputRow } from "@/lib/services/monthly-inputs";
+import { getMonthlyInputsUi, getMonthShortLabels, type MonthlyInputsUi } from "@/lib/monthly-inputs-ui";
 
 type MonthlyEntry = MonthlyInputRow;
 type LegacyMetricKey = keyof Omit<MonthlyEntry, "month">;
 type ViewMode = "month" | "year";
-
-const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function emptyMonths() {
   return Array.from({ length: 12 }, () => null as number | null);
@@ -47,10 +47,10 @@ function supportsTonKm(row: MonthlyIndicatorConfig) {
   return isTransportMonthlySection(row.section);
 }
 
-function getPrimaryFieldLabel(row: MonthlyIndicatorConfig) {
-  if (isTransportMonthlySection(row.section)) return "Supplier name";
-  if (isMaterialsMonthlySection(row.section)) return "Material name";
-  return "Indicator name";
+function getPrimaryFieldLabel(row: MonthlyIndicatorConfig, ui: MonthlyInputsUi) {
+  if (isTransportMonthlySection(row.section)) return ui.supplierName;
+  if (isMaterialsMonthlySection(row.section)) return ui.materialName;
+  return ui.indicatorName;
 }
 
 function getLegacyValues(months: MonthlyEntry[], key: LegacyMetricKey) {
@@ -151,6 +151,9 @@ export function PlantMonthlyInputsForm({
   initialIndicatorConfig: MonthlyIndicatorConfig[];
   initialCustomRows: CustomMonthlyRow[];
 }) {
+  const locale = useLocale();
+  const ui = getMonthlyInputsUi(locale);
+  const monthLabels = useMemo(() => getMonthShortLabels(locale), [locale]);
   const [year, setYear] = useState(initialYear);
   const [months, setMonths] = useState<MonthlyEntry[]>(initialMonths);
   const [indicatorConfig, setIndicatorConfig] = useState<MonthlyIndicatorConfig[]>(initialIndicatorConfig);
@@ -302,16 +305,16 @@ export function PlantMonthlyInputsForm({
     try {
       const response = await fetch(`/api/plants/${plantCode}/monthly-inputs?year=${nextYear}`);
       const json = await response.json();
-      if (!json.ok) throw new Error(json.message ?? "Failed to load monthly inputs");
+      if (!json.ok) throw new Error(json.message ?? ui.loadFailed);
 
       setYear(json.data.year as number);
       setMonths(json.data.months as MonthlyEntry[]);
       setIndicatorConfig(json.data.indicatorConfig as MonthlyIndicatorConfig[]);
       setCustomRows(json.data.customRows as CustomMonthlyRow[]);
       setEditingRowId(null);
-      setMessage(`Loaded ${json.data.year}.`);
+      setMessage(ui.loaded(json.data.year));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Failed to load monthly inputs");
+      setMessage(error instanceof Error ? error.message : ui.loadFailed);
     } finally {
       setLoading(false);
     }
@@ -339,12 +342,12 @@ export function PlantMonthlyInputsForm({
       });
 
       const json = await response.json();
-      if (!json.ok) throw new Error(json.message ?? "Failed to save monthly inputs");
+      if (!json.ok) throw new Error(json.message ?? ui.saveFailed);
 
       setMonths(monthsPayload);
-      setMessage("Monthly data saved.");
+      setMessage(ui.saved);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Failed to save monthly inputs");
+      setMessage(error instanceof Error ? error.message : ui.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -364,7 +367,7 @@ export function PlantMonthlyInputsForm({
     return (
       <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 lg:grid-cols-2">
         <label className="space-y-1 text-sm lg:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{getPrimaryFieldLabel(row)}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{getPrimaryFieldLabel(row, ui)}</span>
           <input
             value={row.label}
             onChange={(event) => applyRowMetaUpdate(row.id, (current) => ({ ...current, label: event.target.value }))}
@@ -374,14 +377,14 @@ export function PlantMonthlyInputsForm({
 
         {!isMaterialRow ? (
           <label className="space-y-1 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{row.col2Label ?? "Column 2"}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{row.col2Label ?? ui.column2}</span>
             {row.col2Options.length > 0 ? (
               <select
                 value={row.col2Value ?? ""}
                 onChange={(event) => applyRowMetaUpdate(row.id, (current) => ({ ...current, col2Value: event.target.value || null }))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                <option value="">{row.col2Label ?? "Select"}</option>
+                <option value="">{row.col2Label ?? ui.select}</option>
                 {row.col2Options.map((option) => (
                   <option key={option} value={option}>
                     {option}
@@ -393,21 +396,21 @@ export function PlantMonthlyInputsForm({
                 value={row.col2Value ?? ""}
                 onChange={(event) => applyRowMetaUpdate(row.id, (current) => ({ ...current, col2Value: event.target.value || null }))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                placeholder={row.col2Label ?? "Column 2"}
+                placeholder={row.col2Label ?? ui.column2}
               />
             )}
           </label>
         ) : null}
 
         <label className="space-y-1 text-sm">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Unit</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.unit}</span>
           {row.col3Options.length > 0 ? (
             <select
               value={row.col3Unit ?? ""}
               onChange={(event) => applyRowMetaUpdate(row.id, (current) => ({ ...current, col3Unit: event.target.value || null }))}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             >
-              <option value="">Unit</option>
+              <option value="">{ui.unit}</option>
               {row.col3Options.map((option) => (
                 <option key={option} value={option}>
                   {option}
@@ -419,14 +422,14 @@ export function PlantMonthlyInputsForm({
               value={row.col3Unit ?? ""}
               onChange={(event) => applyRowMetaUpdate(row.id, (current) => ({ ...current, col3Unit: event.target.value || null }))}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-              placeholder="Unit"
+              placeholder={ui.unit}
             />
           )}
         </label>
 
         {hasDistance ? (
           <label className="space-y-1 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Distance KM</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.distanceKm}</span>
             <input
               value={row.distanceKm ?? ""}
               onChange={(event) => applyRowMetaUpdate(row.id, (current) => ({ ...current, distanceKm: event.target.value || null }))}
@@ -439,7 +442,7 @@ export function PlantMonthlyInputsForm({
         {!hasFixedOptions ? (
           <>
             <label className="space-y-1 text-sm">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Column 2 options</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.column2Options}</span>
               <textarea
                 value={row.col2Options.join("\n")}
                 onChange={(event) =>
@@ -450,12 +453,12 @@ export function PlantMonthlyInputsForm({
                 }
                 rows={2}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                placeholder="One option per line"
+                placeholder={ui.oneOptionPerLine}
               />
             </label>
 
             <label className="space-y-1 text-sm">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Unit options</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.unitOptions}</span>
               <textarea
                 value={row.col3Options.join("\n")}
                 onChange={(event) =>
@@ -466,7 +469,7 @@ export function PlantMonthlyInputsForm({
                 }
                 rows={2}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                placeholder="One option per line"
+                placeholder={ui.oneOptionPerLine}
               />
             </label>
           </>
@@ -493,16 +496,7 @@ export function PlantMonthlyInputsForm({
     errors?: Array<{ sheet: string; row: number; column: string; message: string }>;
     warnings?: Array<{ sheet: string; row: number; column: string; message: string }>;
   }) {
-    const parts = [
-      `Import ${summary.year}`,
-      `${summary.indicatorsCreated} indicators created`,
-      `${summary.indicatorsUpdated} updated`,
-      `${summary.monthlyValuesCreated} monthly values created`,
-      `${summary.monthlyValuesUpdated} updated`,
-      `${summary.rowsIgnored} rows ignored`,
-    ];
-    if (summary.warnings?.length) parts.push(`${summary.warnings.length} warnings`);
-    return `${parts.join(" | ")}.`;
+    return ui.importSummary(summary);
   }
 
   async function importExcel(file: File) {
@@ -532,13 +526,13 @@ export function PlantMonthlyInputsForm({
 
       if (!response.ok || !json.ok || !summary) {
         const firstError = summary?.errors?.[0];
-        throw new Error(firstError ? `${firstError.sheet} row ${firstError.row} ${firstError.column}: ${firstError.message}` : json.message ?? "Failed to import Excel");
+        throw new Error(firstError ? ui.importRowError(firstError.sheet, firstError.row, firstError.column, firstError.message) : json.message ?? ui.importFailed);
       }
 
       await loadYear(summary.year);
       setMessage(summarizeImport(summary));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Failed to import Excel");
+      setMessage(error instanceof Error ? error.message : ui.importFailed);
     } finally {
       setImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -549,7 +543,7 @@ export function PlantMonthlyInputsForm({
     if (!activeSection) {
       return (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
-          No indicators found for the selected filters.
+          {ui.noIndicatorsForFilters}
         </div>
       );
     }
@@ -557,10 +551,10 @@ export function PlantMonthlyInputsForm({
     if (activeSection.groups.length === 0) {
       return (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
-          <p className="text-sm font-medium text-slate-900">No indicators configured in {activeSection.section}.</p>
-          <p className="mt-1 text-sm text-slate-500">Create the first indicator to start entering monthly values.</p>
+          <p className="text-sm font-medium text-slate-900">{ui.noIndicatorsIn(activeSection.section)}</p>
+          <p className="mt-1 text-sm text-slate-500">{ui.createFirst}</p>
           <Button type="button" className="mt-4" onClick={() => addIndicator(activeSection.section, null)}>
-            Add indicator
+            {ui.addIndicator}
           </Button>
         </div>
       );
@@ -571,9 +565,9 @@ export function PlantMonthlyInputsForm({
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Focused entry</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.focusedEntry}</p>
               <h3 className="text-xl font-bold text-slate-900">
-                {MONTH_LABELS[activeMonthIndex]} {year} - {activeSection.section}
+                {monthLabels[activeMonthIndex]} {year} - {activeSection.section}
               </h3>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -584,7 +578,7 @@ export function PlantMonthlyInputsForm({
                 onClick={() => setActiveMonthIndex((current) => (current + 11) % 12)}
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous month
+                {ui.previousMonth}
               </Button>
               <Button
                 type="button"
@@ -592,7 +586,7 @@ export function PlantMonthlyInputsForm({
                 variant="secondary"
                 onClick={() => setActiveMonthIndex((current) => (current + 1) % 12)}
               >
-                Next month
+                {ui.nextMonth}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -606,7 +600,7 @@ export function PlantMonthlyInputsForm({
                 {group.subsection ?? activeSection.section}
               </h4>
               <Button type="button" size="sm" variant="secondary" onClick={() => addIndicator(activeSection.section, group.subsection)}>
-                Add indicator
+                {ui.addIndicator}
               </Button>
             </div>
 
@@ -636,12 +630,12 @@ export function PlantMonthlyInputsForm({
                           <h5 className="break-words text-base font-semibold text-slate-900">{row.label}</h5>
                           {row.valueMode === "computed" ? (
                             <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sky-700">
-                              Auto
+                              {ui.auto}
                             </span>
                           ) : null}
                           {!row.enabled ? (
                             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                              Inactive
+                              {ui.inactive}
                             </span>
                           ) : null}
                         </div>
@@ -661,14 +655,14 @@ export function PlantMonthlyInputsForm({
                               applyRowMetaUpdate(row.id, (current) => ({ ...current, enabled: event.target.checked }))
                             }
                           />
-                          Active
+                          {ui.active}
                         </label>
                         <Button type="button" size="sm" variant={isEditing ? "default" : "secondary"} onClick={() => setEditingRowId((current) => (current === row.id ? null : row.id))}>
-                          {isEditing ? "Done" : "Edit"}
+                          {isEditing ? ui.done : ui.edit}
                         </Button>
                         {isCustom ? (
                           <Button type="button" size="sm" variant="ghost" onClick={() => removeCustomIndicator(row.id)}>
-                            Remove
+                            {ui.remove}
                           </Button>
                         ) : null}
                       </div>
@@ -677,7 +671,7 @@ export function PlantMonthlyInputsForm({
                     <div className="mt-4 grid grid-cols-2 items-end gap-3">
                       <label className="col-span-2 min-w-0 space-y-1 text-sm">
                         <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          {MONTH_LABELS[activeMonthIndex]} value
+                          {ui.monthValue(monthLabels[activeMonthIndex])}
                         </span>
                         <input
                           type="number"
@@ -696,21 +690,21 @@ export function PlantMonthlyInputsForm({
                         />
                       </label>
                       <div className={cn("min-w-0 self-stretch rounded-xl border border-slate-200 bg-slate-50 px-3 py-2", !supportsTonKm(row) && "col-span-2")}>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Year total</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{ui.yearTotal}</p>
                         <p className="break-words text-base font-bold tabular-nums text-slate-900">{formatTotal(values, integer)}</p>
                       </div>
                       {supportsTonKm(row) ? (
                         <div className="min-w-0 self-stretch rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
                           <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Ton/km</p>
                           <p className="break-words text-base font-bold tabular-nums text-amber-950">{currentTonKm?.toFixed(2) ?? "-"}</p>
-                          <p className="text-[11px] text-amber-700">Auto calculated for {MONTH_LABELS[activeMonthIndex]}</p>
+                          <p className="text-[11px] text-amber-700">{ui.autoCalculatedFor(monthLabels[activeMonthIndex])}</p>
                         </div>
                       ) : null}
                     </div>
 
                     <div className="mt-3">
                       <div className="flex justify-between text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                        <span>Filled months</span>
+                        <span>{ui.filledMonths}</span>
                         <span>{filledMonths}/12</span>
                       </div>
                       <div className="mt-1 grid grid-cols-12 gap-1">
@@ -718,10 +712,10 @@ export function PlantMonthlyInputsForm({
                           <button
                             key={`${row.id}-month-jump-${index}`}
                             type="button"
-                            title={MONTH_LABELS[index]}
+                            title={monthLabels[index]}
                             className={cn(
-                              "h-2 rounded-full",
-                              index === activeMonthIndex ? "bg-teal-600" : value === null ? "bg-slate-200" : "bg-emerald-400",
+                              "relative h-6 rounded-full before:absolute before:inset-x-0 before:top-1/2 before:h-2 before:-translate-y-1/2 before:rounded-full before:content-['']",
+                              index === activeMonthIndex ? "before:bg-teal-600" : value === null ? "before:bg-slate-200" : "before:bg-emerald-400",
                             )}
                             onClick={() => setActiveMonthIndex(index)}
                           />
@@ -745,7 +739,7 @@ export function PlantMonthlyInputsForm({
       <div className="space-y-6">
         {visibleSections.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
-            No indicators found for the selected filters.
+            {ui.noIndicatorsForFilters}
           </div>
         ) : null}
 
@@ -757,14 +751,14 @@ export function PlantMonthlyInputsForm({
               </div>
               {section.groups.length <= 1 && (!section.groups[0] || !section.groups[0].subsection) ? (
                 <Button type="button" size="sm" variant="secondary" onClick={() => addIndicator(section.section, null)}>
-                  Add indicator
+                  {ui.addIndicator}
                 </Button>
               ) : null}
             </div>
 
             {section.groups.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
-                No indicators configured in this section yet.
+                {ui.noIndicatorsInSection}
               </div>
             ) : null}
 
@@ -774,7 +768,7 @@ export function PlantMonthlyInputsForm({
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{group.subsection}</h4>
                     <Button type="button" size="sm" variant="secondary" onClick={() => addIndicator(section.section, group.subsection)}>
-                      Add indicator
+                      {ui.addIndicator}
                     </Button>
                   </div>
                 ) : null}
@@ -809,51 +803,51 @@ export function PlantMonthlyInputsForm({
                                   applyRowMetaUpdate(row.id, (current) => ({ ...current, enabled: event.target.checked }))
                                 }
                               />
-                              Active
+                              {ui.active}
                             </label>
                             <Button type="button" size="sm" variant={isEditing ? "default" : "secondary"} onClick={() => setEditingRowId((current) => (current === row.id ? null : row.id))}>
-                              {isEditing ? "Done" : "Edit"}
+                              {isEditing ? ui.done : ui.edit}
                             </Button>
                             {isCustom ? (
                               <Button type="button" size="sm" variant="ghost" onClick={() => removeCustomIndicator(row.id)}>
-                                Remove
+                                {ui.remove}
                               </Button>
                             ) : null}
                           </div>
 
                           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
                             <div>
-                              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{getPrimaryFieldLabel(row)}</p>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{getPrimaryFieldLabel(row, ui)}</p>
                               <p className="break-words text-base font-semibold text-slate-900">{row.label}</p>
-                              {row.valueMode === "computed" ? <p className="text-xs text-slate-500">Auto</p> : null}
+                              {row.valueMode === "computed" ? <p className="text-xs text-slate-500">{ui.auto}</p> : null}
                             </div>
                             {showSecondaryField ? (
                               <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{row.col2Label ?? "Column 2"}</p>
+                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{row.col2Label ?? ui.column2}</p>
                                 <p className="text-sm text-slate-700">{row.col2Value ?? "-"}</p>
                               </div>
                             ) : null}
                             <div>
-                              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Unit</p>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.unit}</p>
                               <p className="text-sm text-slate-700">{row.col3Unit ?? "-"}</p>
                             </div>
                             {hasDistance ? (
                               <div>
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Distance</p>
+                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{ui.distance}</p>
                                 <p className="text-sm text-slate-700">{row.distanceKm ? `${row.distanceKm} KM` : "-"}</p>
                               </div>
                             ) : null}
                           </div>
 
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 text-sm">
-                            <span className="font-medium text-slate-500">Year total</span>
+                            <span className="font-medium text-slate-500">{ui.yearTotal}</span>
                             <span className="break-all font-semibold tabular-nums text-slate-900">{formatTotal(values, integer)}</span>
                             {showTonKm ? <span className="break-all font-semibold tabular-nums text-amber-700">TKM {formatTotal(tonKmValues)}</span> : null}
                           </div>
                           <div className="grid grid-cols-2 gap-2 @xl:grid-cols-4 @4xl:grid-cols-6 @min-[96rem]:grid-cols-12">
                             {values.map((value, monthIndex) => (
                               <label key={`${row.id}-${monthIndex}`} className="min-w-0 space-y-1">
-                                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{MONTH_LABELS[monthIndex]}</span>
+                                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{monthLabels[monthIndex]}</span>
                                 <input
                                   type="number"
                                   inputMode="decimal"
@@ -861,7 +855,7 @@ export function PlantMonthlyInputsForm({
                                   min="0"
                                   disabled={isDisabled || row.valueMode === "computed"}
                                   value={value ?? ""}
-                                  aria-label={`${row.label} ${MONTH_LABELS[monthIndex]}`}
+                                  aria-label={`${row.label} ${monthLabels[monthIndex]}`}
                                   onChange={(event) => updateMonthValue(row, monthIndex, event.target.value)}
                                   className={cn(
                                     "h-10 w-full min-w-0 rounded-lg border px-2 py-2 text-right text-sm tabular-nums",
@@ -901,9 +895,9 @@ export function PlantMonthlyInputsForm({
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
                 <CalendarDays className="h-4 w-4" />
-                Monthly Plant Inputs
+                {ui.title}
               </div>
-              <h2 className="mt-3 text-2xl font-black">Fill one month at a time, review the full year when needed.</h2>
+              <h2 className="mt-3 text-2xl font-black">{ui.heading}</h2>
             </div>
 
             <div className="flex flex-wrap items-end gap-2">
@@ -912,7 +906,7 @@ export function PlantMonthlyInputsForm({
                 {year - 1}
               </Button>
               <label className="space-y-1 text-sm">
-                <span className="block text-xs font-semibold uppercase tracking-wide text-white/75">Year</span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-white/75">{ui.year}</span>
                 <input
                   type="number"
                   value={year}
@@ -923,7 +917,7 @@ export function PlantMonthlyInputsForm({
                 />
               </label>
               <Button type="button" variant="secondary" onClick={() => loadYear(year)} disabled={loading}>
-                {loading ? "Loading..." : "Load"}
+                {loading ? ui.loading : ui.load}
               </Button>
               <Button type="button" variant="secondary" onClick={() => changeYear(1)} disabled={loading}>
                 {year + 1}
@@ -931,19 +925,19 @@ export function PlantMonthlyInputsForm({
               </Button>
               <Button type="button" onClick={save} disabled={saving}>
                 <Save className="h-4 w-4" />
-                {saving ? "Saving..." : "Save"}
+                {saving ? ui.saving : ui.save}
               </Button>
               <Button type="button" variant="secondary" onClick={() => exportExcel(true)}>
                 <Download className="h-4 w-4" />
-                Template
+                {ui.template}
               </Button>
               <Button type="button" variant="secondary" onClick={() => exportExcel(false)}>
                 <Download className="h-4 w-4" />
-                Export Excel
+                {ui.exportExcel}
               </Button>
               <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()} disabled={importing}>
                 <Upload className="h-4 w-4" />
-                {importing ? "Importing..." : "Import Excel"}
+                {importing ? ui.importing : ui.importExcel}
               </Button>
               <input
                 ref={fileInputRef}
@@ -961,26 +955,26 @@ export function PlantMonthlyInputsForm({
 
         <div className="grid gap-3 border-t border-slate-200 bg-slate-50 p-4 md:grid-cols-4">
           <article className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Month completion</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">{ui.monthCompletion}</p>
             <p className="mt-1 text-3xl font-black text-emerald-950">{activeMonthCompletion}%</p>
             <p className="text-xs text-emerald-700">
-              {activeMonthFilledRows}/{activeMonthEditableRows.length} fields in {MONTH_LABELS[activeMonthIndex]}
+              {ui.fieldsIn(activeMonthFilledRows, activeMonthEditableRows.length, monthLabels[activeMonthIndex])}
             </p>
           </article>
           <article className="rounded-xl border border-sky-200 bg-sky-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">Year completion</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">{ui.yearCompletion}</p>
             <p className="mt-1 text-3xl font-black text-sky-950">{annualCompletion}%</p>
-            <p className="text-xs text-sky-700">{annualFilledCells}/{annualTotalCells} annual fields</p>
+            <p className="text-xs text-sky-700">{ui.annualFields(annualFilledCells, annualTotalCells)}</p>
           </article>
           <article className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Active indicators</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">{ui.activeIndicators}</p>
             <p className="mt-1 text-3xl font-black text-amber-950">{enabledCount}</p>
-            <p className="text-xs text-amber-700">of {indicatorConfig.length} configured</p>
+            <p className="text-xs text-amber-700">{ui.ofConfigured(indicatorConfig.length)}</p>
           </article>
           <article className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Standard hours</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{ui.standardHours}</p>
             <p className="mt-1 text-3xl font-black text-indigo-950">{currentStandardHours?.toFixed(2) ?? "-"}</p>
-            <p className="text-xs text-indigo-700">{MONTH_LABELS[activeMonthIndex]} calculated value</p>
+            <p className="text-xs text-indigo-700">{ui.calculatedValue(monthLabels[activeMonthIndex])}</p>
           </article>
         </div>
       </div>
@@ -989,7 +983,7 @@ export function PlantMonthlyInputsForm({
         <div className="grid min-w-0 gap-3">
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 xl:grid-cols-12">
-              {MONTH_LABELS.map((month, index) => {
+              {monthLabels.map((month, index) => {
                 const filled = editableRows.filter((row) => getRowValues(row)[index] !== null).length;
                 const percent = completionPercent(filled, editableRows.length);
                 return (
@@ -1033,18 +1027,18 @@ export function PlantMonthlyInputsForm({
 
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-0 flex-[1_1_16rem]">
-              <span className="sr-only">Search indicators</span>
+              <span className="sr-only">{ui.searchIndicators}</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search indicator, code, unit..."
+                placeholder={ui.searchPlaceholder}
                 className="h-10 w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm"
               />
             </label>
             <label className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-medium text-slate-700">
               <input type="checkbox" checked={showInactive} onChange={(event) => setShowInactive(event.target.checked)} />
-              Show inactive
+              {ui.showInactive}
             </label>
             <div className="inline-flex rounded-xl border border-slate-300 bg-slate-50 p-1">
               <button
@@ -1056,7 +1050,7 @@ export function PlantMonthlyInputsForm({
                 onClick={() => setViewMode("month")}
               >
                 <LayoutGrid className="h-4 w-4" />
-                Month
+                {ui.month}
               </button>
               <button
                 type="button"
@@ -1067,7 +1061,7 @@ export function PlantMonthlyInputsForm({
                 onClick={() => setViewMode("year")}
               >
                 <TableProperties className="h-4 w-4" />
-                Year
+                {ui.year}
               </button>
             </div>
           </div>
@@ -1078,15 +1072,15 @@ export function PlantMonthlyInputsForm({
 
       <div className="sticky bottom-4 z-10 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-[0_18px_44px_rgba(15,23,42,0.16)] backdrop-blur md:flex-row md:items-center md:justify-between">
         <div className="text-sm text-slate-700">
-          {message ? <span>{message}</span> : <span>{annualCompletion}% complete for {year}.</span>}
+          {message ? <span role="status">{message}</span> : <span>{ui.completeFor(annualCompletion, year)}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" onClick={() => setViewMode(viewMode === "month" ? "year" : "month")}>
-            {viewMode === "month" ? "Review full year" : "Return to month focus"}
+            {viewMode === "month" ? ui.reviewFullYear : ui.returnToMonth}
           </Button>
           <Button type="button" onClick={save} disabled={saving}>
             <Save className="h-4 w-4" />
-            {saving ? "Saving..." : "Save monthly inputs"}
+            {saving ? ui.saving : ui.saveMonthlyInputs}
           </Button>
         </div>
       </div>

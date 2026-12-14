@@ -1,9 +1,8 @@
 import { MasterDataEntityType, RoleCode } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { getCreatableRoles } from "@/lib/rbac/user-management";
 import { UserManager } from "@/components/feature/user-manager";
 import { QrTokenManager } from "@/components/feature/qr-token-manager";
@@ -29,6 +28,7 @@ import { isAllPlantsScope } from "@/lib/plant-scope";
 import { canManageSafetyCommunicationAlertRecipients } from "@/lib/rbac/safety-communication-alerts";
 import { canManagePlantEquipment } from "@/lib/rbac/master-data";
 import { getServerUiLocale } from "@/lib/server-ui-language";
+import { getAgentAuditUi } from "@/lib/agent-audit-ui";
 import { getUiDictionary } from "@/lib/ui-language";
 import { getPlantRepeatabilityAlertConfig, getPlantSafetyDaysConfig } from "@/lib/services/parameter-service";
 import { ensureDefaultNearMissTypes } from "@/lib/services/near-miss-type-service";
@@ -38,6 +38,9 @@ import { SafetyCommunicationAlertService } from "@/lib/services/safety-communica
 import { ensureDefaultUnsafeActTypes } from "@/lib/services/unsafe-act-type-service";
 import { ensureDefaultUnsafeConditionTypes } from "@/lib/services/unsafe-condition-type-service";
 import { listSewoReportRecipients } from "@/lib/services/sewo-recipient-service";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("admin");
 
 export default async function AdminPage({
   params,
@@ -45,7 +48,7 @@ export default async function AdminPage({
   params: Promise<{ plant: string }>;
 }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getRequestSession();
   if (isAllPlantsScope(plant)) {
     const firstPlant = session?.user.plantRoles.find((entry) => entry.plantCode)?.plantCode;
     redirect(firstPlant ? `/app/${firstPlant}/admin` : "/app/corporate");
@@ -244,7 +247,7 @@ export default async function AdminPage({
           <LanguageSelector currentLocale={uiLocale} label={ui.dashboard.language} />
           {canViewAgentAudit ? (
             <Link href={`/app/${plant}/admin/agent-audit`} data-onboarding="agent-audit" className="app-toolbar">
-              Audit logs do agente
+              {getAgentAuditUi(uiLocale).title}
             </Link>
           ) : null}
         </div>

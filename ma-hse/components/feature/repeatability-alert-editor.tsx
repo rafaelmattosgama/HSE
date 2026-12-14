@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HelpPopover } from "@/components/ui/help-popover";
-import { getUiDictionary, type DashboardUiDictionary } from "@/lib/ui-language";
+import type { DashboardUiDictionary } from "@/lib/ui-language";
+import { FormMessage } from "@/components/ui/form-message";
 
 type RepeatabilityAlertEditorProps = {
   endpoint: string;
@@ -17,7 +18,7 @@ type RepeatabilityAlertEditorProps = {
     workstationNearMissWeeklyEnabled: boolean;
     workstationNearMissWeeklyThreshold: number;
   };
-  labels?: DashboardUiDictionary;
+  labels: DashboardUiDictionary;
 };
 
 export function RepeatabilityAlertEditor({
@@ -25,7 +26,7 @@ export function RepeatabilityAlertEditor({
   title,
   description,
   initial,
-  labels = getUiDictionary("en").dashboard,
+  labels,
 }: RepeatabilityAlertEditorProps) {
   const text = labels;
   const [workerWeeklyLevel1Enabled, setWorkerWeeklyLevel1Enabled] = useState(initial.workerWeeklyLevel1Enabled);
@@ -94,7 +95,7 @@ export function RepeatabilityAlertEditor({
       </div>
 
       <Button size="sm" type="button" onClick={save}>{text.saveRepeatabilityAlerts}</Button>
-      {message ? <p className="text-xs text-slate-700">{message}</p> : null}
+      {message ? <FormMessage className="text-xs text-slate-700">{message}</FormMessage> : null}
     </section>
   );
 }

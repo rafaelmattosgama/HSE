@@ -296,6 +296,154 @@ describe("public report route", () => {
     ]);
   });
 
+  async function openReportForm() {
+    plantMock.findPlantByCode.mockResolvedValue({
+      id: "plant-1",
+      code: "maap",
+      defaultLanguage: "en",
+    });
+    rateLimitMock.consumeRateLimit.mockResolvedValue({ allowed: true });
+    tokenMock.verifyPlantToken.mockResolvedValue({ id: "token-1" });
+    shiftServiceMock.ensureDefaultShifts.mockResolvedValue(undefined);
+    prismaMock.area.findMany.mockResolvedValue([]);
+    prismaMock.workstation.findMany.mockResolvedValue([]);
+    prismaMock.shift.findMany.mockResolvedValue([{ id: "shift-1", name: "Morning" }]);
+    prismaMock.employeeDirectory.findMany.mockResolvedValue([
+      { id: "worker-1", name: "Worker One", employeeNo: "001" },
+      { id: "worker-2", name: "Worker Two", employeeNo: "002" },
+    ]);
+    prismaMock.bodyPart.findMany.mockResolvedValue([]);
+    prismaMock.injuryType.findMany.mockResolvedValue([]);
+    prismaMock.$transaction.mockImplementation(async (queries) => Promise.all(queries));
+
+    const response = await GET(
+      new NextRequest("http://localhost/r/maap/report?t=qr-token"),
+      routeContext(),
+    );
+    return new JSDOM(await response.text(), {
+      runScripts: "dangerously",
+      url: "http://localhost/r/maap/report?t=qr-token",
+    });
+  }
+
+  function keyDown(dom: JSDOM, target: Element, key: string) {
+    const event = new dom.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  }
+
+  it("labels every QR report control and announces form messages", async () => {
+    const dom = await openReportForm();
+    const document = dom.window.document;
+    const typeSelect = document.getElementById("type") as HTMLSelectElement;
+    typeSelect.value = CommunicationType.UNSAFE_ACT;
+    typeSelect.dispatchEvent(new dom.window.Event("change"));
+    (document.getElementById("add-worker") as HTMLButtonElement).click();
+
+    const controls: HTMLInputElement[] = Array.from(
+      document.querySelectorAll("#report-form select, #report-form textarea, #report-form input:not([type='hidden'])"),
+    );
+    expect(controls.length).toBeGreaterThan(12);
+    const unnamed = controls.filter((control) => !control.labels?.length && !control.getAttribute("aria-label"));
+    expect(unnamed.map((control) => control.outerHTML)).toEqual([]);
+
+    const msg = document.getElementById("msg");
+    expect(msg?.getAttribute("role")).toBe("status");
+  });
+
+  it("keeps QR fields inside the card and at 16px so phones do not zoom in on focus", async () => {
+    const dom = await openReportForm();
+    const style = dom.window.document.querySelector("style")?.textContent ?? "";
+
+    expect(style).toMatch(/\*,\s*\*::before,\s*\*::after\s*\{\s*box-sizing: border-box;/);
+    expect(style).toMatch(/input, select, textarea \{[^}]*font-size: 16px;/);
+  });
+
+  it("lets keyboard users pick the involved worker in the QR combobox", async () => {
+    const dom = await openReportForm();
+    const document = dom.window.document;
+    const input = document.getElementById("targetEmployeeSearch") as HTMLInputElement;
+    const list = document.getElementById("targetEmployeeList") as HTMLDivElement;
+    const hidden = document.querySelector("input[name='targetEmployeeId']") as HTMLInputElement;
+
+    expect(input.getAttribute("role")).toBe("combobox");
+    expect(input.getAttribute("aria-controls")).toBe("targetEmployeeList");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(list.getAttribute("role")).toBe("listbox");
+
+    input.focus();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(list.querySelectorAll("[role='option']")).toHaveLength(2);
+    expect(list.querySelector("button")).toBeNull();
+
+    keyDown(dom, input, "ArrowDown");
+    const first = document.getElementById(input.getAttribute("aria-activedescendant") ?? "");
+    expect(first?.textContent).toBe("001 - Worker One");
+    expect(first?.getAttribute("aria-selected")).toBe("true");
+
+    keyDown(dom, input, "ArrowDown");
+    expect(document.getElementById(input.getAttribute("aria-activedescendant") ?? "")?.textContent).toBe("002 - Worker Two");
+
+    const enter = keyDown(dom, input, "Enter");
+    expect(enter.defaultPrevented).toBe(true);
+    expect(hidden.value).toBe("worker-2");
+    expect(input.value).toBe("002 - Worker Two");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(input.hasAttribute("aria-activedescendant")).toBe(false);
+
+    keyDown(dom, input, "ArrowDown");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    keyDown(dom, input, "Escape");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(list.hidden).toBe(true);
+  });
+
+  it("marks the missing involved worker as invalid when an unsafe act is submitted", async () => {
+    const dom = await openReportForm();
+    const document = dom.window.document;
+    const typeSelect = document.getElementById("type") as HTMLSelectElement;
+    typeSelect.value = CommunicationType.UNSAFE_ACT;
+    typeSelect.dispatchEvent(new dom.window.Event("change"));
+    const input = document.getElementById("targetEmployeeSearch") as HTMLInputElement;
+
+    document.getElementById("report-form")!.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+
+    input.focus();
+    keyDown(dom, input, "ArrowDown");
+    keyDown(dom, input, "Enter");
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("accepts the plant kiosk token on open and submit so the kiosk 'Open report' link works", async () => {
+    mockSubmitDependencies();
+    const publicReportTokenTypes = ["REPORT", "KIOSK"];
+
+    tokenMock.verifyPlantToken.mockResolvedValueOnce(null);
+    const opened = await GET(new NextRequest("http://localhost/r/maap/report?t=kiosk-token"), routeContext());
+    expect(opened.status).toBe(401);
+    expect(tokenMock.verifyPlantToken).toHaveBeenLastCalledWith({
+      plantId: "plant-1",
+      type: publicReportTokenTypes,
+      token: "kiosk-token",
+    });
+
+    const submitted = await POST(
+      new NextRequest("http://localhost/r/maap/report?t=kiosk-token", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      routeContext(),
+    );
+    expect(submitted.status).toBe(201);
+    expect(tokenMock.verifyPlantToken).toHaveBeenLastCalledWith({
+      plantId: "plant-1",
+      type: publicReportTokenTypes,
+      token: "kiosk-token",
+    });
+  });
+
   it("keeps public report JSON submission working without photos", async () => {
     mockSubmitDependencies();
 

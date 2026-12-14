@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { requireApiResponse } from "@/lib/client-api";
 import { computeCompetenceActionPrefill, type CompetenceActionGapInput } from "@/lib/competence-action-prefill";
 import type { CompetencesUiDictionary } from "@/lib/ui-language";
+import { FormMessage } from "@/components/ui/form-message";
 
 export type CompetenceActionOwnerOption = { id: string; name: string };
 
@@ -24,6 +25,7 @@ export function CreateCompetenceAction({
   owners,
   onCreated,
   onCancel,
+  locale,
 }: {
   plant: string;
   labels: CompetencesUiDictionary;
@@ -33,8 +35,9 @@ export function CreateCompetenceAction({
   owners: CompetenceActionOwnerOption[];
   onCreated: () => void;
   onCancel: () => void;
+  locale: string;
 }) {
-  const prefill = computeCompetenceActionPrefill(gap, labels);
+  const prefill = computeCompetenceActionPrefill(gap, labels, locale);
   const [ownerUserId, setOwnerUserId] = useState("");
   const [dueDate, setDueDate] = useState(prefill.dueDate ?? "");
   const [saving, setSaving] = useState(false);
@@ -124,7 +127,7 @@ export function CreateCompetenceAction({
         />
       </label>
 
-      {error ? <p className="text-sm font-medium text-rose-600">{error}</p> : null}
+      {error ? <FormMessage tone="error" className="text-sm font-medium text-rose-600">{error}</FormMessage> : null}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={saving}>

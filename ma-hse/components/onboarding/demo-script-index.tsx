@@ -113,7 +113,7 @@ export function DemoTourSidebar({
           aria-label={copy.collapse}
           title={copy.collapse}
           onClick={() => setCollapsedFlag(true)}
-          className="rounded-lg p-1 text-slate-500 transition hover:bg-slate-100"
+          className="-m-1.5 rounded-lg p-2.5 text-slate-500 transition hover:bg-slate-100 pointer-coarse:-m-2.5 pointer-coarse:p-3.5"
         >
           <PanelRightClose className="h-4 w-4" aria-hidden />
         </button>

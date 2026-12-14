@@ -1,6 +1,7 @@
 import { BASE_COMMUNICATION_UI, type CommunicationUi } from "@/lib/communication-ui";
 import { getFixedCommunicationLabels } from "@/lib/communication-labels";
-import { translateForViewer } from "@/lib/services/viewer-translation-service";
+import { COMMUNICATION_UI_TRANSLATIONS } from "@/lib/services/communication-ui-translations";
+import { normalizeUiLocale } from "@/lib/ui-locale";
 
 type PartialDeep<T> = {
   [Key in keyof T]?: T[Key] extends Record<string, unknown> ? PartialDeep<T[Key]> : T[Key];
@@ -36,6 +37,10 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
     actionTitle: "Titulo da acao",
     actionDescription: "Descricao da acao",
     actionOwner: "Responsavel pela acao",
+    communicationType: "Tipo de comunicação",
+    photos: "Fotografias",
+    actionPriority: "Prioridade da ação",
+    actionDueDate: "Prazo da ação",
     create: "Criar",
     saving: "A guardar...",
     created: "Comunicacao criada",
@@ -72,6 +77,8 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
     exportPdf: "Exportar PDF",
     exporting: "A exportar...",
     exportFailed: "Falha ao exportar comunicacoes.",
+    plant: "Planta",
+    exportNeedsPlant: "A exportação fica disponível depois de selecionar uma única planta.",
     event: "Evento",
     detail: "Detalhe",
     openEdit: "Abrir / editar",
@@ -87,6 +94,7 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
     closed: "Fechada",
   },
   validationQueue: {
+    plant: "Planta",
     type: "Tipo de comunicação",
     allTypes: "Todos os tipos",
     allReporters: "Todos os comunicantes",
@@ -103,6 +111,7 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
   },
   validationActions: {
     title: "Validacao",
+    notes: "Notas de validação",
     defaultNotes: "Revisto pela seguranca",
     validate: "Validar",
     validateCommunication: "Validar comunicacao",
@@ -125,6 +134,10 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
     backToValidation: "Voltar a validacao",
   },
   detailEditor: {
+    communicationType: "Tipo de comunicação",
+    eventDatetime: "Data e hora",
+    reporterName: "Nome do comunicante",
+    description: "Descrição",
     searchEmployee: "Pesquisar por nome ou número do trabalhador",
     employeeSelectionRequired: "Selecione um trabalhador na lista de resultados.",
     noEmployeesFound: "Não foram encontrados trabalhadores.",
@@ -183,6 +196,7 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
     linkedToCommunication: "Associada a comunicacao",
     linkedToSewo: "Associada a S-EWO",
     linkedToSmat: "Associada a SMAT",
+    sourceType: "Tipo de associação",
     manualOrigin: "Origem da acao",
     selectManualOrigin: "Selecionar origem da acao",
     manualOriginLabels: {
@@ -198,6 +212,9 @@ const PT_COMMUNICATION_UI: PartialDeep<CommunicationUi> = {
     title: "Titulo",
     description: "Descricao",
     owner: "Responsavel",
+    category: "Categoria",
+    priority: "Prioridade",
+    dueDate: "Prazo",
     createAction: "Criar acao",
     creatingAction: "A criar acao...",
     actionCreated: "Acao criada com sucesso.",
@@ -271,55 +288,6 @@ function mergeWithFallback<T>(fallback: T, selected: unknown): T {
   return result as T;
 }
 
-type PathSegment = string | number;
-type StringEntry = { path: PathSegment[]; value: string };
-
-function collectStringEntries(value: unknown, path: PathSegment[] = [], entries: StringEntry[] = []) {
-  if (typeof value === "string") {
-    entries.push({ path, value });
-    return entries;
-  }
-
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => collectStringEntries(item, [...path, index], entries));
-    return entries;
-  }
-
-  if (isRecord(value)) {
-    for (const [key, nestedValue] of Object.entries(value)) {
-      collectStringEntries(nestedValue, [...path, key], entries);
-    }
-  }
-
-  return entries;
-}
-
-function setNestedString(target: unknown, path: PathSegment[], nextValue: string) {
-  let cursor = target as Record<string | number, unknown>;
-
-  for (let index = 0; index < path.length - 1; index += 1) {
-    cursor = cursor[path[index]] as Record<string | number, unknown>;
-  }
-
-  cursor[path[path.length - 1]] = nextValue;
-}
-
-async function translateStructured<T>(locale: string, base: T): Promise<T> {
-  if (locale === "en") {
-    return JSON.parse(JSON.stringify(base)) as T;
-  }
-
-  const translated = JSON.parse(JSON.stringify(base)) as T;
-  const entries = collectStringEntries(base);
-  const translations = await translateForViewer(locale, entries.map((entry) => entry.value));
-
-  entries.forEach((entry, index) => {
-    setNestedString(translated, entry.path, translations[index] ?? entry.value);
-  });
-
-  return translated;
-}
-
 export async function getLocalizedCommunicationUi(locale: string): Promise<CommunicationUi> {
   const fixedLabels = getFixedCommunicationLabels(locale);
 
@@ -335,7 +303,7 @@ export async function getLocalizedCommunicationUi(locale: string): Promise<Commu
   }
 
   return {
-    ...(await translateStructured(locale, BASE_COMMUNICATION_UI)),
+    ...(COMMUNICATION_UI_TRANSLATIONS[normalizeUiLocale(locale)] ?? BASE_COMMUNICATION_UI),
     ...fixedLabels,
   };
 }

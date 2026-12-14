@@ -1,3 +1,5 @@
+import { normalizeUiLocale, type UiLocale } from "@/lib/ui-locale";
+
 export const AGENT_INTENTS = [
   "LIST_OPEN_ACTIONS",
   "LIST_OVERDUE_ACTIONS",
@@ -53,8 +55,58 @@ export function getAgentMessageForIntent(intent: AgentIntent) {
   return CANONICAL_MESSAGES[intent];
 }
 
+const QUICK_ACTION_LABELS_BY_LOCALE: Record<UiLocale, Record<AgentIntent, string>> = {
+  en: QUICK_ACTION_LABELS_EN,
+  pt: QUICK_ACTION_LABELS,
+  it: {
+    LIST_OPEN_ACTIONS: "📋 Azioni aperte",
+    LIST_OVERDUE_ACTIONS: "⏰ Azioni in ritardo",
+    LIST_COMMUNICATIONS: "📢 Comunicazioni",
+    SHOW_PLANT_KPIS: "📊 KPI dello stabilimento",
+    GENERATE_CURRENT_MONTH_REPORT: "📄 Report del mese",
+    START_UPDATE_ACTION_PRIORITY: "⚡ Aggiorna priorità",
+    START_CLOSE_ACTION: "✅ Chiudi un'azione",
+  },
+  pl: {
+    LIST_OPEN_ACTIONS: "📋 Otwarte działania",
+    LIST_OVERDUE_ACTIONS: "⏰ Zaległe działania",
+    LIST_COMMUNICATIONS: "📢 Zgłoszenia",
+    SHOW_PLANT_KPIS: "📊 KPI zakładu",
+    GENERATE_CURRENT_MONTH_REPORT: "📄 Raport miesięczny",
+    START_UPDATE_ACTION_PRIORITY: "⚡ Zmień priorytet",
+    START_CLOSE_ACTION: "✅ Zamknij działanie",
+  },
+  de: {
+    LIST_OPEN_ACTIONS: "📋 Offene Maßnahmen",
+    LIST_OVERDUE_ACTIONS: "⏰ Überfällige Maßnahmen",
+    LIST_COMMUNICATIONS: "📢 Meldungen",
+    SHOW_PLANT_KPIS: "📊 Werks-KPIs",
+    GENERATE_CURRENT_MONTH_REPORT: "📄 Monatsbericht",
+    START_UPDATE_ACTION_PRIORITY: "⚡ Priorität ändern",
+    START_CLOSE_ACTION: "✅ Maßnahme abschließen",
+  },
+  ro: {
+    LIST_OPEN_ACTIONS: "📋 Acțiuni deschise",
+    LIST_OVERDUE_ACTIONS: "⏰ Acțiuni întârziate",
+    LIST_COMMUNICATIONS: "📢 Comunicări",
+    SHOW_PLANT_KPIS: "📊 KPI-uri fabrică",
+    GENERATE_CURRENT_MONTH_REPORT: "📄 Raportul lunii",
+    START_UPDATE_ACTION_PRIORITY: "⚡ Actualizați prioritatea",
+    START_CLOSE_ACTION: "✅ Închideți o acțiune",
+  },
+  fr: {
+    LIST_OPEN_ACTIONS: "📋 Actions ouvertes",
+    LIST_OVERDUE_ACTIONS: "⏰ Actions en retard",
+    LIST_COMMUNICATIONS: "📢 Communications",
+    SHOW_PLANT_KPIS: "📊 KPI de l'usine",
+    GENERATE_CURRENT_MONTH_REPORT: "📄 Rapport du mois",
+    START_UPDATE_ACTION_PRIORITY: "⚡ Modifier la priorité",
+    START_CLOSE_ACTION: "✅ Clôturer une action",
+  },
+};
+
 export function getAgentQuickActions(locale: string): AgentQuickAction[] {
-  const labels = locale.toLowerCase().startsWith("pt") ? QUICK_ACTION_LABELS : QUICK_ACTION_LABELS_EN;
+  const labels = QUICK_ACTION_LABELS_BY_LOCALE[normalizeUiLocale(locale)];
   return AGENT_INTENTS.map((intent) => ({
     intent,
     label: labels[intent],

@@ -3,6 +3,8 @@
 import { createElement } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next-intl", () => ({ useLocale: () => "pt" }));
 import { RepeatabilityAlertModal } from "@/components/feature/repeatability-alert-modal";
 
 const alert = {
@@ -33,7 +35,7 @@ describe("RepeatabilityAlertModal", () => {
       alerts: [alert],
     }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Close alerts" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar alertas" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(fetchMock).toHaveBeenCalledWith(
@@ -63,9 +65,9 @@ describe("RepeatabilityAlertModal", () => {
       alerts: [alert],
     }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Close alerts" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar alertas" }));
 
-    expect(await screen.findByText("Failed to close alerts")).toBeTruthy();
+    expect(await screen.findByText("Falha ao fechar os alertas")).toBeTruthy();
     expect(screen.queryByText(/Unexpected token/)).toBeNull();
   });
 
@@ -99,5 +101,19 @@ describe("RepeatabilityAlertModal", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1);
     const link = screen.getByRole("link", { name: "Abrir S-EWO" });
     expect(link.getAttribute("href")).toBe("http://localhost:3000/app/maap/sewo?sewoId=sewo-1");
+  });
+
+  it("opens as a named alert dialog with focus inside, and Escape does not dismiss it", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(createElement(RepeatabilityAlertModal, { plantCode: "maap", title: "Alerts", alerts: [alert] }));
+
+    const dialog = screen.getByRole("alertdialog", { name: "Alerts" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.getByRole("alertdialog", { name: "Alerts" })).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

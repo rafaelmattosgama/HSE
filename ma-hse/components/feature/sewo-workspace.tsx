@@ -10,8 +10,11 @@ import { MachineTranslationPanel } from "@/components/feature/machine-translatio
 import { ActionSuggestionsPanel } from "@/components/feature/action-suggestions-panel";
 import type { MachineTranslationItem } from "@/lib/services/machine-translation";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { parseApiResponse } from "@/lib/client-api";
 import type { RootCauseGroup, SewoUi } from "@/lib/sewo-ui";
+import { getMissingCodeLabel } from "@/lib/record-code-ui";
 
 type Option = {
   id: string;
@@ -135,6 +138,7 @@ export function SewoWorkspace({
   machineTranslation = [],
   uiLocale = "pt",
   canUseActionSuggestions = false,
+  timeZone,
 }: {
   plant: string;
   initialSelectedSewoId?: string | null;
@@ -155,6 +159,8 @@ export function SewoWorkspace({
   machineTranslation?: MachineTranslationItem[];
   uiLocale?: string;
   canUseActionSuggestions?: boolean;
+  /** The plant's time zone (Plant.timezone). */
+  timeZone: string;
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(sewoRows);
@@ -233,7 +239,7 @@ export function SewoWorkspace({
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3">{ui.tableDate}</th>
-                <th className="px-4 py-3">Code</th>
+                <th className="px-4 py-3">{ui.tableCode}</th>
                 <th className="px-4 py-3">{ui.tableLocation}</th>
                 <th className="px-4 py-3">{ui.tableType}</th>
                 <th className="px-4 py-3">{ui.tableStatus}</th>
@@ -248,11 +254,11 @@ export function SewoWorkspace({
                 return (
                   <tr key={row.id} className="border-t border-slate-200">
                   <td className="px-4 py-3">{row.date}</td>
-                  <td className="px-4 py-3 font-semibold text-slate-900">{row.codigoSewo ?? "Requires code update"}</td>
+                  <td className="px-4 py-3 font-semibold text-slate-900">{row.codigoSewo ?? getMissingCodeLabel(uiLocale)}</td>
                   <td className="px-4 py-3">{row.local}</td>
                   <td className="px-4 py-3">{row.typeLabel}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{row.statusLabel}</span>
+                    <StatusBadge tone="neutral" className="px-3">{row.statusLabel}</StatusBadge>
                   </td>
                   <td className="px-4 py-3">
                     <Link href={`${listHref}?sewoId=${row.id}`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
@@ -296,7 +302,7 @@ export function SewoWorkspace({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">{ui.editSewoTitle}</h2>
-                <p className="mt-1 text-sm text-slate-600">{selectedSewo.codigoSewo ?? "Requires code update"} | {selectedSewo.date} | {selectedSewo.typeLabel} | {selectedSewo.local}</p>
+                <p className="mt-1 text-sm text-slate-600">{selectedSewo.codigoSewo ?? getMissingCodeLabel(uiLocale)} | {selectedSewo.date} | {selectedSewo.typeLabel} | {selectedSewo.local}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/api/plants/${plant}/sewo/${selectedSewo.id}/report?type=summary&format=pdf`} className="app-toolbar">
@@ -338,6 +344,7 @@ export function SewoWorkspace({
             actionOwners={actionOwners}
             ui={ui}
             rootCauseGroups={rootCauseGroups}
+            timeZone={timeZone}
           />
         </section>
       ) : null}
@@ -356,6 +363,7 @@ export function SewoWorkspace({
             actionOwners={actionOwners}
             ui={ui}
             rootCauseGroups={rootCauseGroups}
+            timeZone={timeZone}
           />
         </section>
       ) : null}
@@ -370,35 +378,34 @@ export function SewoWorkspace({
       ) : null}
 
       {deleteTarget ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-[2px]">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-sewo-title"
-            className="app-panel w-full max-w-md rounded-2xl p-6 shadow-2xl"
-          >
-            <h2 id="delete-sewo-title" className="text-lg font-semibold text-slate-900">{ui.deleteSewoConfirmTitle}</h2>
-            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800">
-              {deleteTarget.codigoSewo ?? "S-EWO"}
-            </p>
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-slate-600">{ui.tableDate}</dt><dd className="font-medium text-slate-900">{deleteTarget.date}</dd></div>
-              <div><dt className="text-slate-600">{ui.tableLocation}</dt><dd className="font-medium text-slate-900">{deleteTarget.local}</dd></div>
-              <div><dt className="text-slate-600">{ui.tableType}</dt><dd className="font-medium text-slate-900">{deleteTarget.typeLabel}</dd></div>
-              <div><dt className="text-slate-600">{ui.tableStatus}</dt><dd className="font-medium text-slate-900">{deleteTarget.statusLabel}</dd></div>
-            </dl>
-            <p className="mt-4 text-sm leading-6 text-amber-800">{ui.deleteSewoImpact}</p>
-            {deleteError ? <p className="mt-3 text-sm font-medium text-red-700" role="alert">{deleteError}</p> : null}
-            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)} disabled={isDeleting}>
-                {ui.deleteSewoCancel}
-              </Button>
-              <Button type="button" variant="destructive" onClick={() => void deleteSewo(deleteTarget)} disabled={isDeleting} aria-busy={isDeleting}>
-                {isDeleting ? ui.savingAction : ui.deleteSewo}
-              </Button>
-            </div>
+        <Dialog
+          aria-labelledby="delete-sewo-title"
+          onClose={() => setDeleteTarget(null)}
+          closeDisabled={isDeleting}
+          overlayClassName="z-[100] bg-slate-950/45 px-4 py-6 backdrop-blur-[2px]"
+          className="app-panel m-auto w-full max-w-md rounded-2xl p-6 shadow-2xl"
+        >
+          <h2 id="delete-sewo-title" className="text-lg font-semibold text-slate-900">{ui.deleteSewoConfirmTitle}</h2>
+          <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800">
+            {deleteTarget.codigoSewo ?? "S-EWO"}
+          </p>
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className="text-slate-600">{ui.tableDate}</dt><dd className="font-medium text-slate-900">{deleteTarget.date}</dd></div>
+            <div><dt className="text-slate-600">{ui.tableLocation}</dt><dd className="font-medium text-slate-900">{deleteTarget.local}</dd></div>
+            <div><dt className="text-slate-600">{ui.tableType}</dt><dd className="font-medium text-slate-900">{deleteTarget.typeLabel}</dd></div>
+            <div><dt className="text-slate-600">{ui.tableStatus}</dt><dd className="font-medium text-slate-900">{deleteTarget.statusLabel}</dd></div>
+          </dl>
+          <p className="mt-4 text-sm leading-6 text-amber-800">{ui.deleteSewoImpact}</p>
+          {deleteError ? <p className="mt-3 text-sm font-medium text-red-700" role="alert">{deleteError}</p> : null}
+          <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)} disabled={isDeleting}>
+              {ui.deleteSewoCancel}
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => void deleteSewo(deleteTarget)} disabled={isDeleting} aria-busy={isDeleting}>
+              {isDeleting ? ui.savingAction : ui.deleteSewo}
+            </Button>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
+import { FormMessage } from "@/components/ui/form-message";
 
 type GeneratedQr = {
   type: PlantAccessTokenType;
@@ -37,15 +38,41 @@ export function QrTokenManager({
   useEffect(() => {
     setGenerated(null);
     setMessage("");
-    const saved = localStorage.getItem(storageKey(plant, tokenType));
-    if (saved) {
-      try {
-        setGenerated(JSON.parse(saved) as GeneratedQr);
-      } catch {
-        localStorage.removeItem(storageKey(plant, tokenType));
-      }
+    const key = storageKey(plant, tokenType);
+    const saved = localStorage.getItem(key);
+    if (!saved) return;
+
+    let savedQr: GeneratedQr;
+    try {
+      savedQr = JSON.parse(saved) as GeneratedQr;
+    } catch {
+      localStorage.removeItem(key);
+      return;
     }
-  }, [plant, tokenType]);
+    setGenerated(savedQr);
+
+    // The saved link is only a copy kept in this browser: ask the server whether it was revoked or replaced since.
+    let cancelled = false;
+    fetch(`/api/plants/${plant}/admin/qr-tokens/status`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ type: tokenType, token: savedQr.token }),
+    })
+      .then((response) => response.json())
+      .then((json) => {
+        if (cancelled || !json.ok || json.data?.active !== false) return;
+        localStorage.removeItem(key);
+        setGenerated(null);
+        setMessage(labels.qr.savedLinkRevoked);
+      })
+      .catch(() => {
+        // Without an answer the saved link stays visible, as before this check existed.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [labels.qr.savedLinkRevoked, plant, tokenType]);
 
   const title = useMemo(() => {
     return tokenType === PlantAccessTokenType.REPORT ? labels.qr.reportToken : labels.qr.kioskToken;
@@ -190,6 +217,7 @@ export function QrTokenManager({
         value={tokenType}
         disabled={loading}
         onChange={(event) => setTokenType(event.target.value as PlantAccessTokenType)}
+        aria-label={labels.qr.tokenType}
         className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
       >
         <option value={PlantAccessTokenType.REPORT}>{labels.qr.reportToken}</option>
@@ -202,7 +230,7 @@ export function QrTokenManager({
 
       {regenerationDisabled ? <p className="text-xs text-slate-700">{labels.qr.reportRegenerationDisabled}</p> : null}
 
-      {message ? <p className="text-xs text-slate-700">{message}</p> : null}
+      {message ? <FormMessage className="text-xs text-slate-700">{message}</FormMessage> : null}
 
       {generated ? (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">

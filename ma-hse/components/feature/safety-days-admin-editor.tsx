@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
+import { FormMessage } from "@/components/ui/form-message";
 
 export function SafetyDaysAdminEditor({
   initialManualLastAccidentDate,
@@ -107,7 +108,7 @@ export function SafetyDaysAdminEditor({
         </Button>
       </div>
 
-      {message ? <p className="mt-3 text-xs text-slate-700">{message}</p> : null}
+      {message ? <FormMessage className="mt-3 text-xs text-slate-700">{message}</FormMessage> : null}
     </section>
   );
 }

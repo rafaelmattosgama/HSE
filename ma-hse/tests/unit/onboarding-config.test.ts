@@ -8,6 +8,7 @@ import {
 } from "@/components/onboarding/onboarding-config";
 import { getOnboardingStepCopy } from "@/components/onboarding/onboarding-i18n";
 import { locales } from "@/lib/i18n/routing";
+import { getUiDictionary } from "@/lib/ui-language";
 
 const allPermissions = Object.values(ONBOARDING_PERMISSIONS);
 
@@ -96,6 +97,15 @@ describe("onboarding role configuration", () => {
       for (const stepId of configuredStepIds) {
         expect(getOnboardingStepCopy(locale, stepId), `${locale}:${stepId}`).not.toBeNull();
       }
+    }
+  });
+
+  it("titles sidebar steps with the module names the menu uses, in every language", () => {
+    for (const locale of locales) {
+      const modules = getUiDictionary(locale).modules;
+      expect(getOnboardingStepCopy(locale, "sidebar-sewo")?.title, locale).toBe(modules.sewo);
+      expect(getOnboardingStepCopy(locale, "sidebar-monthly-inputs")?.title, locale).toBe(modules.monthlyInputs);
+      expect(getOnboardingStepCopy(locale, "sidebar-occupational-health")?.title, locale).toBe(modules.occupationalHealth);
     }
   });
 });

@@ -5,7 +5,7 @@ import { Pin, PinOff } from "lucide-react";
 import Link from "next/link";
 import { AppCard } from "@/components/ui/app-surface";
 import { HelpPopover } from "@/components/ui/help-popover";
-import { getUiDictionary } from "@/lib/ui-language";
+import type { SafetyPyramidLabels } from "@/lib/dashboard-labels";
 import { getSafetyDashboardLayoutCopy } from "@/lib/safety-dashboard-layout";
 import { useSafetyPyramidInteraction } from "@/components/feature/safety-pyramid-interaction";
 
@@ -27,7 +27,7 @@ const PYRAMID_LAYERS = [
 ] as const;
 
 export function SafetyCommunicationPyramid({
-  title, counts, labels = {}, locale = "en", scopeLabel, periodLabel,
+  title, counts, text, labels = {}, locale = "en", scopeLabel, periodLabel,
   previousCounts, previousPeriodLabel,
   classificationRule, hierarchyLabel, emptyLabel, helpLabel,
   records, plantCode,
@@ -35,6 +35,7 @@ export function SafetyCommunicationPyramid({
 }: {
   title: string;
   counts: SafetyCommunicationPyramidCounts;
+  text: SafetyPyramidLabels;
   labels?: Partial<Record<Level, string>>;
   locale?: string;
   scopeLabel: string;
@@ -49,7 +50,6 @@ export function SafetyCommunicationPyramid({
   plantCode?: string;
   departmentPreviewToggleLabel?: string;
 }) {
-  const text = getUiDictionary(locale).dashboard;
   const copy = getSafetyDashboardLayoutCopy(locale);
   const layerLabels: Record<Level, string> = {
     fatal: text.pyramidFatal, seriousInjury: text.pyramidSeriousInjury,

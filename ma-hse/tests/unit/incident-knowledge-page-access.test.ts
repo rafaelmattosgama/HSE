@@ -31,7 +31,9 @@ function signIn(role: RoleCode) {
 
 async function renderPage(documentId?: string) {
   const element = await CorporateIncidentKnowledgePage({ searchParams: Promise.resolve(documentId ? { documentId } : {}) });
-  return element.props as { canManage: boolean; canViewOriginal: boolean; plants: unknown[]; initialDocumentPlantCode: string };
+  // The page wraps the workspace in its <main> landmark.
+  expect(element.type).toBe("main");
+  return element.props.children.props as { canManage: boolean; canViewOriginal: boolean; plants: unknown[]; initialDocumentPlantCode: string };
 }
 
 describe("Knowledge Base page access", () => {

@@ -9,6 +9,7 @@ import {
   type SewoReportRecipient,
   type SewoReportRecipientLanguage,
 } from "@/lib/services/sewo-recipient-service";
+import { FormMessage } from "@/components/ui/form-message";
 
 const LANGUAGE_LABELS: Record<SewoReportRecipientLanguage, string> = {
   pt: "Portuguese",
@@ -233,14 +234,14 @@ export function SewoRecipientListManager({
                 <div className="flex shrink-0 items-center gap-3">
                   <button
                     type="button"
-                    className="text-xs font-semibold text-slate-600 hover:text-slate-950"
+                    className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950"
                     onClick={() => startEdit(recipient)}
                   >
                     {labels.edit}
                   </button>
                   <button
                     type="button"
-                    className="text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
+                    className="inline-flex min-h-6 items-center rounded px-1.5 text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
                     onClick={() => void removeRecipient(recipient)}
                     disabled={Boolean(deletingId)}
                   >
@@ -253,7 +254,7 @@ export function SewoRecipientListManager({
         </div>
       </div>
 
-      {message ? <p className="mt-4 text-sm text-slate-600">{message}</p> : null}
+      {message ? <FormMessage className="mt-4 text-sm text-slate-600">{message}</FormMessage> : null}
     </section>
   );
 }

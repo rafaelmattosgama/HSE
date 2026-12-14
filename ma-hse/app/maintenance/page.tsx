@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-export const metadata = { title: "Manutenção — MAx Safety" };
+// absolute: skips the root layout's "%s · MAx Safety" template, this title already names the product.
+export const metadata = { title: { absolute: "Manutenção — MAx Safety" } };
 
 export default function MaintenancePage() {
   return (

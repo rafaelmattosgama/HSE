@@ -1,12 +1,15 @@
 import { MasterDataEntityType } from "@prisma/client";
 import { notFound } from "next/navigation";
-import { getServerSession } from "next-auth";
 import { OccupationalHealthManager } from "@/components/feature/occupational-health-manager";
-import { authOptions } from "@/lib/auth/options";
+import { getRequestSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getPlantByCode } from "@/lib/plant-by-code";
 import { getServerUiDictionary, getServerUiLocale } from "@/lib/server-ui-language";
 import { localizeMasterDataRows } from "@/lib/services/master-data-translation-service";
 import { OccupationalHealthService, type OccupationalHealthWorkerView } from "@/lib/services/occupational-health-service";
+import { plantPageMetadata } from "@/lib/page-metadata";
+
+export const generateMetadata = plantPageMetadata("occupationalHealth");
 
 export default async function OccupationalHealthPage({
   params,
@@ -14,8 +17,8 @@ export default async function OccupationalHealthPage({
   params: Promise<{ plant: string }>;
 }) {
   const { plant } = await params;
-  const session = await getServerSession(authOptions);
-  const plantRow = await prisma.plant.findUnique({ where: { code: plant } });
+  const session = await getRequestSession();
+  const plantRow = await getPlantByCode(plant);
   if (!plantRow) notFound();
   const ui = await getServerUiDictionary({
     userLanguage: session?.user.language,
@@ -59,6 +62,7 @@ export default async function OccupationalHealthPage({
       workstations={localizedWorkstations}
       adminWorkers={adminWorkers}
       locale={uiLocale}
+      timeZone={plantRow.timezone}
     />
   );
 }

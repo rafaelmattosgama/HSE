@@ -422,6 +422,7 @@ export function BodyZonePicker({ bodyParts, value, onChange, labels, required = 
         <select
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          aria-label={text.selectPlaceholder}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
           required={required}
         >

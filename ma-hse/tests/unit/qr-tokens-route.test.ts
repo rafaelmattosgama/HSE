@@ -106,6 +106,18 @@ describe("report QR regeneration protection", () => {
     expectNoRotation();
   });
 
+  it("checks several token types in a single lookup", async () => {
+    mocks.tokens.findFirst.mockResolvedValue(null);
+    expect(await verifyPlantToken({
+      plantId: "plant-1",
+      type: [PlantAccessTokenType.REPORT, PlantAccessTokenType.KIOSK],
+      token: "any",
+    })).toBeNull();
+    expect(mocks.tokens.findFirst).toHaveBeenCalledWith({
+      where: { plantId: "plant-1", type: { in: ["REPORT", "KIOSK"] }, tokenHash: "test-hash", isActive: true, revokedAt: null },
+    });
+  });
+
   it("preserves explicit emergency revocation without creating a token", async () => {
     const response = await post({ type: "REPORT", revoke: true });
     expect(response?.status).toBe(200);

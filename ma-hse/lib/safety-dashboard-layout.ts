@@ -1,4 +1,4 @@
-import { normalizeUiLocale } from "@/lib/ui-language";
+import { normalizeUiLocale } from "@/lib/ui-locale";
 
 const en = {
   overview: "Overview", wholePlant: "Whole plant", details: "Detailed indicators",

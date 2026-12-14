@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { CommunicationPyramid } from "@/components/feature/communication-pyramid";
 import { DashboardVisualizationStudio } from "@/components/feature/dashboard-visualization-studio";
 import { PlantSafetyRankings } from "@/components/feature/plant-safety-rankings";
+import { formatNumber } from "@/lib/format";
 import { getSafetyDashboardLayoutCopy } from "@/lib/safety-dashboard-layout";
 import type { PlantSummary, RankingEntry, RankingGroup, RankingSeriesSnapshot } from "@/lib/dashboard-visualization";
 import type { DashboardPyramidLevel, PyramidDepartmentPareto } from "@/lib/dashboard-pyramid";
-import { getUiDictionary, type DashboardUiDictionary } from "@/lib/ui-language";
+import type { DashboardUiDictionary } from "@/lib/ui-language";
 import { AppCard, AppKpiCard, AppSectionHeader } from "@/components/ui/app-surface";
 
 export type { PlantSummary, RankingGroup } from "@/lib/dashboard-visualization";
@@ -35,15 +35,6 @@ type CorporatePlantManagerProps = {
   totalRootCauses: number;
   totalFrequencyIndex: number;
   totalSeverityIndex: number;
-  totalCommunicationPyramid: {
-    unsafeAct: number;
-    unsafeCondition: number;
-    nearMiss: number;
-    firstAid: number;
-    minorInjury: number;
-    seriousInjury: number;
-    fatal: number;
-  };
   rankings: RankingGroup[];
   rankingMonthlySeries?: Record<string, RankingSeriesSnapshot[]>;
   title?: string;
@@ -57,16 +48,14 @@ type CorporatePlantManagerProps = {
   plantListDescription?: string;
   favoriteMetricsDescription?: string;
   favoriteRankingsDescription?: string;
-  pyramidDescription?: string;
   storageKeyBase?: string;
   initialActivePlantCode?: string | null;
   hidePlantList?: boolean;
   hideFavoriteMetrics?: boolean;
   hideRankings?: boolean;
-  hidePyramid?: boolean;
   showCreatePlantLink?: boolean;
   rootCauseMetricLabel?: string;
-  labels?: DashboardUiDictionary;
+  labels: DashboardUiDictionary;
 };
 
 type MetricId =
@@ -110,7 +99,7 @@ const DEFAULT_FAVORITE_RANKINGS = [
   "frequencyRate-lower",
 ];
 
-function formatValue(value: number, variant: "count" | "percent" | "index") {
+function formatValue(value: number, variant: "count" | "percent" | "index", locale: string) {
   if (variant === "percent") {
     return `${value.toFixed(1)}%`;
   }
@@ -119,7 +108,7 @@ function formatValue(value: number, variant: "count" | "percent" | "index") {
     return value.toFixed(2);
   }
 
-  return value.toLocaleString();
+  return formatNumber(value, locale);
 }
 
 function MetricCard({
@@ -141,6 +130,7 @@ function RankingCard({
   variant,
   totalLabel,
   noDataLabel,
+  locale,
 }: {
   title: string;
   entries: RankingEntry[];
@@ -148,6 +138,7 @@ function RankingCard({
   variant: "count" | "percent" | "index";
   totalLabel: string;
   noDataLabel: string;
+  locale: string;
 }) {
   const total = entries[0]?.total;
   const maxValue = Math.max(1, ...entries.map((entry) => entry.value));
@@ -156,7 +147,7 @@ function RankingCard({
     <AppCard className="overflow-hidden">
       <div className="flex items-start justify-between gap-3">
         <h3 className="app-section-eyebrow">{title}</h3>
-        {total !== undefined ? <span className="app-chip h-7 shrink-0 text-[11px]">{totalLabel}: {total.toLocaleString()}</span> : null}
+        {total !== undefined ? <span className="app-chip h-7 shrink-0 text-[11px]">{totalLabel}: {formatNumber(total, locale)}</span> : null}
       </div>
       {entries.length === 0 ? <p className="app-empty mt-3" role="status">{noDataLabel}</p> : (
       <ol className="mt-3 space-y-2 text-sm">
@@ -164,7 +155,7 @@ function RankingCard({
           const isActive = activePlantCode === entry.plantCode;
           const percentage = entry.percentage ?? (maxValue > 0 ? (entry.value / maxValue) * 100 : 0);
           const detail = entry.count !== undefined && entry.total !== undefined
-            ? `${entry.count.toLocaleString()} / ${entry.total.toLocaleString()} · ${percentage.toFixed(1)}%`
+            ? `${formatNumber(entry.count, locale)} / ${formatNumber(entry.total, locale)} · ${percentage.toFixed(1)}%`
             : `${percentage.toFixed(1)}%`;
 
           return (
@@ -182,7 +173,7 @@ function RankingCard({
                 <span className="min-w-0 break-words font-semibold">{entry.plantName}</span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block font-black tabular-nums text-slate-950">{formatValue(entry.value, variant)}</span>
+                  <span className="block font-black tabular-nums text-slate-950">{formatValue(entry.value, variant, locale)}</span>
                   <span className="mt-0.5 block text-[11px] font-semibold tabular-nums text-slate-500">{detail}</span>
                 </span>
               </div>
@@ -215,7 +206,6 @@ export function CorporatePlantManager({
   totalRootCauses,
   totalFrequencyIndex,
   totalSeverityIndex,
-  totalCommunicationPyramid,
   rankings,
   rankingMonthlySeries = {},
   title,
@@ -225,21 +215,18 @@ export function CorporatePlantManager({
   departmentScope = false,
   pyramidDepartmentPareto,
   plantListTitle,
-  pyramidDescription,
   storageKeyBase = "ma-hse-corporate",
   initialActivePlantCode = null,
   hidePlantList = false,
   hideFavoriteMetrics = false,
   hideRankings = false,
-  hidePyramid = false,
   showCreatePlantLink = true,
   rootCauseMetricLabel,
-  labels = getUiDictionary("en").dashboard,
+  labels,
 }: CorporatePlantManagerProps) {
   const text = labels;
   const titleLabel = title ?? text.corporateIndicators;
   const plantListTitleLabel = plantListTitle ?? text.corporatePlants;
-  const pyramidDescriptionLabel = pyramidDescription ?? text.corporatePyramidDescription;
   const rootCauseLabel = rootCauseMetricLabel ?? text.sewoRootCauses;
   const favoriteMetricsStorageKey = `${storageKeyBase}-favorite-metrics`;
   const favoriteRankingsStorageKey = `${storageKeyBase}-favorite-rankings`;
@@ -522,6 +509,7 @@ export function CorporatePlantManager({
         storageKeyBase={storageKeyBase}
         rootCauseMetricLabel={rootCauseLabel}
         labels={text}
+        locale={locale}
       />
         </div>
       </details>
@@ -643,7 +631,7 @@ export function CorporatePlantManager({
                     <MetricCard
                       key={metric.id}
                       label={metric.label}
-                      value={formatValue(activePlant ? metric.plantValue : metric.globalValue, metric.variant)}
+                      value={formatValue(activePlant ? metric.plantValue : metric.globalValue, metric.variant, locale)}
                       tone={metric.tone}
                     />
                   ))}
@@ -695,28 +683,11 @@ export function CorporatePlantManager({
                     variant={panel.variant}
                     totalLabel={text.total}
                     noDataLabel={text.noDataForPeriod}
+                    locale={locale}
                   />
                 ))}
               </div>
               </div>
-            )}
-
-            {hidePyramid ? null : (
-              <CommunicationPyramid
-                title={text.communicationPyramid}
-                description={pyramidDescriptionLabel}
-                counts={activePlant ? activePlant.communicationPyramid : totalCommunicationPyramid}
-                helpLabel={text.help}
-                labels={{
-                  fatal: text.pyramidFatal,
-                  seriousInjury: text.pyramidSeriousInjury,
-                  minorInjury: text.pyramidMinorInjury,
-                  firstAid: text.pyramidFirstAid,
-                  nearMiss: text.pyramidNearMiss,
-                  unsafeCondition: text.pyramidUnsafeCondition,
-                  unsafeAct: text.pyramidUnsafeAct,
-                }}
-              />
             )}
 
             <DashboardVisualizationStudio
@@ -728,6 +699,7 @@ export function CorporatePlantManager({
               storageKeyBase={storageKeyBase}
               rootCauseMetricLabel={rootCauseLabel}
               labels={text}
+              locale={locale}
             />
           </div>
         </div>

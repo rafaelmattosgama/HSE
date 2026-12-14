@@ -6,7 +6,8 @@ export const AGENT_TOO_MANY_TOOL_CALLS_MESSAGE =
   "O agente precisou de demasiadas operacoes para concluir este pedido. Tenta reformular.";
 export const AGENT_OPENAI_QUOTA_MESSAGE = "A conta OpenAI API nao tem quota ou billing disponivel.";
 export const AGENT_OPENAI_AUTH_MESSAGE = "Nao foi possivel autenticar o agente OpenAI neste ambiente.";
-export const AGENT_ANTHROPIC_QUOTA_MESSAGE = "A conta Anthropic API atingiu o limite de pedidos ou nao tem credito disponivel.";
+export const AGENT_ANTHROPIC_QUOTA_MESSAGE = "A conta Anthropic API nao tem credito disponivel.";
+export const AGENT_PROVIDER_RATE_LIMIT_MESSAGE = "O fornecedor de IA recebeu demasiados pedidos. Tenta novamente dentro de alguns segundos.";
 export const AGENT_ANTHROPIC_AUTH_MESSAGE = "Nao foi possivel autenticar o agente Anthropic neste ambiente.";
 export const AGENT_GENERIC_RUN_MESSAGE = "Nao foi possivel processar o pedido do agente.";
 
@@ -17,7 +18,7 @@ export class AgentTooManyToolCallsError extends Error {
   }
 }
 
-export type AgentRunErrorKind = "timeout" | "too_many_tool_calls" | "openai_quota" | "openai_auth" | "generic";
+export type AgentRunErrorKind = "timeout" | "too_many_tool_calls" | "openai_quota" | "rate_limit" | "openai_auth" | "generic";
 
 export function configureAgentExecutionGuardrails(
   ctx: AgentToolContext,
@@ -120,11 +121,22 @@ export function classifyAgentRunError(error: unknown): {
     };
   }
 
-  if (status === "429" || text.includes("quota") || text.includes("billing") || text.includes("rate limit")) {
+  // Checked before the 429 status: OpenAI reports "no quota" as a 429 and Anthropic reports
+  // "no credit" as a 400, and neither goes away by retrying.
+  if (text.includes("quota") || text.includes("billing") || text.includes("credit balance") || text.includes("usage limit")) {
     return {
       kind: "openai_quota",
-      errorCode: "OPENAI_QUOTA_OR_RATE_LIMIT",
+      errorCode: "AGENT_PROVIDER_QUOTA_EXHAUSTED",
       message: AGENT_OPENAI_QUOTA_MESSAGE,
+      status: 503,
+    };
+  }
+
+  if (status === "429" || text.includes("rate limit") || text.includes("rate_limit")) {
+    return {
+      kind: "rate_limit",
+      errorCode: "AGENT_PROVIDER_RATE_LIMITED",
+      message: AGENT_PROVIDER_RATE_LIMIT_MESSAGE,
       status: 503,
     };
   }

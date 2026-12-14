@@ -1,10 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useLocale } from "next-intl";
+import { useId, useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { HelpPopover } from "@/components/ui/help-popover";
-import { DASHBOARD_LANGUAGES } from "@/lib/ui-language";
+import { getAccountUi } from "@/lib/account-ui";
+import { DASHBOARD_LANGUAGES } from "@/lib/ui-locale";
+
+type PasswordField = "new" | "confirm";
 
 type UserSettingsPanelProps = {
   initialName: string;
@@ -13,6 +18,7 @@ type UserSettingsPanelProps = {
 
 export function UserSettingsPanel({ initialName, initialLanguage }: UserSettingsPanelProps) {
   const router = useRouter();
+  const { settings: ui, password: passwordUi } = getAccountUi(useLocale());
   const [isRefreshing, startTransition] = useTransition();
 
   const [name, setName] = useState(initialName);
@@ -27,6 +33,14 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [nameInvalid, setNameInvalid] = useState(false);
+  const [invalidPasswordField, setInvalidPasswordField] = useState<PasswordField | null>(null);
+  const profileMessageId = useId();
+  const passwordMessageId = useId();
+
+  function passwordErrorProps(field: PasswordField) {
+    return invalidPasswordField === field ? { "aria-invalid": true, "aria-describedby": passwordMessageId } : {};
+  }
 
   const hasProfileChanges = useMemo(
     () => name.trim() !== initialName || language !== initialLanguage,
@@ -37,10 +51,12 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
     event.preventDefault();
     setProfileMessage("");
     setProfileSuccess(false);
+    setNameInvalid(false);
 
     const trimmedName = name.trim();
     if (trimmedName.length < 2) {
-      setProfileMessage("O nome de identificação deve ter pelo menos 2 caracteres.");
+      setProfileMessage(ui.nameMin);
+      setNameInvalid(true);
       return;
     }
 
@@ -57,17 +73,17 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        setProfileMessage(json?.message ?? "Não foi possível guardar as definições.");
+        setProfileMessage(json?.message ?? ui.saveFailed);
         return;
       }
 
       setProfileSuccess(true);
-      setProfileMessage("Definições pessoais atualizadas com sucesso.");
+      setProfileMessage(ui.saved);
       startTransition(() => {
         router.refresh();
       });
     } catch {
-      setProfileMessage("Erro inesperado ao guardar as definições.");
+      setProfileMessage(ui.saveUnexpected);
     } finally {
       setProfileLoading(false);
     }
@@ -77,19 +93,23 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
     event.preventDefault();
     setPasswordMessage("");
     setPasswordSuccess(false);
+    setInvalidPasswordField(null);
 
     if (newPassword.length < 8) {
-      setPasswordMessage("A nova palavra-passe deve ter pelo menos 8 caracteres.");
+      setPasswordMessage(passwordUi.minLength);
+      setInvalidPasswordField("new");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordMessage("A confirmação da nova palavra-passe não coincide.");
+      setPasswordMessage(passwordUi.mismatch);
+      setInvalidPasswordField("confirm");
       return;
     }
 
     if (currentPassword === newPassword) {
-      setPasswordMessage("A nova palavra-passe deve ser diferente da atual.");
+      setPasswordMessage(passwordUi.sameAsCurrent);
+      setInvalidPasswordField("new");
       return;
     }
 
@@ -107,17 +127,17 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        setPasswordMessage(json?.message ?? "Não foi possível alterar a palavra-passe.");
+        setPasswordMessage(json?.message ?? passwordUi.changeFailed);
         return;
       }
 
       setPasswordSuccess(true);
-      setPasswordMessage("Palavra-passe alterada com sucesso.");
+      setPasswordMessage(ui.passwordChanged);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch {
-      setPasswordMessage("Erro inesperado ao alterar a palavra-passe.");
+      setPasswordMessage(passwordUi.unexpected);
     } finally {
       setPasswordLoading(false);
     }
@@ -127,27 +147,24 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
     <div className="space-y-5">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <header className="mb-5 flex items-center gap-2">
-          <h1 className="text-2xl font-bold text-slate-900">Definições pessoais</h1>
-          <HelpPopover
-            title="Definições pessoais"
-            body="Atualize o seu nome de identificação e o idioma da aplicação. As alterações ficam guardadas para futuras sessões."
-            buttonLabel="Ajuda sobre definições pessoais"
-          />
+          <h1 className="text-2xl font-bold text-slate-900">{ui.title}</h1>
+          <HelpPopover title={ui.title} body={ui.help} buttonLabel={ui.helpLabel} />
         </header>
 
         <form onSubmit={saveProfile} className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1 md:col-span-2">
             <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
-              <span>Nome de identificação</span>
-              <HelpPopover
-                title="Nome de identificação"
-                body="Este nome é apresentado no topo da aplicação e em áreas internas da plataforma."
-                buttonLabel="Ajuda sobre nome de identificação"
-              />
+              <span>{ui.name}</span>
+              <HelpPopover title={ui.name} body={ui.nameHelp} buttonLabel={ui.nameHelpLabel} />
             </span>
             <input
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameInvalid(false);
+              }}
+              aria-invalid={nameInvalid || undefined}
+              aria-describedby={nameInvalid ? profileMessageId : undefined}
               className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
               maxLength={120}
               required
@@ -156,12 +173,8 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
           <label className="space-y-1 md:col-span-2">
             <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
-              <span>Idioma da aplicação</span>
-              <HelpPopover
-                title="Idioma da aplicação"
-                body="Selecione o idioma preferido. A escolha fica associada à sua conta e também é usada nas próximas sessões."
-                buttonLabel="Ajuda sobre idioma da aplicação"
-              />
+              <span>{ui.language}</span>
+              <HelpPopover title={ui.language} body={ui.languageHelp} buttonLabel={ui.languageHelpLabel} />
             </span>
             <select
               value={language}
@@ -177,14 +190,14 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
           </label>
 
           {profileMessage ? (
-            <p className={`text-sm md:col-span-2 ${profileSuccess ? "text-emerald-700" : "text-red-700"}`}>
+            <FormMessage id={profileMessageId} tone={profileSuccess ? "status" : "error"} className={`text-sm md:col-span-2 ${profileSuccess ? "text-emerald-700" : "text-red-700"}`}>
               {profileMessage}
-            </p>
+            </FormMessage>
           ) : null}
 
           <div className="md:col-span-2">
             <Button type="submit" disabled={profileLoading || isRefreshing || !hasProfileChanges}>
-              {profileLoading || isRefreshing ? "A guardar..." : "Guardar definições"}
+              {profileLoading || isRefreshing ? ui.saving : ui.save}
             </Button>
           </div>
         </form>
@@ -192,23 +205,15 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <header className="mb-5 flex items-center gap-2">
-          <h2 className="text-xl font-bold text-slate-900">Alterar palavra-passe</h2>
-          <HelpPopover
-            title="Alterar palavra-passe"
-            body="Introduza a palavra-passe atual, depois defina e confirme a nova palavra-passe. A nova palavra-passe deve ser diferente da atual."
-            buttonLabel="Ajuda sobre alteração de palavra-passe"
-          />
+          <h2 className="text-xl font-bold text-slate-900">{ui.passwordTitle}</h2>
+          <HelpPopover title={ui.passwordTitle} body={ui.passwordHelp} buttonLabel={ui.passwordHelpLabel} />
         </header>
 
         <form onSubmit={changePassword} className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1 md:col-span-2">
             <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
-              <span>Palavra-passe atual</span>
-              <HelpPopover
-                title="Palavra-passe atual"
-                body="É usada para validar que a alteração está a ser feita pelo utilizador autenticado."
-                buttonLabel="Ajuda sobre palavra-passe atual"
-              />
+              <span>{passwordUi.current}</span>
+              <HelpPopover title={passwordUi.current} body={ui.currentHelp} buttonLabel={ui.currentHelpLabel} />
             </span>
             <input
               type="password"
@@ -222,17 +227,17 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
           <label className="space-y-1">
             <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
-              <span>Nova palavra-passe</span>
-              <HelpPopover
-                title="Nova palavra-passe"
-                body="A nova palavra-passe deve ter pelo menos 8 caracteres."
-                buttonLabel="Ajuda sobre nova palavra-passe"
-              />
+              <span>{passwordUi.new}</span>
+              <HelpPopover title={passwordUi.new} body={ui.newHelp} buttonLabel={ui.newHelpLabel} />
             </span>
             <input
               type="password"
               value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
+              onChange={(event) => {
+                setNewPassword(event.target.value);
+                setInvalidPasswordField(null);
+              }}
+              {...passwordErrorProps("new")}
               className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
               autoComplete="new-password"
               minLength={8}
@@ -242,17 +247,17 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
 
           <label className="space-y-1">
             <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
-              <span>Confirmar nova palavra-passe</span>
-              <HelpPopover
-                title="Confirmar nova palavra-passe"
-                body="Repita a nova palavra-passe exatamente como foi introduzida no campo anterior."
-                buttonLabel="Ajuda sobre confirmação da palavra-passe"
-              />
+              <span>{passwordUi.confirm}</span>
+              <HelpPopover title={passwordUi.confirm} body={ui.confirmHelp} buttonLabel={ui.confirmHelpLabel} />
             </span>
             <input
               type="password"
               value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                setInvalidPasswordField(null);
+              }}
+              {...passwordErrorProps("confirm")}
               className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"
               autoComplete="new-password"
               minLength={8}
@@ -261,14 +266,14 @@ export function UserSettingsPanel({ initialName, initialLanguage }: UserSettings
           </label>
 
           {passwordMessage ? (
-            <p className={`text-sm md:col-span-2 ${passwordSuccess ? "text-emerald-700" : "text-red-700"}`}>
+            <FormMessage id={passwordMessageId} tone={passwordSuccess ? "status" : "error"} className={`text-sm md:col-span-2 ${passwordSuccess ? "text-emerald-700" : "text-red-700"}`}>
               {passwordMessage}
-            </p>
+            </FormMessage>
           ) : null}
 
           <div className="md:col-span-2">
             <Button type="submit" disabled={passwordLoading}>
-              {passwordLoading ? "A atualizar..." : "Atualizar palavra-passe"}
+              {passwordLoading ? ui.updating : ui.updatePassword}
             </Button>
           </div>
         </form>

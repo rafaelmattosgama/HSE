@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
+import { FormMessage } from "@/components/ui/form-message";
 
 export function SlaEditor({
   initial,
@@ -48,7 +49,7 @@ export function SlaEditor({
         <input type="number" aria-label={labels.sla.high} title={labels.sla.high} value={high} onChange={(event) => setHigh(Number(event.target.value))} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
       </div>
       <Button size="sm" onClick={save}>{labels.sla.save}</Button>
-      {message ? <p className="text-xs text-slate-700">{message}</p> : null}
+      {message ? <FormMessage className="text-xs text-slate-700">{message}</FormMessage> : null}
     </div>
   );
 }

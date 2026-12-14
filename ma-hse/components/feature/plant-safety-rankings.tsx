@@ -131,7 +131,7 @@ export function PlantSafetyRankings({ rankings, scopeLabel, locale, labels, chil
           const percentage = entry.percentage ?? (entry.total ? count / entry.total * 100 : 0);
           return <li key={entry.plantCode} className="py-3">
             <div className="flex items-start justify-between gap-4 text-sm">
-              <span className="min-w-0 break-words text-slate-800">{entry.plantName}</span>
+              <span data-no-translate className="min-w-0 break-words text-slate-800">{entry.plantName}</span>
               <span className="shrink-0 font-bold tabular-nums text-slate-950">{number(count)} <span className="text-xs font-normal text-slate-600">· {number(percentage, 1)}%</span></span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><div className="h-full rounded-full bg-[var(--brand-700)]" style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }} /></div>

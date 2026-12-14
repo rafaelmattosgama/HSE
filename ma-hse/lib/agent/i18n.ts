@@ -25,6 +25,18 @@ type AgentUiCopy = {
   placeholder: string;
   send: string;
   truncated: string;
+  chooseOption: string;
+  viewOptions: string;
+  hideOptions: string;
+  selectAction: string;
+  selectPriority: string;
+  high: string;
+  medium: string;
+  low: string;
+  retry: string;
+  mockNotice: string;
+  filterHint: string;
+  emptyChat: string;
 };
 
 type AgentErrorCopy = {
@@ -33,6 +45,7 @@ type AgentErrorCopy = {
   forbidden: string;
   invalidRequest: string;
   rateLimited: string;
+  providerQuota: string;
   timeout: string;
   authenticationRequired: string;
   plantRequired: string;
@@ -103,6 +116,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Write a message...",
       send: "Send message",
       truncated: "Response shortened for safety. Rephrase the request to receive a shorter answer.",
+      chooseOption: "Choose an option or write your question.",
+      viewOptions: "View options",
+      hideOptions: "Hide options",
+      selectAction: "Select an action",
+      selectPriority: "Select the new priority",
+      high: "High",
+      medium: "Medium",
+      low: "Low",
+      retry: "Try again",
+      mockNotice: "Demonstration mode is active. Changes still require explicit confirmation.",
+      filterHint: "You can also filter by status, type, period, worker, or department. Example: near miss communications in the Logistics department in May 2026.",
+      emptyChat: "The agent is here to help. Ask me anything.",
     },
     errors: {
       unavailable: "The internal agent is temporarily unavailable. Please try again later.",
@@ -110,6 +135,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "You do not have permission to use the internal agent at this plant.",
       invalidRequest: "The request sent to the agent is invalid.",
       rateLimited: "Too many requests. Please try again in a few seconds.",
+      providerQuota: "The internal agent's AI service has no credit or quota available. Please contact the administrator.",
       timeout: "The agent took too long to respond. Please try again.",
       authenticationRequired: "Authentication is required to use the internal agent.",
       plantRequired: "Select a plant before using the internal agent.",
@@ -170,6 +196,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Escreva uma mensagem...",
       send: "Enviar mensagem",
       truncated: "Resposta truncada por segurança. Reformule o pedido para obter uma resposta mais curta.",
+      chooseOption: "Escolha uma das opções ou escreva a sua pergunta.",
+      viewOptions: "Ver opções",
+      hideOptions: "Ocultar opções",
+      selectAction: "Selecione uma ação",
+      selectPriority: "Selecione a nova prioridade",
+      high: "Alta",
+      medium: "Média",
+      low: "Baixa",
+      retry: "Tentar novamente",
+      mockNotice: "Modo de demonstração ativo. As alterações continuam a exigir confirmação explícita.",
+      filterHint: "Também pode filtrar por estado, tipo, período, trabalhador ou departamento. Ex.: comunicações de quase acidente no departamento Logística em maio de 2026.",
+      emptyChat: "O agente está aqui para ajudar. Pergunte-me algo.",
     },
     errors: {
       unavailable: "O agente interno está temporariamente indisponível. Tente novamente mais tarde.",
@@ -177,6 +215,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "Não tem permissão para usar o agente interno nesta fábrica.",
       invalidRequest: "O pedido enviado ao agente é inválido.",
       rateLimited: "Demasiados pedidos. Tente novamente dentro de alguns segundos.",
+      providerQuota: "O serviço de IA do agente interno não tem crédito nem quota disponível. Contacte o administrador.",
       timeout: "O agente demorou demasiado tempo a responder. Tente novamente.",
       authenticationRequired: "É necessário iniciar sessão para utilizar o agente interno.",
       plantRequired: "Selecione uma fábrica antes de utilizar o agente interno.",
@@ -237,6 +276,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Scrivi un messaggio...",
       send: "Invia messaggio",
       truncated: "Risposta abbreviata per sicurezza. Riformula la richiesta per ottenere una risposta più breve.",
+      chooseOption: "Scegli un'opzione o scrivi la tua domanda.",
+      viewOptions: "Mostra opzioni",
+      hideOptions: "Nascondi opzioni",
+      selectAction: "Seleziona un'azione",
+      selectPriority: "Seleziona la nuova priorità",
+      high: "Alta",
+      medium: "Media",
+      low: "Bassa",
+      retry: "Riprova",
+      mockNotice: "Modalità dimostrativa attiva. Le modifiche richiedono comunque una conferma esplicita.",
+      filterHint: "Puoi anche filtrare per stato, tipo, periodo, lavoratore o reparto. Esempio: comunicazioni di near miss nel reparto Logistica a maggio 2026.",
+      emptyChat: "L'agente è qui per aiutarti. Chiedimi qualsiasi cosa.",
     },
     errors: {
       unavailable: "L'agente interno è temporaneamente non disponibile. Riprova più tardi.",
@@ -244,6 +295,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "Non hai l'autorizzazione per usare l'agente interno in questo stabilimento.",
       invalidRequest: "La richiesta inviata all'agente non è valida.",
       rateLimited: "Troppe richieste. Riprova tra alcuni secondi.",
+      providerQuota: "Il servizio di IA dell'agente interno non ha credito né quota disponibile. Contatta l'amministratore.",
       timeout: "L'agente ha impiegato troppo tempo a rispondere. Riprova.",
       authenticationRequired: "È necessario autenticarsi per utilizzare l'agente interno.",
       plantRequired: "Seleziona uno stabilimento prima di utilizzare l'agente interno.",
@@ -304,6 +356,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Napisz wiadomość...",
       send: "Wyślij wiadomość",
       truncated: "Odpowiedź została skrócona ze względów bezpieczeństwa. Przeformułuj żądanie, aby uzyskać krótszą odpowiedź.",
+      chooseOption: "Wybierz opcję lub wpisz pytanie.",
+      viewOptions: "Pokaż opcje",
+      hideOptions: "Ukryj opcje",
+      selectAction: "Wybierz działanie",
+      selectPriority: "Wybierz nowy priorytet",
+      high: "Wysoki",
+      medium: "Średni",
+      low: "Niski",
+      retry: "Spróbuj ponownie",
+      mockNotice: "Tryb demonstracyjny jest aktywny. Zmiany nadal wymagają wyraźnego potwierdzenia.",
+      filterHint: "Możesz też filtrować według stanu, typu, okresu, pracownika lub działu. Przykład: zgłoszenia zdarzeń potencjalnie wypadkowych w dziale Logistyka w maju 2026.",
+      emptyChat: "Agent jest tu, aby pomóc. Zapytaj o cokolwiek.",
     },
     errors: {
       unavailable: "Agent wewnętrzny jest tymczasowo niedostępny. Spróbuj ponownie później.",
@@ -311,6 +375,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "Nie masz uprawnień do korzystania z agenta wewnętrznego w tym zakładzie.",
       invalidRequest: "Żądanie wysłane do agenta jest nieprawidłowe.",
       rateLimited: "Zbyt wiele żądań. Spróbuj ponownie za kilka sekund.",
+      providerQuota: "Usługa AI agenta wewnętrznego nie ma dostępnych środków ani limitu. Skontaktuj się z administratorem.",
       timeout: "Agent odpowiadał zbyt długo. Spróbuj ponownie.",
       authenticationRequired: "Korzystanie z agenta wewnętrznego wymaga uwierzytelnienia.",
       plantRequired: "Przed użyciem agenta wewnętrznego wybierz zakład.",
@@ -371,6 +436,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Nachricht schreiben...",
       send: "Nachricht senden",
       truncated: "Die Antwort wurde aus Sicherheitsgründen gekürzt. Formulieren Sie die Anfrage für eine kürzere Antwort neu.",
+      chooseOption: "Wählen Sie eine Option oder schreiben Sie Ihre Frage.",
+      viewOptions: "Optionen anzeigen",
+      hideOptions: "Optionen ausblenden",
+      selectAction: "Maßnahme auswählen",
+      selectPriority: "Neue Priorität auswählen",
+      high: "Hoch",
+      medium: "Mittel",
+      low: "Niedrig",
+      retry: "Erneut versuchen",
+      mockNotice: "Der Demonstrationsmodus ist aktiv. Änderungen erfordern weiterhin eine ausdrückliche Bestätigung.",
+      filterHint: "Sie können auch nach Status, Typ, Zeitraum, Mitarbeitendem oder Abteilung filtern. Beispiel: Beinaheunfall-Meldungen in der Abteilung Logistik im Mai 2026.",
+      emptyChat: "Der Agent hilft Ihnen gern. Fragen Sie einfach.",
     },
     errors: {
       unavailable: "Der interne Agent ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
@@ -378,6 +455,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "Sie sind nicht berechtigt, den internen Agenten an diesem Standort zu verwenden.",
       invalidRequest: "Die an den Agenten gesendete Anfrage ist ungültig.",
       rateLimited: "Zu viele Anfragen. Bitte versuchen Sie es in einigen Sekunden erneut.",
+      providerQuota: "Der KI-Dienst des internen Agenten hat kein Guthaben oder Kontingent mehr. Bitte wenden Sie sich an den Administrator.",
       timeout: "Der Agent hat zu lange für die Antwort benötigt. Bitte versuchen Sie es erneut.",
       authenticationRequired: "Für den internen Agenten ist eine Anmeldung erforderlich.",
       plantRequired: "Wählen Sie einen Standort, bevor Sie den internen Agenten verwenden.",
@@ -438,6 +516,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Scrieți un mesaj...",
       send: "Trimiteți mesajul",
       truncated: "Răspunsul a fost scurtat din motive de siguranță. Reformulați solicitarea pentru un răspuns mai scurt.",
+      chooseOption: "Alegeți o opțiune sau scrieți întrebarea.",
+      viewOptions: "Afișați opțiunile",
+      hideOptions: "Ascundeți opțiunile",
+      selectAction: "Selectați o acțiune",
+      selectPriority: "Selectați noua prioritate",
+      high: "Ridicată",
+      medium: "Medie",
+      low: "Scăzută",
+      retry: "Încercați din nou",
+      mockNotice: "Modul demonstrativ este activ. Modificările necesită în continuare confirmare explicită.",
+      filterHint: "Puteți filtra și după stare, tip, perioadă, lucrător sau departament. Exemplu: comunicări de evenimente la limită în departamentul Logistică în mai 2026.",
+      emptyChat: "Agentul este aici să vă ajute. Întrebați-mă orice.",
     },
     errors: {
       unavailable: "Agentul intern este temporar indisponibil. Încercați din nou mai târziu.",
@@ -445,6 +535,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "Nu aveți permisiunea de a utiliza agentul intern în această fabrică.",
       invalidRequest: "Solicitarea trimisă agentului nu este validă.",
       rateLimited: "Prea multe solicitări. Încercați din nou peste câteva secunde.",
+      providerQuota: "Serviciul AI al agentului intern nu are credit sau cotă disponibilă. Contactați administratorul.",
       timeout: "Agentul a răspuns prea lent. Încercați din nou.",
       authenticationRequired: "Este necesară autentificarea pentru a utiliza agentul intern.",
       plantRequired: "Selectați o fabrică înainte de a utiliza agentul intern.",
@@ -505,6 +596,18 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       placeholder: "Écrivez un message...",
       send: "Envoyer le message",
       truncated: "La réponse a été raccourcie pour des raisons de sécurité. Reformulez la demande pour obtenir une réponse plus courte.",
+      chooseOption: "Choisissez une option ou écrivez votre question.",
+      viewOptions: "Afficher les options",
+      hideOptions: "Masquer les options",
+      selectAction: "Sélectionnez une action",
+      selectPriority: "Sélectionnez la nouvelle priorité",
+      high: "Haute",
+      medium: "Moyenne",
+      low: "Basse",
+      retry: "Réessayer",
+      mockNotice: "Le mode démonstration est actif. Les modifications exigent toujours une confirmation explicite.",
+      filterHint: "Vous pouvez aussi filtrer par état, type, période, travailleur ou service. Exemple : communications de presqu'accident dans le service Logistique en mai 2026.",
+      emptyChat: "L'agent est là pour vous aider. Posez-moi votre question.",
     },
     errors: {
       unavailable: "L'agent interne est temporairement indisponible. Veuillez réessayer plus tard.",
@@ -512,6 +615,7 @@ const COPY: Record<AppLocale, InternalAgentCopy> = {
       forbidden: "Vous n'êtes pas autorisé à utiliser l'agent interne dans cette usine.",
       invalidRequest: "La demande envoyée à l'agent n'est pas valide.",
       rateLimited: "Trop de demandes. Veuillez réessayer dans quelques secondes.",
+      providerQuota: "Le service d'IA de l'agent interne n'a plus de crédit ni de quota disponible. Veuillez contacter l'administrateur.",
       timeout: "L'agent a mis trop de temps à répondre. Veuillez réessayer.",
       authenticationRequired: "Une authentification est nécessaire pour utiliser l'agent interne.",
       plantRequired: "Sélectionnez une usine avant d'utiliser l'agent interne.",
@@ -584,8 +688,10 @@ export function getInternalAgentErrorMessage(locale: string | null | undefined, 
       return errors.invalidRequest;
     case "AGENT_RATE_LIMITED":
     case "AGENT_MAX_TOOL_CALLS_EXCEEDED":
-    case "OPENAI_QUOTA_OR_RATE_LIMIT":
+    case "AGENT_PROVIDER_RATE_LIMITED":
       return errors.rateLimited;
+    case "AGENT_PROVIDER_QUOTA_EXHAUSTED":
+      return errors.providerQuota;
     case "AGENT_TIMEOUT":
       return errors.timeout;
     case "UNAUTHORIZED":

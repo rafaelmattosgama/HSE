@@ -13,6 +13,8 @@ type SearchableEmployeeSelectProps = {
   value: string;
   onChange: (value: string) => void;
   searchPlaceholder: string;
+  /** Accessible name when the placeholder alone does not say which person is being chosen. */
+  label?: string;
   requiredMessage: string;
   noResultsMessage: string;
   disabled?: boolean;
@@ -29,6 +31,7 @@ export function SearchableEmployeeSelect({
   value,
   onChange,
   searchPlaceholder,
+  label,
   requiredMessage,
   noResultsMessage,
   disabled = false,
@@ -43,6 +46,7 @@ export function SearchableEmployeeSelect({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const selectedOption = options.find((option) => option.value === value);
+  const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   useEffect(() => {
     inputRef.current?.setCustomValidity(required && !value ? requiredMessage : "");
@@ -98,8 +102,9 @@ export function SearchableEmployeeSelect({
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={open}
-          aria-controls={listboxId}
-        aria-label={searchPlaceholder}
+        aria-controls={listboxId}
+        aria-activedescendant={open && !disabled && filteredOptions[activeIndex] ? optionId(activeIndex) : undefined}
+        aria-label={label ?? searchPlaceholder}
         autoComplete="off"
         value={editing ? query : selectedOption?.label ?? ""}
         placeholder={searchPlaceholder}
@@ -129,7 +134,9 @@ export function SearchableEmployeeSelect({
           {filteredOptions.length ? filteredOptions.map((option, index) => (
             <button
               key={option.value}
+              id={optionId(index)}
               type="button"
+              tabIndex={-1}
               role="option"
               aria-selected={option.value === value}
               className={`block w-full px-3 py-2 text-left text-sm text-slate-800 hover:bg-slate-100 ${index === activeIndex ? "bg-slate-50" : ""}`}
