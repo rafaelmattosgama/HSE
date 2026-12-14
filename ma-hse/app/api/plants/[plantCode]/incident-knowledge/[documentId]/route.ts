@@ -12,6 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { requirePlantAccess } from "@/lib/rbac/guards";
 import { requireIncidentKnowledgeReadAccess } from "@/lib/rbac/incident-knowledge";
 import { sanitizeIncidentKnowledgeText } from "@/lib/services/incident-knowledge-privacy";
+import { translateIncidentKnowledgeForViewer } from "@/lib/services/incident-knowledge-viewer-translation";
+import { normalizeUiLocale } from "@/lib/ui-locale";
 
 const nullableText = z.string().trim().max(12_000).nullable();
 function isValidDateOnly(value: string) {
@@ -67,6 +69,16 @@ function parseDate(value: string | null) {
   return value ? new Date(`${value}T00:00:00.000Z`) : null;
 }
 
+// The documents PATCH accepts edits for. Only these keep the stored text on screen,
+// so a reviewer never saves a translation over the original.
+function isOpenForReview(document: { reviewStatus: IncidentKnowledgeReviewStatus; extractionStatus: IncidentKnowledgeExtractionStatus }) {
+  return document.reviewStatus !== IncidentKnowledgeReviewStatus.APPROVED
+    && document.reviewStatus !== IncidentKnowledgeReviewStatus.REJECTED
+    && document.extractionStatus !== IncidentKnowledgeExtractionStatus.UPLOADED
+    && document.extractionStatus !== IncidentKnowledgeExtractionStatus.EXTRACTING
+    && document.extractionStatus !== IncidentKnowledgeExtractionStatus.INDEXING;
+}
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ plantCode: string; documentId: string }> },
@@ -110,7 +122,11 @@ export async function GET(
   if (!document) return fail("NOT_FOUND", "Knowledge Base document not found.", 404);
 
   const canManage = canManageIncidentKnowledge(auth.session.user.plantRoles, plantCode);
-  if (canManage) return ok({ document, canManage });
+  const locale = normalizeUiLocale(auth.session.user.language);
+  if (canManage) {
+    const translation = isOpenForReview(document) ? null : await translateIncidentKnowledgeForViewer(locale, document);
+    return ok({ document, canManage, translation });
+  }
 
   // Readers get the same privacy filtering as the agent tools: every free-text
   // field is sanitized, extraction errors, review notes and extraction evidence
@@ -164,7 +180,8 @@ export async function GET(
     } : null,
   };
 
-  return ok({ document: safeDocument, canManage });
+  // Translated after sanitizing, so personal data never reaches the translation provider.
+  return ok({ document: safeDocument, canManage, translation: await translateIncidentKnowledgeForViewer(locale, safeDocument) });
 }
 
 export async function PATCH(

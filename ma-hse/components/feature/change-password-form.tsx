@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
-import { getAccountUi } from "@/lib/account-ui";
+import { getAccountUi, passwordChangeErrorMessage } from "@/lib/account-ui";
 
 type PasswordField = "new" | "confirm";
 
@@ -58,8 +58,7 @@ export function ChangePasswordForm() {
 
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        const apiMessage = json?.message as string | undefined;
-        setMessage(apiMessage ?? ui.password.changeFailed);
+        setMessage(passwordChangeErrorMessage(ui, json?.errorCode));
         return;
       }
 
