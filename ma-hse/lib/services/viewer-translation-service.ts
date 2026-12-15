@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { env } from "@/lib/env";
+import { logger } from "@/lib/logger";
 import { getTranslationProvider } from "@/lib/services/translation-provider";
 
 const SUPPORTED_LOCALES = new Set(["pt", "it", "en", "pl", "de", "ro", "fr"]);
@@ -49,6 +51,8 @@ function writeCache(key: string, value: string) {
 export async function translateForViewer(locale: string, texts: Array<string | null | undefined>) {
   const normalizedLocale = normalizeLocale(locale);
   const input = texts.map((value) => value ?? "");
+  // Switched off on purpose (demo mode): the stored text, without asking the provider or logging.
+  if (env.TRANSLATION_PROVIDER === "disabled") return input;
   const uniqueToTranslate: string[] = [];
   const pendingKeys = new Set<string>();
   // This call's own results, so a call larger than the cache still returns every translation.
@@ -65,7 +69,7 @@ export async function translateForViewer(locale: string, texts: Array<string | n
 
   for (let index = 0; index < uniqueToTranslate.length; index += TRANSLATION_BATCH_SIZE) {
     const batch = uniqueToTranslate.slice(index, index + TRANSLATION_BATCH_SIZE);
-    let translations = batch;
+    let translations: string[];
 
     try {
       translations = await getTranslationProvider().translateBatch({
@@ -73,8 +77,12 @@ export async function translateForViewer(locale: string, texts: Array<string | n
         texts: batch,
         purpose: "viewer",
       });
-    } catch {
-      // UI rendering must remain available while the optional provider is unavailable.
+    } catch (error) {
+      // UI rendering must remain available while the provider is unavailable: the batch shows its
+      // original text. It is not cached, so the next view asks again, and the texts are not
+      // logged (they can hold personal data).
+      logger.warn({ err: error, locale: normalizedLocale, texts: batch.length }, "viewer translation failed; showing the original text");
+      continue;
     }
 
     batch.forEach((text, batchIndex) => {

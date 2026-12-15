@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { createElement } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IncidentKnowledgeWorkspace } from "@/components/feature/incident-knowledge-workspace";
 
@@ -44,9 +44,9 @@ function detail(reviewStatus: string) {
   };
 }
 
-function renderWorkspace(canManage: boolean) {
+function renderWorkspace(canManage: boolean, locale = "en") {
   render(createElement(IncidentKnowledgeWorkspace, {
-    plants: [{ code: "pl02", name: "Plant 2" }], storagePlantCode: "pl02", locale: "en", canManage, canViewOriginal: false,
+    plants: [{ code: "pl02", name: "Plant 2" }], storagePlantCode: "pl02", locale, canManage, canViewOriginal: false,
     initialDocumentId: "doc-1", initialDocumentPlantCode: "pl02",
   }));
 }
@@ -96,5 +96,14 @@ describe("incident knowledge workspace translation", () => {
     expect((mechanism as HTMLTextAreaElement).disabled).toBe(false);
     expect(screen.queryByDisplayValue("Door opened against the worker.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Show original" })).toBeNull();
+  });
+
+  it("labels the document list search button with the action, not the field's placeholder", async () => {
+    mockApi(detail("APPROVED"), null);
+    renderWorkspace(false, "pl");
+
+    const input = await screen.findByPlaceholderText("Szukaj kodu lub nazwy pliku");
+    expect(within(input.parentElement as HTMLElement).getByRole("button", { name: "Szukaj" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Szukaj kodu lub nazwy pliku" })).toBeNull();
   });
 });
