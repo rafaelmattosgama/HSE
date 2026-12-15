@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "base": "http://localhost:3100",
+    "viewports": [
+      "desktop",
+      "mobile"
+    ],
+    "loggedIn": true,
+    "finishedAt": "2026-12-11T15:48:40.312Z"
+  },
+  "results": [
+    {
+      "route": "/app/corporate",
+      "name": "app-corporate",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate",
+      "loadMs": 2807,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [
+          "button.w-full.rounded-lg.px-3",
+          "button.w-full.rounded-lg.px-3",
+          "button.w-full.rounded-lg.px-3"
+        ],
+        "unnamedControlCount": 3,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/corporate/reports",
+      "name": "app-corporate-reports",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/reports",
+      "loadMs": 44876,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-reports-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/corporate/knowledge-base",
+      "name": "app-corporate-knowledge-base",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/knowledge-base",
+      "loadMs": 11039,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-knowledge-base-desktop.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "`value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components. input"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [
+          "input.mt-3.w-full.rounded-lg"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(100, 116, 139) on rgb(239, 246, 255)",
+            "ratio": 4.37,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.mt-1.block.truncate \"Near Miss\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/corporate/plants/new",
+      "name": "app-corporate-plants-new",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/plants/new",
+      "loadMs": 8792,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-plants-new-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\""
+        ],
+        "placeholderOnlyFields": [
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/validation",
+      "name": "app-validation",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/validation",
+      "loadMs": 13458,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-validation-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/corporate",
+      "name": "app-corporate",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate",
+      "loadMs": 16618,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [
+          "button.w-full.rounded-lg.px-3",
+          "button.w-full.rounded-lg.px-3",
+          "button.w-full.rounded-lg.px-3"
+        ],
+        "unnamedControlCount": 3,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/corporate/reports",
+      "name": "app-corporate-reports",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/reports",
+      "loadMs": 1463,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-reports-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [
+          "a.text-sm.font-semibold.text-teal-700 \"Back to corporate dashboard\" (294x20)"
+        ],
+        "smallTargetCount": 1,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/corporate/knowledge-base",
+      "name": "app-corporate-knowledge-base",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/knowledge-base",
+      "loadMs": 2469,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-knowledge-base-mobile.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "`value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components. input"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "status": 404,
+          "url": "http://localhost:3100/api/plants/demo-lis/incident-knowledge/37076df0-9524-4c9a-88d2-14e500d84dd6/file"
+        }
+      ],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [
+          "input.mt-3.w-full.rounded-lg"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(100, 116, 139) on rgb(239, 246, 255)",
+            "ratio": 4.37,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.mt-1.block.truncate \"Near Miss\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/corporate/plants/new",
+      "name": "app-corporate-plants-new",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/plants/new",
+      "loadMs": 2183,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-corporate-plants-new-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\""
+        ],
+        "placeholderOnlyFields": [
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/validation",
+      "name": "app-validation",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/validation",
+      "loadMs": 2469,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n1\\app-validation-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    }
+  ]
+}

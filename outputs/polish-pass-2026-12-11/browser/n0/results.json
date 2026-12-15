@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "base": "http://localhost:3100",
+    "viewports": [
+      "desktop",
+      "mobile"
+    ],
+    "loggedIn": true,
+    "finishedAt": "2026-12-11T15:49:43.459Z"
+  },
+  "results": [
+    {
+      "route": "/app/settings",
+      "name": "app-settings",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/settings",
+      "loadMs": 2255,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n0\\app-settings-desktop.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n      <LoadingBoundary name=\"settings/\" loading={null}>\n        <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n          <RedirectBoundary>\n            <RedirectErrorBoundary router={{...}}>\n              <InnerLayoutRouter url=\"/app/settings\" tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} ...>\n                <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                  <SegmentTrieNode>\n                  <SettingsPage>\n                    <main className=\"mx-auto w-...\">\n                      <section>\n                      <div className=\"space-y-6\">\n                        <div>\n                        <N0MasterDataManager>\n                 "
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\"",
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\"",
+          "select.rounded-md.border.border-slate-300 \"All roles Admin Corporate Safety\"",
+          "select.rounded-md.border.border-slate-300 \"All status Active Inactive\"",
+          "select.rounded-md.border.border-slate-300 \"Created (newest first) Created (oldest first) Updated (newes\""
+        ],
+        "placeholderOnlyFields": [
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(202, 213, 226) on rgb(255, 255, 255)",
+            "ratio": 1.49,
+            "required": 4.5,
+            "count": 56,
+            "sample": "span.mx-2.text-slate-300 \"/\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/settings/backup",
+      "name": "app-settings-backup",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/settings/backup",
+      "loadMs": 6078,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n0\\app-settings-backup-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/settings",
+      "name": "app-settings",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/settings",
+      "loadMs": 2005,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n0\\app-settings-mobile.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n      <LoadingBoundary name=\"settings/\" loading={null}>\n        <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n          <RedirectBoundary>\n            <RedirectErrorBoundary router={{...}}>\n              <InnerLayoutRouter url=\"/app/settings\" tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} ...>\n                <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                  <SegmentTrieNode>\n                  <SettingsPage>\n                    <main className=\"mx-auto w-...\">\n                      <section>\n                      <div className=\"space-y-6\">\n                        <div>\n                        <N0MasterDataManager>\n                 "
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 658,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\"",
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\"",
+          "select.rounded-md.border.border-slate-300 \"All roles Admin Corporate Safety\"",
+          "select.rounded-md.border.border-slate-300 \"All status Active Inactive\"",
+          "select.rounded-md.border.border-slate-300 \"Created (newest first) Created (oldest first) Updated (newes\""
+        ],
+        "placeholderOnlyFields": [
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.rounded-md.border.border-slate-300",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border"
+        ],
+        "smallTargets": [
+          "button.text-xs.font-medium.text-red-700 \"Deactivate all\" (73x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)"
+        ],
+        "smallTargetCount": 206,
+        "lowContrast": [
+          {
+            "pair": "rgb(202, 213, 226) on rgb(255, 255, 255)",
+            "ratio": 1.49,
+            "required": 4.5,
+            "count": 56,
+            "sample": "span.mx-2.text-slate-300 \"/\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/settings/backup",
+      "name": "app-settings-backup",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/settings/backup",
+      "loadMs": 5362,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n0\\app-settings-backup-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    }
+  ]
+}

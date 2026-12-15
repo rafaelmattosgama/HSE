@@ -1,0 +1,1288 @@
+{
+  "meta": {
+    "base": "http://localhost:3100",
+    "viewports": [
+      "desktop",
+      "mobile"
+    ],
+    "loggedIn": true,
+    "finishedAt": "2026-12-11T15:42:51.916Z"
+  },
+  "results": [
+    {
+      "route": "/app/demo-lis/dashboards",
+      "name": "app-demo-lis-dashboards",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/dashboards",
+      "loadMs": 12432,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-dashboards-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [
+          "button.inline-flex.h-11.min-w-[108px]",
+          "a.app-toolbar.h-11.min-w-[118px]",
+          "a.app-toolbar.h-11.min-w-[108px]",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45"
+        ],
+        "unnamedControlCount": 11,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/communications",
+      "name": "app-demo-lis-communications",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/communications",
+      "loadMs": 7474,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-communications-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [
+          "h1 -> h3"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [
+          "button.inline-flex.items-center.justify-center"
+        ],
+        "unnamedControlCount": 1,
+        "unlabelledFields": [
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "input.w-full.min-w-0.rounded-md",
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border"
+        ],
+        "placeholderOnlyFields": [
+          "input.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(215, 169, 46) on rgb(254, 243, 198)",
+            "ratio": 1.96,
+            "required": 4.5,
+            "count": 11,
+            "sample": "span.inline-flex.items-center.justify-center \"On Going\""
+          },
+          {
+            "pair": "rgb(195, 60, 60) on rgb(255, 226, 226)",
+            "ratio": 4.27,
+            "required": 4.5,
+            "count": 39,
+            "sample": "span.inline-flex.items-center.justify-center \"To Do\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/actions",
+      "name": "app-demo-lis-actions",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/actions",
+      "loadMs": 13446,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-actions-desktop.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <InnerScrollAndFocusHandlerOld focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:{...}, ...}}>\n      <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n        <LoadingBoundary name=\"actions/\" loading={null}>\n          <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n            <RedirectBoundary>\n              <RedirectErrorBoundary router={{...}}>\n                <InnerLayoutRouter url=\"/app/demo-...\" tree={[...]} params={{plant:\"dem...\"}} ...>\n                  <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                    <SegmentTrieNode>\n                    <ActionsPage>\n                      <header>\n                      <CreateActionQuick owners={[...]} communicationOptions={[...]} sewo"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [
+          "h1 -> h3"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.w-full.rounded-md.border \"Manual action Linked to communication Linked to S-EWO Linked\"",
+          "select.w-full.rounded-md.border \"Select action origin Audits External verifications Other\"",
+          "select.w-full.rounded-md.border \"Corrective Preventive Improvement\"",
+          "select.w-full.rounded-md.border \"Low Medium High\"",
+          "select.w-full.rounded-md.border \"Owner Director Demo Lisbon Operator Demo Lisbon Safety Demo \"",
+          "input.w-full.rounded-md.border"
+        ],
+        "placeholderOnlyFields": [
+          "input.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(215, 169, 46) on rgb(254, 243, 198)",
+            "ratio": 1.96,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.inline-flex.items-center.justify-center \"Ongoing\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/validation",
+      "name": "app-demo-lis-validation",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/validation",
+      "loadMs": 5158,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-validation-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/sewo",
+      "name": "app-demo-lis-sewo",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/sewo",
+      "loadMs": 12130,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-sewo-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/smat",
+      "name": "app-demo-lis-smat",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/smat",
+      "loadMs": 3077,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-smat-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\"",
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\"",
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\"",
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\""
+        ],
+        "placeholderOnlyFields": [
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/competences",
+      "name": "app-demo-lis-competences",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/competences",
+      "loadMs": 6397,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-competences-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/occupational-health",
+      "name": "app-demo-lis-occupational-health",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/occupational-health",
+      "loadMs": 4642,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-occupational-health-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/knowledge-base",
+      "name": "app-demo-lis-knowledge-base",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/knowledge-base",
+      "loadMs": 6134,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-knowledge-base-desktop.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "`value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components. input"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [
+          "input.mt-3.w-full.rounded-lg"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(100, 116, 139) on rgb(239, 246, 255)",
+            "ratio": 4.37,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.mt-1.block.truncate \"Near Miss\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/monthly-inputs",
+      "name": "app-demo-lis-monthly-inputs",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/monthly-inputs",
+      "loadMs": 2544,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-monthly-inputs-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(215, 169, 46) on rgb(255, 251, 235)",
+            "ratio": 2.11,
+            "required": 4.5,
+            "count": 2,
+            "sample": "p.text-xs.font-semibold.uppercase \"ACTIVE INDICATORS\""
+          },
+          {
+            "pair": "rgb(100, 116, 139) on rgb(211, 224, 249)",
+            "ratio": 3.58,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.text-[11px].font-medium.text-slate-500 \"3%\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/environment-dashboard",
+      "name": "app-demo-lis-environment-dashboard",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/environment-dashboard",
+      "loadMs": 2981,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-environment-dashboard-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/admin",
+      "name": "app-demo-lis-admin",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/admin",
+      "loadMs": 10579,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-admin-desktop.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <ScrollAndMaybeFocusHandler cacheNode={{rsc:{...}, ...}}>\n      <InnerScrollAndFocusHandlerOld focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:{...}, ...}}>\n        <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n          <LoadingBoundary name=\"admin/\" loading={null}>\n            <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n              <RedirectBoundary>\n                <RedirectErrorBoundary router={{...}}>\n                  <InnerLayoutRouter url=\"/app/demo-...\" tree={[...]} params={{plant:\"dem...\"}} ...>\n                    <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                      <SegmentTrieNode>\n                      <AdminPage>\n                        <header>\n         "
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.w-full.rounded-md.border \"Report QR token Kiosk QR token\"",
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\"",
+          "select.rounded-md.border.border-slate-300 \"All roles Plant Manager Safety Supervisor Operator\"",
+          "select.rounded-md.border.border-slate-300 \"All status Active Inactive\"",
+          "select.rounded-md.border.border-slate-300 \"Created (newest first) Created (oldest first) Updated (newes\""
+        ],
+        "placeholderOnlyFields": [
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.rounded-md.border.border-slate-300"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/fire-equipment",
+      "name": "app-demo-lis-fire-equipment",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/fire-equipment",
+      "loadMs": 4262,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-fire-equipment-desktop.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <RedirectBoundary>\n      <RedirectErrorBoundary router={{...}}>\n        <InnerLayoutRouter url=\"/app/demo-...\" tree={[...]} params={{plant:\"dem...\"}} cacheNode={{rsc:{...}, ...}} ...>\n          <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n            <SegmentTrieNode>\n            <FireEquipmentPage>\n              <FireEquipmentList plant=\"demo-lis\" title=\"Fire Safet...\" labels={{...}} types={[...]} equipment={[...]} ...>\n                <div className=\"space-y-5\">\n                  <AppHero>\n                  <div>\n                  <AppPanel>\n                  <AppPanel>\n                    <section className=\"app-panel ...\">\n                      <div className=\"overflow-x...\">\n                        <table data-onboarding=\"fire-equip...\" className=\"w-full min...\">\n                        "
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"All types Extintor Carretel Bloco de luz de emergência Botão\"",
+          "select.rounded-md.border.border-slate-300 \"All areas Administrative Assembly Cleaning External company \""
+        ],
+        "placeholderOnlyFields": [
+          "input.rounded-md.border.border-slate-300"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(195, 60, 60) on rgb(255, 226, 226)",
+            "ratio": 4.27,
+            "required": 4.5,
+            "count": 13,
+            "sample": "span.inline-flex.items-center.gap-1.5 \"Never checked\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/alerts",
+      "name": "app-alerts",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/alerts",
+      "loadMs": 3340,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-alerts-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/profile",
+      "name": "app-profile",
+      "viewport": "desktop",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/profile",
+      "loadMs": 3576,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-profile-desktop.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/dashboards",
+      "name": "app-demo-lis-dashboards",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/dashboards",
+      "loadMs": 11417,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-dashboards-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [
+          "button.inline-flex.h-11.min-w-[108px]",
+          "a.app-toolbar.h-11.min-w-[118px]",
+          "a.app-toolbar.h-11.min-w-[108px]",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45",
+          "button.app-chip.disabled:cursor-not-allowed.disabled:opacity-45"
+        ],
+        "unnamedControlCount": 11,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/communications",
+      "name": "app-demo-lis-communications",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/communications",
+      "loadMs": 7221,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-communications-mobile.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <ScrollAndMaybeFocusHandler cacheNode={{rsc:{...}, ...}}>\n      <InnerScrollAndFocusHandlerOld focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:{...}, ...}}>\n        <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n          <LoadingBoundary name=\"communicat...\" loading={null}>\n            <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n              <RedirectBoundary>\n                <RedirectErrorBoundary router={{...}}>\n                  <InnerLayoutRouter url=\"/app/demo-...\" tree={[...]} params={{plant:\"dem...\"}} ...>\n                    <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                      <SegmentTrieNode>\n                      <CommunicationsPage>\n                        <h"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [
+          "h1 -> h3"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [
+          "button.inline-flex.items-center.justify-center"
+        ],
+        "unnamedControlCount": 1,
+        "unlabelledFields": [
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "input.w-full.min-w-0.rounded-md",
+          "select.w-full.rounded-md.border",
+          "select.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border"
+        ],
+        "placeholderOnlyFields": [
+          "input.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "smallTargets": [
+          "button.inline-flex.cursor-pointer.items-center \"EVENT\" (57x16)",
+          "button.inline-flex.cursor-pointer.items-center \"CODE\" (51x16)"
+        ],
+        "smallTargetCount": 2,
+        "lowContrast": [
+          {
+            "pair": "rgb(215, 169, 46) on rgb(254, 243, 198)",
+            "ratio": 1.96,
+            "required": 4.5,
+            "count": 11,
+            "sample": "span.inline-flex.items-center.justify-center \"On Going\""
+          },
+          {
+            "pair": "rgb(195, 60, 60) on rgb(255, 226, 226)",
+            "ratio": 4.27,
+            "required": 4.5,
+            "count": 39,
+            "sample": "span.inline-flex.items-center.justify-center \"To Do\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/actions",
+      "name": "app-demo-lis-actions",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/actions",
+      "loadMs": 7975,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-actions-mobile.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <InnerScrollAndFocusHandlerOld focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:{...}, ...}}>\n      <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n        <LoadingBoundary name=\"actions/\" loading={null}>\n          <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n            <RedirectBoundary>\n              <RedirectErrorBoundary router={{...}}>\n                <InnerLayoutRouter url=\"/app/demo-...\" tree={[...]} params={{plant:\"dem...\"}} ...>\n                  <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                    <SegmentTrieNode>\n                    <ActionsPage>\n                      <header>\n                      <CreateActionQuick owners={[...]} communicationOptions={[...]} sewo"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [
+          "h1 -> h3"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.w-full.rounded-md.border \"Manual action Linked to communication Linked to S-EWO Linked\"",
+          "select.w-full.rounded-md.border \"Select action origin Audits External verifications Other\"",
+          "select.w-full.rounded-md.border \"Corrective Preventive Improvement\"",
+          "select.w-full.rounded-md.border \"Low Medium High\"",
+          "select.w-full.rounded-md.border \"Owner Director Demo Lisbon Operator Demo Lisbon Safety Demo \"",
+          "input.w-full.rounded-md.border"
+        ],
+        "placeholderOnlyFields": [
+          "input.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "smallTargets": [
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)",
+          "a.font-medium.text-teal-700.hover:underline \"Communication\" (101x19)"
+        ],
+        "smallTargetCount": 643,
+        "lowContrast": [
+          {
+            "pair": "rgb(215, 169, 46) on rgb(254, 243, 198)",
+            "ratio": 1.96,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.inline-flex.items-center.justify-center \"Ongoing\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/validation",
+      "name": "app-demo-lis-validation",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/validation",
+      "loadMs": 1676,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-validation-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/sewo",
+      "name": "app-demo-lis-sewo",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/sewo",
+      "loadMs": 5022,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-sewo-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/smat",
+      "name": "app-demo-lis-smat",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/smat",
+      "loadMs": 3545,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-smat-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\"",
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\"",
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\"",
+          "select.rounded-md.border.border-slate-300 \"A - Workplace B - Position of people C - Dangerous behaviour\""
+        ],
+        "placeholderOnlyFields": [
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border",
+          "textarea.w-full.rounded-md.border"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/competences",
+      "name": "app-demo-lis-competences",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/competences",
+      "loadMs": 2912,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-competences-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/occupational-health",
+      "name": "app-demo-lis-occupational-health",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/occupational-health",
+      "loadMs": 3482,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-occupational-health-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/knowledge-base",
+      "name": "app-demo-lis-knowledge-base",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/corporate/knowledge-base",
+      "loadMs": 5221,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-knowledge-base-mobile.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "`value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components. input"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [
+          "input.mt-3.w-full.rounded-lg"
+        ],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": [
+          {
+            "pair": "rgb(100, 116, 139) on rgb(239, 246, 255)",
+            "ratio": 4.37,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.mt-1.block.truncate \"Near Miss\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/monthly-inputs",
+      "name": "app-demo-lis-monthly-inputs",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/monthly-inputs",
+      "loadMs": 4880,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-monthly-inputs-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-slate-200 (22x8)",
+          "button.h-2.rounded-full.bg-teal-600 (22x8)",
+          "button.h-2.rounded-full.bg-emerald-400 (22x8)",
+          "button.h-2.rounded-full.bg-emerald-400 (22x8)",
+          "button.h-2.rounded-full.bg-emerald-400 (22x8)"
+        ],
+        "smallTargetCount": 24,
+        "lowContrast": [
+          {
+            "pair": "rgb(215, 169, 46) on rgb(255, 251, 235)",
+            "ratio": 2.11,
+            "required": 4.5,
+            "count": 2,
+            "sample": "p.text-xs.font-semibold.uppercase \"ACTIVE INDICATORS\""
+          },
+          {
+            "pair": "rgb(100, 116, 139) on rgb(211, 224, 249)",
+            "ratio": 3.58,
+            "required": 4.5,
+            "count": 1,
+            "sample": "span.text-[11px].font-medium.text-slate-500 \"3%\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/demo-lis/environment-dashboard",
+      "name": "app-demo-lis-environment-dashboard",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/environment-dashboard",
+      "loadMs": 3067,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-environment-dashboard-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/admin",
+      "name": "app-demo-lis-admin",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/admin",
+      "loadMs": 6637,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-admin-mobile.png",
+      "consoleMessages": [
+        {
+          "type": "error",
+          "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <ScrollAndMaybeFocusHandler cacheNode={{rsc:{...}, ...}}>\n      <InnerScrollAndFocusHandlerOld focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:{...}, ...}}>\n        <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n          <LoadingBoundary name=\"admin/\" loading={null}>\n            <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n              <RedirectBoundary>\n                <RedirectErrorBoundary router={{...}}>\n                  <InnerLayoutRouter url=\"/app/demo-...\" tree={[...]} params={{plant:\"dem...\"}} ...>\n                    <SegmentViewNode type=\"page\" pagePath=\"(secure)/a...\">\n                      <SegmentTrieNode>\n                      <AdminPage>\n                        <header>\n         "
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 414,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.w-full.rounded-md.border \"Report QR token Kiosk QR token\"",
+          "select.rounded-md.border.border-slate-300 \"PT IT EN PL DE RO FR\"",
+          "select.rounded-md.border.border-slate-300 \"All roles Plant Manager Safety Supervisor Operator\"",
+          "select.rounded-md.border.border-slate-300 \"All status Active Inactive\"",
+          "select.rounded-md.border.border-slate-300 \"Created (newest first) Created (oldest first) Updated (newes\""
+        ],
+        "placeholderOnlyFields": [
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.w-full.rounded-md.border",
+          "input.rounded-md.border.border-slate-300"
+        ],
+        "smallTargets": [
+          "button.text-xs.font-medium.text-red-700 \"Deactivate all\" (73x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)",
+          "button.text-xs.font-medium.text-slate-600 \"Edit\" (21x16)",
+          "button.text-xs.font-medium.text-red-700 \"Deactivate\" (57x16)"
+        ],
+        "smallTargetCount": 112,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/demo-lis/fire-equipment",
+      "name": "app-demo-lis-fire-equipment",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/demo-lis/fire-equipment",
+      "loadMs": 4362,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-demo-lis-fire-equipment-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [
+          "select.rounded-md.border.border-slate-300 \"All types Extintor Carretel Bloco de luz de emergência Botão\"",
+          "select.rounded-md.border.border-slate-300 \"All areas Administrative Assembly Cleaning External company \""
+        ],
+        "placeholderOnlyFields": [
+          "input.rounded-md.border.border-slate-300"
+        ],
+        "smallTargets": [
+          "a.font-medium.text-slate-900.hover:underline \"BLE-001\" (49x19)",
+          "a.font-medium.text-slate-900.hover:underline \"BLE-002\" (52x19)",
+          "a.font-medium.text-slate-900.hover:underline \"CAR-001\" (54x19)",
+          "a.font-medium.text-slate-900.hover:underline \"CAR-002\" (56x19)",
+          "a.font-medium.text-slate-900.hover:underline \"CAR-003\" (56x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-001\" (51x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-002\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-003\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-004\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-005\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-006\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-007\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-008\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-009\" (53x19)",
+          "a.font-medium.text-slate-900.hover:underline \"EXT-010\" (51x19)"
+        ],
+        "smallTargetCount": 15,
+        "lowContrast": [
+          {
+            "pair": "rgb(195, 60, 60) on rgb(255, 226, 226)",
+            "ratio": 4.27,
+            "required": 4.5,
+            "count": 13,
+            "sample": "span.inline-flex.items-center.gap-1.5 \"Never checked\""
+          }
+        ]
+      }
+    },
+    {
+      "route": "/app/alerts",
+      "name": "app-alerts",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/alerts",
+      "loadMs": 3604,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-alerts-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    },
+    {
+      "route": "/app/profile",
+      "name": "app-profile",
+      "viewport": "mobile",
+      "status": 200,
+      "finalUrl": "http://localhost:3100/app/profile",
+      "loadMs": 7311,
+      "navigationError": null,
+      "screenshot": "c:\\HSE\\outputs\\polish-pass-2026-12-11\\browser\\n3\\app-profile-mobile.png",
+      "consoleMessages": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "dom": {
+        "title": "MAx Safety",
+        "lang": "en",
+        "h1Count": 1,
+        "headingSkips": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "overflowOffenders": [],
+        "imagesWithoutAlt": [],
+        "unnamedControls": [],
+        "unnamedControlCount": 0,
+        "unlabelledFields": [],
+        "placeholderOnlyFields": [],
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "lowContrast": []
+      }
+    }
+  ]
+}

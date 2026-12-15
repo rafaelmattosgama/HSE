@@ -187,6 +187,17 @@ valor impede a app de arrancar. Sem a variavel, vale `openai`. Ate a v.4.1.4 o
 `ANTROPHIC_MODEL`, com erros de escrita, que a aplicacao ignora. Se o
 `.env.production` foi copiado desse ficheiro, corrigir os nomes das chaves.
 
+Se o provider falhar (chave em falta, sem rede, erro da API), as paginas
+mostram o texto original e o log regista o aviso
+`viewer translation failed; showing the original text`, com o motivo:
+
+```bash
+docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200 app | grep "viewer translation failed"
+```
+
+Depois de alterar o `.env.production`, recriar a `app` e o `worker` com
+`up -d --force-recreate app worker`: `restart` nao volta a ler o ficheiro.
+
 ## Build Das Imagens
 
 Antes de cada publicacao, editar `.env.production` e definir manualmente a
