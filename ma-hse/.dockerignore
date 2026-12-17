@@ -12,3 +12,5 @@ tmp_transfer_*.json
 .env.*
 Dockerfile
 docker-compose*.yml
+# Specs, plans and guides are not used by the build or the image: a docs-only change does not rebuild Next.
+docs
