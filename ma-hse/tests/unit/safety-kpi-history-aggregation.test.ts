@@ -30,6 +30,12 @@ describe("historical safety KPI aggregation", () => {
     const [merged] = mergeSafetyKpiSources([live], [historical], new Map([[key, new Set(["hoursWorked", "employees"] as const)]]));
     expect(merged).toMatchObject({ source: "MIXED", hoursWorked: "20000", employees: 125, accidents: 2, lostDays: "64", seriousInjury: 1, minorInjury: 1, firstAids: 3, nearMiss: 4, unsafeCondition: 5, unsafeAct: 6 });
   });
+  it("keeps imported totals when the live month has no covered indicator", () => {
+    const historical = month(2026, { hoursWorked: "18000", employees: 120, firstAids: 3, nearMiss: 4, unsafeCondition: 5, unsafeAct: 6 });
+    const emptyLive = month(2026, { source: "LIVE", hoursWorked: "0", employees: 0 });
+    const [merged] = mergeSafetyKpiSources([emptyLive], [historical], new Map());
+    expect(merged).toEqual(historical);
+  });
   it("aggregates imported January-May with live June-December for one YTD year", () => {
     const historical = [1, 2, 3, 4, 5].map(monthNumber => month(2026, { month: monthNumber, hoursWorked: "100", accidents: 1, lostDays: "2" }));
     const live = [6, 7, 8, 9, 10, 11, 12].map(monthNumber => month(2026, { month: monthNumber, source: "LIVE", hoursWorked: "200", accidents: 0, lostDays: "0" }));
