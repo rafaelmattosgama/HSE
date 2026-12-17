@@ -23,11 +23,14 @@ export function mergeSafetyKpiSources(
   for (const row of live) {
     const key = keyOf(row);
     const prior = result.get(key);
-    const coverage = liveCoverage?.get(key);
-    if (!prior || !liveCoverage || !coverage) {
+    if (!prior || !liveCoverage) {
       result.set(key, row);
       continue;
     }
+    const coverage = liveCoverage.get(key);
+    // A live month that measured nothing (e.g. a monthly input with only
+    // environment data) must not erase the imported totals for that month.
+    if (!coverage?.size) continue;
     const merged = { ...prior, plantCode: row.plantCode };
     for (const field of coverage) merged[field] = row[field] as never;
     const allFields: SafetyKpiField[] = ["hoursWorked", "employees", "accidents", "lostDays", "seriousInjury", "minorInjury", "firstAids", "nearMiss", "unsafeCondition", "unsafeAct"];

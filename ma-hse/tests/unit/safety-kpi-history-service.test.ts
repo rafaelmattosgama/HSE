@@ -131,4 +131,22 @@ describe("SafetyKpiHistoryService live rows", () => {
     const march = result.months.find(row => row.month === 3);
     expect(march).toMatchObject({ source: "LIVE", accidents: 1, firstAids: 1, minorInjury: 1, lostDays: "3" });
   });
+
+  it("keeps imported history when a monthly input has no hours or workers (e.g. environment data only)", async () => {
+    mocks.historyFindMany.mockResolvedValue([
+      { year: 2026, month: 4, hoursWorked: { toString: () => "16880" }, employees: 123, accidents: 0, lostDays: { toString: () => "0" }, seriousInjury: 0, minorInjury: 0, firstAids: 2, nearMiss: 5, unsafeCondition: 7, unsafeAct: 9 },
+      { year: 2026, month: 5, hoursWorked: { toString: () => "17000" }, employees: 124, accidents: 0, lostDays: { toString: () => "0" }, seriousInjury: 0, minorInjury: 0, firstAids: 1, nearMiss: 3, unsafeCondition: 4, unsafeAct: 6 },
+    ]);
+    mocks.inputFindMany.mockResolvedValue([
+      { year: 2026, month: 4, hoursWorked: null, workerCount: null },
+      { year: 2026, month: 5, hoursWorked: { isZero: () => true, toString: () => "0" }, workerCount: null },
+    ]);
+    mocks.communicationFindMany.mockResolvedValue([]);
+
+    const result = await SafetyKpiHistoryService.getPlantYear("plant-1", "MAPT", 2026);
+
+    expect(result.months.find(row => row.month === 4)).toMatchObject({ source: "HISTORICAL", hoursWorked: "16880", employees: 123, firstAids: 2, nearMiss: 5, unsafeCondition: 7, unsafeAct: 9 });
+    expect(result.months.find(row => row.month === 5)).toMatchObject({ source: "HISTORICAL", hoursWorked: "17000", firstAids: 1, nearMiss: 3, unsafeCondition: 4, unsafeAct: 6 });
+    expect(result.annual).toMatchObject({ firstAids: 3, nearMiss: 8, unsafeCondition: 11, unsafeAct: 15 });
+  });
 });
