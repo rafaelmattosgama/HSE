@@ -1,5 +1,5 @@
-// Backup → change → restore round trip against the LOCAL DEMO stack only.
-// Run: node scripts/demo-run.mjs backup-check   (demo containers must be up: npm run demo or docker compose -f docker-compose.demo.yml up -d)
+// Backup → change → restore round trip against the development demo database (ehs_demo) only.
+// Run: npm run dev:demo -- backup-check (development containers must be up: docker compose up -d)
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { ensureBackupBucket, listAttachmentObjects } from "@/lib/backup/backup-s
 import { createBackupFile } from "@/lib/backup/export-service";
 import { getReadyBackupRedis } from "@/lib/backup/redis";
 import { restoreFromBackupFile } from "@/lib/backup/restore-service";
-import { assertDemoModeSafe, isDemoMode } from "@/lib/demo-mode";
+import { assertDemoInstanceSafe, isDemoMode } from "@/lib/demo-mode";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { StorageService } from "@/lib/services/storage-service";
@@ -24,8 +24,9 @@ async function snapshot() {
 }
 
 async function main() {
-  if (!isDemoMode()) throw new Error("Corra com: node scripts/demo-run.mjs backup-check");
-  assertDemoModeSafe(env);
+  if (!isDemoMode()) throw new Error("Corra com: npm run dev:demo -- backup-check");
+  if (env.APP_ENV === "production") throw new Error("O teste de backup só corre em desenvolvimento.");
+  assertDemoInstanceSafe(env);
   if (!env.BACKUP_PG_DOCKER_CONTAINER) throw new Error("Defina BACKUP_PG_DOCKER_CONTAINER (contentor postgres da demo).");
 
   const workDir = await mkdtemp(path.join(os.tmpdir(), "mxbk-check-"));

@@ -4065,7 +4065,7 @@ O objetivo é confirmar, antes de construir o resto, que um `NextResponse.rewrit
 
 - [ ] **Passo 1: Criar a env de teste**
 
-  1. Copiar `.env.production.example` para `.env.compose-test`.
+  1. Criar `.env.compose-test` **de raiz**, só com valores de teste. **Nunca copiar `.env.production.example`:** tem credenciais reais (SMTP e outras), e uma cópia poderia pôr a app de teste a enviar emails reais.
   2. Preencher com valores de teste (nada real):
      - `APP_PORT=3004`;
      - `APP_URL`, `NEXT_PUBLIC_APP_URL` e `NEXTAUTH_URL` iguais a `http://localhost:3004`;
@@ -4075,8 +4075,10 @@ O objetivo é confirmar, antes de construir o resto, que um `NextResponse.rewrit
      - `REDIS_URL=redis://redis:6379`;
      - `MINIO_ROOT_USER=minioteste` e `MINIO_ROOT_PASSWORD=minioteste123`;
      - `S3_ENDPOINT=http://minio:9000`;
-     - `SMTP_GATEWAY_API_KEY` vazio;
-     - `N0_ADMIN_EMAIL=admin@teste.local` e `SEED_DEFAULT_PASSWORD=Teste2026!`.
+     - `SMTP_GATEWAY_API_KEY`, `SMTP_GATEWAY_BASE_URL`, `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` vazios;
+     - `N0_ADMIN_EMAIL=admin@teste.local` e `SEED_DEFAULT_PASSWORD=Teste2026!`;
+     - qualquer outra variável que o `lib/env.ts` exija em produção, com um valor fictício.
+  3. Se a imagem `minio/minio` (ou `minio/mc`) não puder ser descarregada, usar um ficheiro override local, fora do git, com uma imagem substituta (por exemplo `bitnamilegacy/minio`, que traz o `mc`).
 
 - [ ] **Passo 2: Construir e arrancar, como o script de deploy**
 
@@ -4135,6 +4137,26 @@ O objetivo é confirmar, antes de construir o resto, que um `NextResponse.rewrit
   docker compose -p mahse-test --env-file .env.compose-test -f docker-compose.prod.yml logs app-demo | grep -i "DEMO_MODE:" || echo "sem erros de guarda"
   ```
 
+  Confirmar ainda que a contagem de chaves da Redis db 0 e os buckets de produção não mudaram, e que os logs da instância demo trazem `demo: true`.
+
+- [ ] **Passo 6b: Verificações acrescentadas pela revisão final (2026-12-18)**
+
+  1. **Sessões só na produção:** com o modo demo ligado, `POST /api/auth/%63allback/credentials` através do `app` não devolve cookie de sessão. De dentro da rede (`exec app`, depois `curl` para `app-demo:3000/api/auth/callback/credentials`) também não.
+  2. **Sair da demo:** pela faixa, pelo interruptor e pela página "indisponível", chega-se à página inicial do nível (N0 → `/app/settings`, N1 → `/app/corporate`, restantes → `/app/{fábrica}/dashboards`), nunca a um 404.
+  3. **Pedidos pelo reencaminhamento, em modo demo:** mudar o idioma no perfil (ponto 7 da Tarefa 1); iniciar e reiniciar a formação; uma server action; um anexo com mais de 10 MB; um anexo SMAT perto de 50 MB.
+  4. **Novo deploy:** fazer um segundo `build`, `run --rm migrate` e `up -d app worker`. Confirmar que:
+     - o `app-demo` e o `worker-demo` são recriados com o novo ID de imagem (`docker inspect`);
+     - as páginas demo não dão ChunkLoadError;
+     - o `migrate` mostra "Os dados demo já existem.".
+  5. **Falhas isoladas:**
+     - com o `app-demo` parado ou avariado, o `app` arranca saudável;
+     - uma falha forçada do provisionamento demo deixa o `migrate` terminar com 0;
+     - uma falha nos buckets demo do `minio-init` não impede o `app` de arrancar.
+  6. **Custo do reinício:** medir a duração e o pico de memória (`docker stats`) do reinício pelo botão (no `app-demo`) e do job noturno (no `worker-demo`, disparado uma vez). A duração tem de ficar bem abaixo de 300 s. Ajustar o `mem_limit: 1g` provisório dos dois contentores ao pico medido, com margem.
+  7. **Segundo utilizador:** no mesmo browser, um segundo utilizador começa em modo normal.
+  8. **Imagem:** tudo isto corre na imagem `node:22` do Dockerfile.
+  9. **Desenvolvimento:** na mesma sessão, fazer o percurso de ponta a ponta em desenvolvimento que ficou adiado na Tarefa 10 (Passo 10): `npm run dev:demo`, com `APP_ENV=development` no `.env`.
+
 - [ ] **Passo 7: Limpar (só os recursos de teste criados nesta tarefa)**
 
   ```bash
@@ -4165,7 +4187,9 @@ O objetivo é confirmar, antes de construir o resto, que um `NextResponse.rewrit
   - Docker Compose 2.20 ou superior;
   - pelo menos 1 GB em "available".
 
-  Se o Compose for anterior à 2.20, **parar** e dizer ao utilizador que o administrador tem de acrescentar `app-demo worker-demo` à linha `up -d` de `/usr/local/sbin/deploy-ma-hse`.
+  Se o Compose for anterior à 2.20, **parar** e dizer ao utilizador que o Compose recusa o `docker-compose.prod.yml` inteiro (não conhece `required`). São precisas as duas partes:
+  - retirar do `docker-compose.prod.yml` as entradas `app-demo` (no `depends_on` do `app`) e `worker-demo` (no `depends_on` do `worker`), as que têm `required: false`, num commit antes do deploy;
+  - o administrador acrescentar `app-demo worker-demo` à linha `up -d` de `/usr/local/sbin/deploy-ma-hse`.
 
 - [ ] **Passo 2: Entregar ao utilizador**
 
@@ -4199,4 +4223,8 @@ O objetivo é confirmar, antes de construir o resto, que um `NextResponse.rewrit
 
 ## Registo da Tarefa 1
 
-(Preencher na Tarefa 1: data, os 8 pontos verificados e o resultado de cada um.)
+- Data: 2026-12-18.
+- Modo: a prova correu com uma compilação de produção (`next build`) e dois `next start`, nas portas 3000 e 3100. Com dois `next dev`, o segundo processo ficou sem memória.
+- Pontos: 1 a 6 e 8 passaram; o 7 falhou com 403 em `assertSameOrigin`. O `Set-Cookie` em si funciona através do reencaminhamento.
+- Cabeçalhos observados: o `host` passa a ser o do destino; o Next substitui o `x-forwarded-host` pelo `Host` de entrada.
+- Decisão do utilizador: corrigir `assertSameOrigin` (Tarefa 1b, feita: aceita também a origem configurada da aplicação, sem confiar em `x-forwarded-host`). O ponto 7 volta a ser verificado na Tarefa 12.

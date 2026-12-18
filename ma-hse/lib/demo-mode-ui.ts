@@ -1,0 +1,156 @@
+import { normalizeUiLocale, type UiLocale } from "@/lib/ui-locale";
+
+const pt = {
+  bannerText: "MODO DEMO — dados fictícios. Nada do que fizer aqui afeta os dados reais.",
+  exitDemo: "Sair do modo demo",
+  leavingDemo: "A sair do modo demo...",
+  toggleLabel: "Modo demo",
+  activating: "A ativar o modo demo...",
+  startPresentation: "Iniciar apresentação",
+  startTraining: "Iniciar formação",
+  resetConfirm: "Isto repõe os dados demo para todos os utilizadores que estão em modo demo. Continuar?",
+  resetInProgress: "O reinício da demo já está a decorrer.",
+  errorNoRole: "A sua conta não tem perfil atribuído.",
+  errorSessionTooOld: "Termine sessão e volte a entrar para usar o modo demo.",
+  errorGeneric: "Não foi possível mudar de modo. Tente novamente.",
+  resettingTitle: "A demo está a ser reiniciada",
+  resettingBody: "Os dados demo estão a voltar ao estado inicial. Esta página atualiza-se sozinha.",
+  downTitle: "O modo demo não está disponível neste momento",
+  downBody: "Tente novamente dentro de alguns minutos. O modo normal não é afetado.",
+  backToNormal: "Voltar ao modo normal",
+  backupUnavailable: "O backup e a reposição não estão disponíveis em modo demo.",
+};
+
+export type DemoModeUi = typeof pt;
+
+const en: DemoModeUi = {
+  bannerText: "DEMO MODE — fictitious data. Nothing you do here affects real data.",
+  exitDemo: "Leave demo mode",
+  leavingDemo: "Leaving demo mode...",
+  toggleLabel: "Demo mode",
+  activating: "Turning on demo mode...",
+  startPresentation: "Start presentation",
+  startTraining: "Start training",
+  resetConfirm: "This resets the demo data for every user who is in demo mode. Continue?",
+  resetInProgress: "A demo reset is already in progress.",
+  errorNoRole: "Your account has no role assigned.",
+  errorSessionTooOld: "Sign out and sign in again to use demo mode.",
+  errorGeneric: "Could not switch mode. Please try again.",
+  resettingTitle: "The demo is being reset",
+  resettingBody: "The demo data is returning to its initial state. This page refreshes by itself.",
+  downTitle: "Demo mode is not available right now",
+  downBody: "Please try again in a few minutes. Normal mode is not affected.",
+  backToNormal: "Back to normal mode",
+  backupUnavailable: "Backup and restore are not available in demo mode.",
+};
+
+const it: DemoModeUi = {
+  bannerText: "MODALITÀ DEMO — dati fittizi. Nulla di ciò che fai qui influisce sui dati reali.",
+  exitDemo: "Esci dalla modalità demo",
+  leavingDemo: "Uscita dalla modalità demo...",
+  toggleLabel: "Modalità demo",
+  activating: "Attivazione della modalità demo...",
+  startPresentation: "Avvia presentazione",
+  startTraining: "Avvia formazione",
+  resetConfirm: "Questa operazione ripristina i dati demo per tutti gli utenti in modalità demo. Continuare?",
+  resetInProgress: "Il ripristino della demo è già in corso.",
+  errorNoRole: "Al tuo account non è assegnato alcun profilo.",
+  errorSessionTooOld: "Esci e accedi di nuovo per usare la modalità demo.",
+  errorGeneric: "Impossibile cambiare modalità. Riprova.",
+  resettingTitle: "La demo è in fase di ripristino",
+  resettingBody: "I dati demo stanno tornando allo stato iniziale. Questa pagina si aggiorna da sola.",
+  downTitle: "La modalità demo non è disponibile in questo momento",
+  downBody: "Riprova tra qualche minuto. La modalità normale non è interessata.",
+  backToNormal: "Torna alla modalità normale",
+  backupUnavailable: "Backup e ripristino non sono disponibili in modalità demo.",
+};
+
+const pl: DemoModeUi = {
+  bannerText: "TRYB DEMO — dane fikcyjne. Nic, co tu zrobisz, nie wpływa na prawdziwe dane.",
+  exitDemo: "Wyjdź z trybu demo",
+  leavingDemo: "Wychodzenie z trybu demo...",
+  toggleLabel: "Tryb demo",
+  activating: "Włączanie trybu demo...",
+  startPresentation: "Rozpocznij prezentację",
+  startTraining: "Rozpocznij szkolenie",
+  resetConfirm: "Spowoduje to przywrócenie danych demo dla wszystkich użytkowników w trybie demo. Kontynuować?",
+  resetInProgress: "Resetowanie demo już trwa.",
+  errorNoRole: "Twoje konto nie ma przypisanej roli.",
+  errorSessionTooOld: "Wyloguj się i zaloguj ponownie, aby korzystać z trybu demo.",
+  errorGeneric: "Nie udało się zmienić trybu. Spróbuj ponownie.",
+  resettingTitle: "Demo jest resetowane",
+  resettingBody: "Dane demo wracają do stanu początkowego. Ta strona odświeży się sama.",
+  downTitle: "Tryb demo jest teraz niedostępny",
+  downBody: "Spróbuj ponownie za kilka minut. Tryb normalny działa bez zmian.",
+  backToNormal: "Wróć do trybu normalnego",
+  backupUnavailable: "Kopia zapasowa i przywracanie nie są dostępne w trybie demo.",
+};
+
+const de: DemoModeUi = {
+  bannerText: "DEMO-MODUS — fiktive Daten. Nichts, was Sie hier tun, wirkt sich auf echte Daten aus.",
+  exitDemo: "Demo-Modus verlassen",
+  leavingDemo: "Demo-Modus wird verlassen…",
+  toggleLabel: "Demo-Modus",
+  activating: "Demo-Modus wird aktiviert…",
+  startPresentation: "Präsentation starten",
+  startTraining: "Schulung starten",
+  resetConfirm: "Damit werden die Demodaten für alle Benutzer im Demo-Modus zurückgesetzt. Fortfahren?",
+  resetInProgress: "Die Demo wird bereits zurückgesetzt.",
+  errorNoRole: "Ihrem Konto ist keine Rolle zugewiesen.",
+  errorSessionTooOld: "Melden Sie sich ab und wieder an, um den Demo-Modus zu nutzen.",
+  errorGeneric: "Der Modus konnte nicht gewechselt werden. Bitte erneut versuchen.",
+  resettingTitle: "Die Demo wird zurückgesetzt",
+  resettingBody: "Die Demodaten kehren in den Ausgangszustand zurück. Diese Seite aktualisiert sich selbst.",
+  downTitle: "Der Demo-Modus ist derzeit nicht verfügbar",
+  downBody: "Bitte versuchen Sie es in einigen Minuten erneut. Der normale Modus ist nicht betroffen.",
+  backToNormal: "Zurück zum normalen Modus",
+  backupUnavailable: "Sicherung und Wiederherstellung sind im Demo-Modus nicht verfügbar.",
+};
+
+const ro: DemoModeUi = {
+  bannerText: "MOD DEMO — date fictive. Nimic din ce faci aici nu afectează datele reale.",
+  exitDemo: "Ieși din modul demo",
+  leavingDemo: "Se iese din modul demo...",
+  toggleLabel: "Mod demo",
+  activating: "Se activează modul demo...",
+  startPresentation: "Pornește prezentarea",
+  startTraining: "Pornește instruirea",
+  resetConfirm: "Aceasta resetează datele demo pentru toți utilizatorii aflați în modul demo. Continui?",
+  resetInProgress: "Resetarea demo-ului este deja în curs.",
+  errorNoRole: "Contul tău nu are niciun profil atribuit.",
+  errorSessionTooOld: "Deconectează-te și conectează-te din nou pentru a folosi modul demo.",
+  errorGeneric: "Modul nu a putut fi schimbat. Încearcă din nou.",
+  resettingTitle: "Demo-ul se resetează",
+  resettingBody: "Datele demo revin la starea inițială. Această pagină se actualizează singură.",
+  downTitle: "Modul demo nu este disponibil în acest moment",
+  downBody: "Încearcă din nou peste câteva minute. Modul normal nu este afectat.",
+  backToNormal: "Înapoi la modul normal",
+  backupUnavailable: "Backupul și restaurarea nu sunt disponibile în modul demo.",
+};
+
+const fr: DemoModeUi = {
+  bannerText: "MODE DÉMO — données fictives. Rien de ce que vous faites ici n'affecte les données réelles.",
+  exitDemo: "Quitter le mode démo",
+  leavingDemo: "Sortie du mode démo…",
+  toggleLabel: "Mode démo",
+  activating: "Activation du mode démo…",
+  startPresentation: "Lancer la présentation",
+  startTraining: "Lancer la formation",
+  resetConfirm: "Cela réinitialise les données de démo pour tous les utilisateurs en mode démo. Continuer ?",
+  resetInProgress: "La réinitialisation de la démo est déjà en cours.",
+  errorNoRole: "Aucun profil n'est attribué à votre compte.",
+  errorSessionTooOld: "Déconnectez-vous puis reconnectez-vous pour utiliser le mode démo.",
+  errorGeneric: "Impossible de changer de mode. Veuillez réessayer.",
+  resettingTitle: "La démo est en cours de réinitialisation",
+  resettingBody: "Les données de démo reviennent à leur état initial. Cette page s'actualise toute seule.",
+  downTitle: "Le mode démo n'est pas disponible pour le moment",
+  downBody: "Veuillez réessayer dans quelques minutes. Le mode normal n'est pas affecté.",
+  backToNormal: "Revenir au mode normal",
+  backupUnavailable: "La sauvegarde et la restauration ne sont pas disponibles en mode démo.",
+};
+
+const DICTIONARIES: Record<UiLocale, DemoModeUi> = { en, pt, it, pl, de, ro, fr };
+
+export function getDemoModeUi(locale: string): DemoModeUi {
+  return DICTIONARIES[normalizeUiLocale(locale)];
+}

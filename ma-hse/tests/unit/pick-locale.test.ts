@@ -9,13 +9,8 @@ describe("pickLocale", () => {
     expect(pickLocale({ cookieLocale: "xx", acceptLanguage: "it" })).toBe("it");
   });
 
-  it("defaults to English in demo mode, beating Accept-Language and the pt default", () => {
-    expect(pickLocale({ demoMode: true })).toBe("en");
-    expect(pickLocale({ demoMode: true, acceptLanguage: "pt-PT,pt;q=0.9" })).toBe("en");
-  });
-
-  it("lets an explicit locale cookie win in demo mode", () => {
-    expect(pickLocale({ demoMode: true, cookieLocale: "pt", acceptLanguage: "en" })).toBe("pt");
-    expect(pickLocale({ demoMode: true, cookieLocale: "invalid" })).toBe("en");
+  it("has no demo-only rule: the demo follows the normal locale order", () => {
+    expect(pickLocale({ acceptLanguage: "pt-PT,pt;q=0.9" })).toBe("pt");
+    expect(pickLocale({ cookieLocale: "pt", acceptLanguage: "en" })).toBe("pt");
   });
 });

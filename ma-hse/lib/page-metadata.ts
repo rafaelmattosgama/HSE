@@ -26,3 +26,12 @@ export function plantPageMetadata(moduleKey: keyof UiDictionary["modules"]) {
     return { title: `${ui.modules[moduleKey]} · ${plantLabel}` };
   };
 }
+
+/** Root titles; in the demo instance every tab title starts with "DEMO · " (spec §2). */
+export function rootMetadata(demoMode: boolean): Metadata {
+  const prefix = demoMode ? "DEMO · " : "";
+  return {
+    title: { default: `${prefix}MAx Safety`, template: `${prefix}%s · MAx Safety` },
+    description: "EHS multi-plant management MVP",
+  };
+}

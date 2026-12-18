@@ -8,7 +8,6 @@ const pt = {
   restartTourError: "Não foi possível reiniciar a visita guiada.",
   resetDemo: "Reiniciar demo",
   resettingDemo: "A reiniciar a demo...",
-  resetDemoConfirm: "Reiniciar a demo? Todos os dados de demonstração voltam ao estado inicial.",
   resetDemoError: "Não foi possível reiniciar a demo.",
 };
 
@@ -22,7 +21,6 @@ const en: UserMenuUi = {
   restartTourError: "Could not restart the guided tour.",
   resetDemo: "Reset demo",
   resettingDemo: "Resetting the demo...",
-  resetDemoConfirm: "Reset the demo? All demo data returns to its initial state.",
   resetDemoError: "Could not reset the demo.",
 };
 
@@ -34,7 +32,6 @@ const it: UserMenuUi = {
   restartTourError: "Impossibile riavviare il tour guidato.",
   resetDemo: "Ripristina demo",
   resettingDemo: "Ripristino della demo...",
-  resetDemoConfirm: "Ripristinare la demo? Tutti i dati della demo tornano allo stato iniziale.",
   resetDemoError: "Impossibile ripristinare la demo.",
 };
 
@@ -46,7 +43,6 @@ const pl: UserMenuUi = {
   restartTourError: "Nie udało się ponownie uruchomić przewodnika.",
   resetDemo: "Resetuj demo",
   resettingDemo: "Resetowanie demo...",
-  resetDemoConfirm: "Zresetować demo? Wszystkie dane demonstracyjne wrócą do stanu początkowego.",
   resetDemoError: "Nie udało się zresetować demo.",
 };
 
@@ -58,7 +54,6 @@ const de: UserMenuUi = {
   restartTourError: "Die geführte Tour konnte nicht neu gestartet werden.",
   resetDemo: "Demo zurücksetzen",
   resettingDemo: "Demo wird zurückgesetzt…",
-  resetDemoConfirm: "Demo zurücksetzen? Alle Demodaten kehren in den Ausgangszustand zurück.",
   resetDemoError: "Die Demo konnte nicht zurückgesetzt werden.",
 };
 
@@ -70,7 +65,6 @@ const ro: UserMenuUi = {
   restartTourError: "Turul ghidat nu a putut fi repornit.",
   resetDemo: "Resetează demo-ul",
   resettingDemo: "Se resetează demo-ul...",
-  resetDemoConfirm: "Resetezi demo-ul? Toate datele demo revin la starea inițială.",
   resetDemoError: "Demo-ul nu a putut fi resetat.",
 };
 
@@ -82,7 +76,6 @@ const fr: UserMenuUi = {
   restartTourError: "Impossible de relancer la visite guidée.",
   resetDemo: "Réinitialiser la démo",
   resettingDemo: "Réinitialisation de la démo…",
-  resetDemoConfirm: "Réinitialiser la démo ? Toutes les données de démonstration reviennent à leur état initial.",
   resetDemoError: "Impossible de réinitialiser la démo.",
 };
 

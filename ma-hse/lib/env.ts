@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { assertDemoModeSafe } from "@/lib/demo-mode";
+import { assertDemoInstanceSafe } from "@/lib/demo-mode";
 
 const productionRequiredValues = {
   NEXTAUTH_SECRET: "dev-secret-1234567890",
@@ -111,8 +111,10 @@ const envSchema = z
     SEED_DEFAULT_PASSWORD: z.string().default("ChangeMe123!"),
     N0_ADMIN_EMAIL: z.string().email().optional(),
     N0_PLANT_CODE: z.string().optional(),
-    // Local demo mode (npm run demo); see lib/demo-mode.ts and docs/modo-demo.md.
+    // Demo instance (app-demo / worker-demo / npm run dev:demo); see lib/demo-mode.ts and docs/modo-demo.md.
     DEMO_MODE: z.string().optional().transform((value) => value === "true"),
+    // Where the production proxy forwards demo-mode requests (compose: http://app-demo:3000).
+    DEMO_UPSTREAM_URL: z.string().url().default("http://127.0.0.1:3100"),
   })
   .superRefine((value, ctx) => {
     // A restore deletes attachment objects that are not in the backup: the two buckets must never be the same.
@@ -138,4 +140,4 @@ const envSchema = z
   });
 
 export const env = envSchema.parse(process.env);
-assertDemoModeSafe(env);
+assertDemoInstanceSafe(env);

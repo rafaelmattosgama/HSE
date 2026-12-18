@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
 export const INCIDENT_KNOWLEDGE_MAX_PDF_BYTES = 15 * 1024 * 1024;
+/** All the PDFs of one upload batch together. */
+export const INCIDENT_KNOWLEDGE_MAX_BATCH_BYTES = 50 * 1024 * 1024;
 export const INCIDENT_KNOWLEDGE_MAX_PDF_PAGES = 250;
 export const INCIDENT_KNOWLEDGE_MAX_EXTRACTED_CHARS = 1_000_000;
 export const INCIDENT_KNOWLEDGE_MIN_EXTRACTED_CHARS = 120;

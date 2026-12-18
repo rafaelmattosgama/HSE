@@ -37,10 +37,16 @@ const sameOriginPdfHeaders = securityHeaders.map((header) => {
 });
 
 const nextConfig: NextConfig = {
-  // The local demo (npm run demo) builds into .next-demo so it can run next to `npm run dev:all`.
+  // npm run dev:demo builds into .next-demo so it can run next to npm run dev / dev:all.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   serverExternalPackages: ["pdfkit"],
+  experimental: {
+    // Requests forwarded to the demo instance: the largest upload (50 MB, SMAT and incident-knowledge
+    // batches) and long calls. tests/unit/proxy-body-size.test.ts checks it against the upload limits.
+    proxyClientMaxBodySize: "60mb",
+    proxyTimeout: 120_000,
+  },
   env: {
     NEXT_PUBLIC_LOGIN_BUILD_INFO: JSON.stringify(publicBuildInfo),
   },

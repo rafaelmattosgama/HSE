@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { Worker } from "bullmq";
 import { logger } from "@/lib/logger";
+import { env } from "@/lib/env";
+import { startDemoResetScheduleOrExit } from "@/jobs/demo-reset-schedule";
 import { getQueueConnection, QUEUE_NAMES } from "@/jobs/queues";
 import { handleWeeklyDigest } from "@/jobs/handlers/weekly-digest";
 import { handleMonthlyReport } from "@/jobs/handlers/monthly-report";
@@ -88,20 +90,25 @@ for (const [queueName, handler, concurrency] of workerMap) {
   });
 }
 
-// Backup/restore: one at a time, long-running, never retried automatically.
-const systemBackupWorker = new Worker<SystemBackupJobData, SystemBackupJobResult>(
-  QUEUE_NAMES.SYSTEM_BACKUP,
-  async (job) => {
-    const scoped = logger.child({ jobId: job.id, queueName: QUEUE_NAMES.SYSTEM_BACKUP, kind: job.data.kind });
-    scoped.info("processing backup job");
-    const result = await handleSystemBackup(job);
-    scoped.info("backup job done");
-    return result;
-  },
-  { connection, concurrency: 1, lockDuration: 5 * 60_000, maxStalledCount: 0 },
-);
-systemBackupWorker.on("failed", (job, error) => {
-  logger.error({ queueName: QUEUE_NAMES.SYSTEM_BACKUP, jobId: job?.id, err: error }, "job failed");
-});
+if (env.DEMO_MODE) {
+  // worker-demo: no backups (the backup bucket belongs to production), nightly demo reset instead.
+  void startDemoResetScheduleOrExit(connection);
+} else {
+  // Backup/restore: one at a time, long-running, never retried automatically.
+  const systemBackupWorker = new Worker<SystemBackupJobData, SystemBackupJobResult>(
+    QUEUE_NAMES.SYSTEM_BACKUP,
+    async (job) => {
+      const scoped = logger.child({ jobId: job.id, queueName: QUEUE_NAMES.SYSTEM_BACKUP, kind: job.data.kind });
+      scoped.info("processing backup job");
+      const result = await handleSystemBackup(job);
+      scoped.info("backup job done");
+      return result;
+    },
+    { connection, concurrency: 1, lockDuration: 5 * 60_000, maxStalledCount: 0 },
+  );
+  systemBackupWorker.on("failed", (job, error) => {
+    logger.error({ queueName: QUEUE_NAMES.SYSTEM_BACKUP, jobId: job?.id, err: error }, "job failed");
+  });
+}
 
 logger.info("BullMQ workers started");

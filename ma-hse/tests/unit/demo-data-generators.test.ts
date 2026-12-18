@@ -6,7 +6,7 @@ import { buildDemoHistory } from "../../prisma/demo-data/history";
 import { COMPETENCE_TYPE_EN } from "../../prisma/demo-data/master-data-en";
 import { DEFAULT_INJURY_TYPES } from "@/lib/defaults/injury-types";
 import { DEFAULT_PROFESSIONAL_RISKS } from "@/lib/defaults/professional-risks";
-import { DEMO_ACCOUNTS, DEMO_PLANTS } from "@/lib/demo-mode";
+import { DEMO_PLANTS } from "@/lib/demo-mode";
 
 const now = new Date("2026-11-18T10:00:00Z");
 
@@ -57,7 +57,6 @@ describe("demo data generators", () => {
       ...DEFAULT_INJURY_TYPES,
       ...Object.values(COMPETENCE_TYPE_EN),
       ...DEMO_PLANTS.map((plant) => plant.name),
-      ...DEMO_ACCOUNTS.map((account) => account.name),
     ];
     expect(texts.filter((text) => portuguese.test(text))).toEqual([]);
   });
