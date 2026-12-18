@@ -165,12 +165,13 @@ O script de deploy do servidor (`/usr/local/sbin/deploy-ma-hse`) não muda. Faz 
   - `app` passa a ter `depends_on: { app-demo: { condition: service_started, required: false } }`;
   - `worker` passa a ter o mesmo para `worker-demo`.
   - O `up -d app worker` cria e atualiza os serviços demo. Se estes falharem, a produção arranca na mesma.
-- **`minio-init`:** cria também o bucket `ehs-demo-attachments`, sem acesso anónimo.
-- **`migrate`:** acrescenta no fim `npm run db:demo:provision || echo 'AVISO: ...'`, para que uma falha não bloqueie o deploy (ver secção 5).
+- **`minio-init`:** cria também o bucket `ehs-demo-attachments`, sem acesso anónimo. Os passos dos buckets demo ficam em `( … ) || echo 'AVISO: …'`: o `app` espera que o `minio-init` termine com sucesso, e isso depende só dos buckets da produção.
+- **`migrate`:** acrescenta no fim `timeout 900 npm run db:demo:provision || echo 'AVISO: ...'`, para que uma falha ou um bloqueio não travem o deploy (ver secção 5).
+- **Memória:** `app-demo` e `worker-demo` têm `mem_limit: 1g` (o seed do reinício corre dentro deles), para que um pico não leve o OOM killer do servidor a escolher o `app` ou o `postgres` da produção. Valor provisório, a calibrar com `docker stats` durante um reinício.
 - **A confirmar antes do primeiro deploy:**
   - a versão do Docker Compose no servidor suporta `required: false` (Compose 2.20 ou superior);
   - há memória livre para mais dois processos (estimativa de 500–700 MB).
-  - Se o `required` não for suportado, a alternativa é o administrador acrescentar `app-demo worker-demo` à linha `up -d` do script de deploy.
+  - Se o `required` não for suportado, o Compose recusa o ficheiro inteiro (não conhece a chave), e não só essas entradas. A alternativa tem duas partes: retirar do `docker-compose.prod.yml` as entradas `app-demo` (no `app`) e `worker-demo` (no `worker`) do `depends_on`, as que têm `required: false`; e o administrador acrescentar `app-demo worker-demo` à linha `up -d` do script de deploy.
 
 ## 4. Identidade: conta-sombra
 
@@ -199,6 +200,11 @@ A função `ensureDemoShadowUser(pass)` corre no `app-demo`:
 ### Regras da conta-sombra
 
 - Não tem password e o login é sempre feito na produção. Por isso, **não há forma de entrar diretamente na demo.**
+- Como o `app-demo` partilha o `NEXTAUTH_SECRET` com a produção, uma sessão emitida pela demo seria aceite pela produção. Por isso, em defesa em profundidade:
+  - o callback `signIn` do next-auth recusa sempre com `DEMO_MODE` (credenciais e email);
+  - o `proxy.ts` da produção compara as rotas fixas com o caminho descodificado (`/api/auth/%63allback/…` fica na produção);
+  - o `proxy.ts` do `app-demo` responde 404 a `/api/auth/signin/*` e `/api/auth/callback/*`;
+  - a sincronização da conta-sombra repõe sempre `passwordHash: null` e `forcePasswordChange: false`, mesmo que alguém lhe tenha definido uma password na demo.
 - As contas de fundo do seed (`demo.*@maxsafety.demo`) mantêm-se como responsáveis e aprovadores, sem password.
 - **Guiões:**
   - deixam de ser escolhidos pelo email (`getDemoScriptForEmail`) e passam a ser escolhidos pelo perfil;
@@ -295,7 +301,7 @@ Corre no `app-demo` (botão, `POST /api/demo/reset`) e no `worker-demo` (job age
 | Cookie alterado, de outro utilizador ou de um login antigo | É apagado; o pedido segue em modo normal. |
 | Perfil mudado na produção durante o modo demo | É aplicado na próxima ativação. Não há atualização a meio, porque o cookie guarda os perfis do momento da ativação. |
 | Utilizador desativado na produção | Igual ao modo normal de hoje: a desativação só é verificada no login, por isso o acesso termina quando a sessão terminar. |
-| Reposição de backup na produção | A manutenção bloqueia tudo, incluindo a demo. As sessões antigas caem e o cookie deixa de ser válido. |
+| Reposição de backup na produção | A manutenção bloqueia `/app/*` e `/api/plants/*` para toda a gente, incluindo quem está em modo demo. Os outros pedidos de quem está em modo demo continuam a chegar ao `app-demo`, que tem base, Redis e buckets próprios, que a reposição não toca. No fim, as sessões antigas caem e o cookie deixa de ser válido. |
 | Deploy com migração que falha na demo | A base demo é recriada. Se mesmo assim falhar: aviso no log; a produção arranca; a demo fica "indisponível". |
 | Pedido grande (upload) em modo demo | O limite de corpo do proxy (`proxyClientMaxBodySize` ou equivalente no Next 16) é configurado com pelo menos o tamanho máximo de anexo aceite. |
 

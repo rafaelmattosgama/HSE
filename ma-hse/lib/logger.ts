@@ -13,7 +13,7 @@ export const logger = pino({
             ignore: "pid,hostname",
           },
         },
-  base: undefined,
+  base: env.DEMO_MODE ? { demo: true } : undefined,
   timestamp: pino.stdTimeFunctions.isoTime,
 });
 

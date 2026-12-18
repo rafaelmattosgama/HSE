@@ -1,54 +1,62 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ reset: vi.fn(), session: vi.fn(), demo: { value: false } }));
-vi.mock("@/lib/demo-reset", () => ({ resetDemoData: mocks.reset }));
+const mocks = vi.hoisted(() => ({
+  begin: vi.fn(), complete: vi.fn(async () => ({ durationMs: 1 })), session: vi.fn(), after: vi.fn(), demo: { value: true },
+}));
+vi.mock("@/lib/demo-reset", () => ({
+  beginDemoReset: mocks.begin,
+  completeDemoReset: mocks.complete,
+  DemoResetInProgressError: class DemoResetInProgressError extends Error {},
+}));
 vi.mock("@/lib/demo-mode", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/demo-mode")>()),
   isDemoMode: () => mocks.demo.value,
 }));
-vi.mock("next-auth", () => ({ getServerSession: mocks.session }));
-vi.mock("@/lib/auth/options", () => ({ authOptions: {} }));
+vi.mock("@/lib/auth/session", () => ({ getServerAuthSession: mocks.session }));
+vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), after: mocks.after }));
 
+import { DemoResetInProgressError } from "@/lib/demo-reset";
 import { POST } from "@/app/api/demo/reset/route";
 
-describe("POST /api/demo/reset", () => {
-  beforeEach(() => {
-    mocks.reset.mockReset();
-    mocks.session.mockReset();
-  });
+beforeEach(() => {
+  mocks.demo.value = true;
+  mocks.begin.mockReset().mockResolvedValue(undefined);
+  mocks.session.mockReset().mockResolvedValue({ user: { id: "u1" } });
+  mocks.after.mockReset();
+});
 
-  it("does not exist outside demo mode", async () => {
+describe("POST /api/demo/reset", () => {
+  it("does not exist outside the demo instance", async () => {
     mocks.demo.value = false;
     expect((await POST()).status).toBe(404);
-    expect(mocks.reset).not.toHaveBeenCalled();
   });
 
-  it("requires a demo account session", async () => {
-    mocks.demo.value = true;
-    mocks.session.mockResolvedValue({ user: { email: "someone@else.pt" } });
-    expect((await POST()).status).toBe(403);
+  it("requires a session", async () => {
     mocks.session.mockResolvedValue(null);
     expect((await POST()).status).toBe(401);
-    expect(mocks.reset).not.toHaveBeenCalled();
   });
 
-  it("resets for a demo account", async () => {
-    mocks.demo.value = true;
-    mocks.session.mockResolvedValue({ user: { email: "demo.admin@maxsafety.demo" } });
-    mocks.reset.mockResolvedValue({ durationMs: 1200 });
+  it("lets any demo user start a reset, which finishes in the background", async () => {
     const response = await POST();
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, data: { durationMs: 1200 } });
+    expect(response.status).toBe(202);
+    expect(await response.json()).toEqual({ ok: true, data: { redirectTo: "/app/demo-lis/dashboards" } });
+    expect(mocks.begin).toHaveBeenCalledWith("u1");
+    expect(mocks.after).toHaveBeenCalledTimes(1);
+    await mocks.after.mock.calls[0][0]();
+    expect(mocks.complete).toHaveBeenCalledWith("u1");
   });
 
-  it("reports a failed reset without leaking details", async () => {
-    mocks.demo.value = true;
-    mocks.session.mockResolvedValue({ user: { email: "demo.admin@maxsafety.demo" } });
-    mocks.reset.mockRejectedValue(new Error("connection refused at 127.0.0.1:5434"));
+  it("answers 409 while another reset runs", async () => {
+    mocks.begin.mockRejectedValue(new DemoResetInProgressError("busy"));
+    const response = await POST();
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ errorCode: "DEMO_RESET_IN_PROGRESS" });
+  });
+
+  it("reports a failed start without leaking details", async () => {
+    mocks.begin.mockRejectedValue(new Error("connection refused at 10.0.0.5:6379"));
     const response = await POST();
     expect(response.status).toBe(500);
-    const body = await response.json();
-    expect(body.errorCode).toBe("DEMO_RESET_FAILED");
-    expect(JSON.stringify(body)).not.toContain("5434");
+    expect(JSON.stringify(await response.json())).not.toContain("10.0.0.5");
   });
 });

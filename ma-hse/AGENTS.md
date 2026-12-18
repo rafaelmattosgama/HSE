@@ -80,7 +80,7 @@ npm run test:unit   # Vitest unit tests
 npm run test:e2e    # Playwright e2e
 npm test            # Both unit + e2e
 npx prisma studio   # DB browser
-npm run demo        # Local demo (fictitious data, port 3100, own containers) — see docs/modo-demo.md
+npm run dev:demo    # Demo instance for development (port 3100, ehs_demo) — see docs/modo-demo.md
 ```
 
 ## Important Gotchas
@@ -90,9 +90,9 @@ npm run demo        # Local demo (fictitious data, port 3100, own containers) �
 - Communication types: UNSAFE_ACT, UNSAFE_CONDITION, NEAR_MISS, FIRST_AID, ACCIDENT
 - Action sourceTypes: COMMUNICATION, SEWO, MANUAL, SMAT
 - SEWO statuses: DRAFT, IN_APPROVAL, APPROVED, REJECTED, CLOSED
-- Locale via cookie `ehs_locale`, resolved: cookie > Accept-Language > "pt" (with `DEMO_MODE`: cookie > "en"; see `lib/i18n/pick-locale.ts`)
+- Locale via cookie `ehs_locale`, resolved: cookie > Accept-Language > "pt"
 - `lib/i18n/request.ts` is the next-intl request config (NOT `lib/i18n/routing.ts`)
-- `DEMO_MODE=true` (only via `.env.demo`) suppresses all email sending, shows the demo banner/accounts and enables `/api/demo/reset`; `assertDemoModeSafe` refuses to start unless the DB is the local `ehs_demo`. Demo accounts follow the scripts in `components/onboarding/demo-scripts/` instead of the role tour.
+- Demo mode (docs/modo-demo.md): `DEMO_MODE=true` marks the demo instance (`app-demo`/`worker-demo`, started by `scripts/demo-instance.mjs`, or `npm run dev:demo`). `assertDemoInstanceSafe` refuses to start unless it uses `ehs_demo`, a Redis db other than 0, the demo buckets, no email/AI keys and the mock assistant. Production `proxy.ts` forwards requests carrying a valid `maxsafety_demo` cookie (signed, bound to the session's `authTime`) to `DEMO_UPSTREAM_URL`; the demo instance keeps a shadow account per user (same id as the real account, `lib/demo-shadow-user.ts`). Backup/restore is disabled in demo; emails are suppressed.
 - Env vars Zod-validated in `lib/env.ts` — production rejects default dev values unless `ALLOW_DEV_DEFAULT_ENV=true`
 - Agent writes (`create_action`, `update_action`, `create_communication`, priority changes, closing) always create an `AgentPendingConfirmation`; nothing is written until the user confirms. Action suggestions (`ActionSuggestion`) are only proposals: an action is created only when a person accepts one (`/api/plants/{plantCode}/action-suggestions/{id}/decision`).
 - Backup/restore (`lib/backup/`, N0 page `/app/settings/backup`): runs in the worker (`system-backup` queue). A restore swaps the database (`<db>` → `<db>_prev`, `<db>_restore` → `<db>`), keeps maintenance state in Redis (`maxsafety:maintenance`), invalidates every session (`auth.sessionsValidAfter`) and, outside production, disables email (`email.outboundDisabled`). Tests get inert mocks of `@/lib/backup/maintenance` and `@/lib/backup/platform-flags` from `tests/unit/setup.ts`.

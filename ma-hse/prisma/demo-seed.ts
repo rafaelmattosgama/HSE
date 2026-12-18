@@ -1,6 +1,7 @@
-// Demo data for the local demo (npm run demo / npm run demo:seed). Only runs with
-// DEMO_MODE=true against the local ehs_demo database. Everything here is fictitious.
+// Demo data (spec docs/superpowers/specs/2026-12-17-modo-demo-producao-design.md §5). Only writes
+// to the ehs_demo database, from a demo process. Everything here is fictitious.
 // Idempotent: ids are derived from stable keys, so a re-run updates in place.
+import { randomUUID } from "node:crypto";
 import { hash } from "bcryptjs";
 import { addDays, differenceInCalendarDays } from "date-fns";
 import {
@@ -14,7 +15,7 @@ import {
   type Plant,
   type Prisma,
 } from "@prisma/client";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_PLANTS, assertDemoModeSafe, isDemoMode } from "../lib/demo-mode";
+import { DEMO_PLANTS, isDemoMode } from "../lib/demo-mode";
 import {
   gerarCodigoAbreviado,
   gerarCodigoCompleto,
@@ -42,6 +43,7 @@ import { DEMO_WORKERS } from "./demo-data/people";
 import { buildDemoHistory, type DemoAction, type DemoCommunication } from "./demo-data/history";
 import { createRandom, type DemoRandom } from "./demo-data/random";
 import { seedDemoModules } from "./demo-data/modules";
+import { assertDemoSeedTarget } from "./demo-data/seed-target";
 import { applyDemoEnglishMasterData } from "./demo-data/master-data-en";
 
 type PlantCode = (typeof DEMO_PLANTS)[number]["code"];
@@ -60,16 +62,9 @@ async function upsertDemoUser(input: { email: string; name: string; passwordHash
 }
 
 async function seedDemoUsers(plants: Plant[]) {
-  const passwordHash = await hash(DEMO_PASSWORD, 12);
-  const plantByCode = new Map(plants.map((plant) => [plant.code, plant]));
-  const n3ByPlant = new Map<string, string>();
-
-  for (const account of DEMO_ACCOUNTS) {
-    const user = await upsertDemoUser({ email: account.email, name: account.name, passwordHash });
-    const plantId = account.plantCode ? plantByCode.get(account.plantCode)?.id ?? null : null;
-    await syncUserRoles(user.id, [{ plantId, roleId: await roleId(RoleCode[account.role]) }]);
-    if (account.role === "N3_SAFETY" && account.plantCode) n3ByPlant.set(account.plantCode, user.id);
-  }
+  // Background actors only: people use the demo with their own account (shadow accounts, spec §4).
+  // Nobody signs in as these, so their password is random and never shown.
+  const passwordHash = await hash(randomUUID(), 12);
 
   // Background actors (owners, validators, approvers) that make the history credible.
   const actorRoles = [
@@ -83,11 +78,6 @@ async function seedDemoUsers(plants: Plant[]) {
   for (const plant of plants) {
     const actors: Partial<PlantActors> = {};
     for (const actor of actorRoles) {
-      const existingN3 = actor.key === "n3" ? n3ByPlant.get(plant.code) : undefined;
-      if (existingN3) {
-        actors.n3 = existingN3;
-        continue;
-      }
       const user = await upsertDemoUser({
         email: `${actor.key}.${plant.code}@maxsafety.demo`,
         name: `${actor.label} ${plant.name}`,
@@ -358,12 +348,8 @@ async function seedPlantHistory(input: { plant: Plant; catalogId: string; actors
 }
 
 export async function seedDemo(now = new Date()) {
-  if (!isDemoMode()) throw new Error("demo-seed only runs with DEMO_MODE=true (use npm run demo:seed).");
-  assertDemoModeSafe({
-    DEMO_MODE: true,
-    APP_ENV: process.env.APP_ENV ?? "development",
-    DATABASE_URL: process.env.DATABASE_URL ?? "",
-  });
+  const [current] = await prisma.$queryRaw<Array<{ name: string }>>`select current_database() as name`;
+  assertDemoSeedTarget({ demoMode: isDemoMode(), databaseUrl: process.env.DATABASE_URL, currentDatabase: current?.name });
 
   for (const code of Object.values(RoleCode)) {
     await prisma.role.upsert({ where: { code }, update: {}, create: { code } });
@@ -404,8 +390,14 @@ export async function seedDemo(now = new Date()) {
   }
 }
 
+export async function demoDataExists() {
+  return (await prisma.plant.count({ where: { code: { in: DEMO_PLANTS.map((plant) => plant.code) } } })) > 0;
+}
+
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("prisma/demo-seed.ts")) {
-  seedDemo()
+  (process.argv.includes("--if-empty")
+    ? demoDataExists().then((exists) => (exists ? console.log("[demo] Os dados demo já existem.") : seedDemo()))
+    : seedDemo())
     // Explicit exit: the app services used by the modules seed keep their own
     // prisma/redis connections open.
     .then(async () => {

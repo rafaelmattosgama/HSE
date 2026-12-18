@@ -12,7 +12,9 @@ import {
   recordFailedCredentialsLogin,
   resetCredentialsLoginLimit,
 } from "@/lib/auth/hardening";
+import { isCutByRestore } from "@/lib/auth/session-cut";
 import { getSessionsValidAfter } from "@/lib/backup/platform-flags";
+import { syncDemoShadowFromRequest } from "@/lib/demo-shadow-user";
 import { env } from "@/lib/env";
 import { sendVerificationEmailViaGateway } from "@/lib/auth/verification-email";
 import { logger } from "@/lib/logger";
@@ -113,6 +115,11 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    // The demo instance never signs anyone in (credentials or email): it shares NEXTAUTH_SECRET with
+    // production, so a session issued there would be accepted by production (spec §4).
+    async signIn() {
+      return !env.DEMO_MODE;
+    },
     async jwt({ token, user }) {
       if (user?.id) {
         token.sub = user.id;
@@ -122,16 +129,11 @@ export const authOptions: NextAuthOptions = {
         token.mustChangePassword = user.mustChangePassword;
       }
 
-      // After a restore every session issued before the cut-off is dropped.
-      // authTime is set once at sign-in; iat is refreshed on every re-encode, so it cannot be trusted alone.
+      // After a restore every session issued before the cut-off is dropped (same rule in proxy.ts).
       if (user) {
         token.authTime = Math.floor(Date.now() / 1000);
-      } else {
-        const issuedAt = token.authTime ?? token.iat;
-        const validAfter = typeof issuedAt === "number" ? await getSessionsValidAfter() : null;
-        if (validAfter !== null && typeof issuedAt === "number" && issuedAt * 1000 < validAfter) {
-          return {};
-        }
+      } else if (await isCutByRestore(token, getSessionsValidAfter)) {
+        return {};
       }
 
       return token;
@@ -145,6 +147,8 @@ export const authOptions: NextAuthOptions = {
 
         if (session.user) {
           session.user.id = userId;
+          // Demo instance: (re)create the shadow account of whoever is in demo mode (spec §4).
+          if (env.DEMO_MODE) await syncDemoShadowFromRequest(token);
           const [dbUser, roles] = await prisma.$transaction([
             prisma.user.findUnique({
               where: { id: userId },

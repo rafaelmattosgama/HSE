@@ -61,6 +61,10 @@ services:
       mc anonymous set none local/ehs-attachments &&
       (mc mb -p local/ehs-backups || true) &&
       mc anonymous set none local/ehs-backups &&
+      (mc mb -p local/ehs-demo-attachments || true) &&
+      mc anonymous set none local/ehs-demo-attachments &&
+      (mc mb -p local/ehs-demo-backups || true) &&
+      mc anonymous set none local/ehs-demo-backups &&
       exit 0
       "
 

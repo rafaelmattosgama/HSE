@@ -8,7 +8,7 @@ const uiLanguageMock = vi.hoisted(() => ({
 
 vi.mock("@/lib/server-ui-language", () => uiLanguageMock);
 
-import { pageMetadata, plantPageMetadata } from "@/lib/page-metadata";
+import { pageMetadata, plantPageMetadata, rootMetadata } from "@/lib/page-metadata";
 import { getUiDictionary } from "@/lib/ui-language";
 
 const root = path.resolve(__dirname, "../..");
@@ -40,17 +40,20 @@ describe("page titles", () => {
   });
 
   it("appends the product name through the root layout template", () => {
-    expect(read("app/layout.tsx")).toMatch(/title:\s*\{\s*default:\s*"MAx Safety",\s*template:\s*"%s · MAx Safety"\s*\}/);
+    expect(rootMetadata(false).title).toEqual({ default: "MAx Safety", template: "%s · MAx Safety" });
+    expect(read("app/layout.tsx")).toMatch(/rootMetadata\(env\.DEMO_MODE\)/);
     expect(read("app/maintenance/page.tsx")).toMatch(/title:\s*\{\s*absolute:/);
   });
 
-  it("gives every secure page its own title, except the fire equipment pages (SCIE: report only)", () => {
+  it("gives every secure page its own title, except the fire equipment pages (SCIE: report only) and the /app redirect", () => {
     const pages = pagesUnder("app/(secure)");
     expect(pages.length).toBeGreaterThan(20);
     const untitled = pages.filter((page) => !/export (const generateMetadata|const metadata|async function generateMetadata)/.test(read(page)));
     expect(untitled.map((page) => page.replaceAll("\\", "/")).sort()).toEqual([
       "app/(secure)/app/[plant]/fire-equipment/[equipmentId]/page.tsx",
       "app/(secure)/app/[plant]/fire-equipment/page.tsx",
+      // Only redirects to the user's home: it never renders.
+      "app/(secure)/app/page.tsx",
     ]);
   });
 });

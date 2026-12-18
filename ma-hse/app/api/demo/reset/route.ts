@@ -1,36 +1,29 @@
-import { getServerSession } from "next-auth";
-import { NextResponse } from "next/server";
-import { authOptions } from "@/lib/auth/options";
-import { getDemoScriptForEmail, isDemoMode } from "@/lib/demo-mode";
-import { resetDemoData } from "@/lib/demo-reset";
+import { after } from "next/server";
+import { fail, ok } from "@/lib/api";
+import { getServerAuthSession } from "@/lib/auth/session";
+import { DEMO_HOME_PATH, isDemoMode } from "@/lib/demo-mode";
+import { beginDemoReset, completeDemoReset, DemoResetInProgressError } from "@/lib/demo-reset";
 import { logger } from "@/lib/logger";
 
-// Local demo only: wipes the ehs_demo database and reloads the demo data.
+// Demo instance only: any user in demo mode may reset the shared demo (spec §2).
+// Answers at once; the reset (~45 s) finishes in the background while pages show the waiting page.
 export async function POST() {
-  if (!isDemoMode()) return NextResponse.json({ ok: false, errorCode: "NOT_FOUND", message: "Not found" }, { status: 404 });
+  if (!isDemoMode()) return fail("NOT_FOUND", "Not found", 404);
 
-  const session = await getServerSession(authOptions);
-  if (!session?.user) {
-    return NextResponse.json({ ok: false, errorCode: "UNAUTHORIZED", message: "Login required" }, { status: 401 });
-  }
-  if (!getDemoScriptForEmail(session.user.email)) {
-    return NextResponse.json(
-      { ok: false, errorCode: "FORBIDDEN", message: "Only demo accounts can reset the demo" },
-      { status: 403 },
-    );
-  }
+  const session = await getServerAuthSession();
+  if (!session?.user?.id) return fail("UNAUTHORIZED", "Login required", 401);
+  const requestedBy = session.user.id;
 
   try {
-    return NextResponse.json({ ok: true, data: await resetDemoData() });
+    await beginDemoReset(requestedBy);
   } catch (error) {
-    logger.error({ error }, "demo_reset_failed");
-    return NextResponse.json(
-      {
-        ok: false,
-        errorCode: "DEMO_RESET_FAILED",
-        message: "Could not reset the demo. Run npm run demo:reset in the terminal.",
-      },
-      { status: 500 },
-    );
+    if (error instanceof DemoResetInProgressError) {
+      return fail("DEMO_RESET_IN_PROGRESS", "A demo reset is already running.", 409);
+    }
+    logger.error({ err: error }, "demo_reset_start_failed");
+    return fail("DEMO_RESET_FAILED", "Could not reset the demo.", 500);
   }
+
+  after(() => completeDemoReset(requestedBy).then(() => undefined, () => undefined));
+  return ok({ redirectTo: DEMO_HOME_PATH }, { status: 202 });
 }

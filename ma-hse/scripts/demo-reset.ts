@@ -1,8 +1,8 @@
-// npm run demo:reset: wipes the local demo and reloads the demo data.
-import { resetDemoData } from "../lib/demo-reset";
+// npm run dev:demo -- reset: resets the development demo (ehs_demo of the development Postgres).
+import { runDemoReset } from "../lib/demo-reset";
 
 try {
-  const { durationMs } = await resetDemoData();
+  const { durationMs } = await runDemoReset("cli");
   console.log(`[demo] Demo reiniciada em ${Math.round(durationMs / 1000)} s.`);
   process.exit(0);
 } catch (error) {

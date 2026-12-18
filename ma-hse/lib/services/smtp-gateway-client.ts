@@ -189,7 +189,7 @@ function sleep(ms: number) {
 }
 
 export async function sendViaSmtpGateway(input: SmtpGatewaySendInput): Promise<{ messageId: string }> {
-  // Local demo: no email ever leaves the laptop, but flows behave as if sent.
+  // Demo instance (app-demo / worker-demo, npm run dev:demo): no email ever leaves, but flows behave as if sent.
   if (env.DEMO_MODE) {
     const recipients = Array.isArray(input.to) ? input.to : [input.to];
     logger.info(

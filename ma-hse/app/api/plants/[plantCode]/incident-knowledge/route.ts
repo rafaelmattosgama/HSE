@@ -18,12 +18,15 @@ import { requirePlantAccess } from "@/lib/rbac/guards";
 import { requireIncidentKnowledgeReadAccess } from "@/lib/rbac/incident-knowledge";
 import { incidentKnowledgeExtractionQueue } from "@/jobs/queues";
 import { StorageService } from "@/lib/services/storage-service";
-import { getIncidentPdfSha256, validateIncidentPdfBuffer } from "@/lib/services/incident-knowledge-pdf-service";
+import {
+  getIncidentPdfSha256,
+  INCIDENT_KNOWLEDGE_MAX_BATCH_BYTES as MAX_BATCH_BYTES,
+  validateIncidentPdfBuffer,
+} from "@/lib/services/incident-knowledge-pdf-service";
 import { refreshIncidentKnowledgeImportBatch } from "@/lib/services/incident-knowledge-import-batch-service";
 import { sanitizeIncidentKnowledgeText } from "@/lib/services/incident-knowledge-privacy";
 
 const MAX_BATCH_FILES = 5;
-const MAX_BATCH_BYTES = 50 * 1024 * 1024;
 
 function safeFileName(fileName: string) {
   const normalized = fileName

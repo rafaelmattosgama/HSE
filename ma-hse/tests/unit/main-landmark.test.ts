@@ -34,7 +34,8 @@ describe("main landmark and skip link", () => {
   });
 
   it("gives every secure page outside the plant layout exactly one main landmark with the skip target", () => {
-    const pages = pagesUnder("app/(secure)/app");
+    // app/(secure)/app/page.tsx only redirects to the user's home: it never renders.
+    const pages = pagesUnder("app/(secure)/app").filter((page) => page.replaceAll("\\", "/") !== "app/(secure)/app/page.tsx");
     expect(pages.length).toBeGreaterThan(5);
     for (const page of pages) {
       const source = read(page);

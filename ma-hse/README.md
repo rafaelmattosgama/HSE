@@ -256,14 +256,13 @@ Observacao importante:
 
 ## Modo demo
 
-Instalação local isolada, com dados fictícios, para apresentações e formação (guiões em PT/EN):
+Qualquer utilizador pode ligar o modo demo no menu do utilizador (interruptor "Modo demo"): trabalha sobre dados fictícios, com a sua própria conta, sem tocar nos dados reais. Detalhes em [docs/modo-demo.md](docs/modo-demo.md).
+
+Em desenvolvimento, com os contentores de desenvolvimento a correr, a instância demo arranca ao lado de `npm run dev`:
 
 ```bash
-npm run demo          # arranca contentores próprios e a app em http://localhost:3100
-npm run demo:reset    # volta aos dados iniciais
+npm run dev:demo      # instância demo em http://localhost:3100
 ```
-
-Contas demo com password `Demo2026!`. Guia completo em [docs/modo-demo.md](docs/modo-demo.md).
 
 ## Testes
 

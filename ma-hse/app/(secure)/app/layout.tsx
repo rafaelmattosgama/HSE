@@ -10,16 +10,16 @@ import { ProfileAlertsButton } from "@/components/layout/profile-alerts-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UiLanguageRuntime } from "@/components/layout/ui-language-runtime";
 import { UserMenu } from "@/components/layout/user-menu";
-import { DemoBanner } from "@/components/layout/demo-banner";
 import { DashboardWidth } from "@/components/layout/dashboard-width";
 import { SkipLink } from "@/components/layout/skip-link";
 import { ONBOARDING_PERMISSIONS } from "@/components/onboarding/onboarding-config";
 import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { canUseAgent } from "@/lib/agent/permissions";
+import { resolveAppHome } from "@/lib/app-home";
 import { getRequestSession } from "@/lib/auth/session";
-import { getDemoScriptForEmail } from "@/lib/demo-mode";
+import { DEMO_SCRIPT_COOKIE, getDemoTrainingScript, resolveDemoScript } from "@/lib/demo-mode";
 import { env } from "@/lib/env";
-import { ALL_PLANTS_SCOPE, LAST_PLANT_COOKIE } from "@/lib/plant-scope";
+import { LAST_PLANT_COOKIE } from "@/lib/plant-scope";
 import { prisma } from "@/lib/prisma";
 import { ProfileAlertService } from "@/lib/services/profile-alert-service";
 import { getServerUiLocale } from "@/lib/server-ui-language";
@@ -42,14 +42,10 @@ export default async function SecureAppLayout({
     redirect("/change-password");
   }
 
-  const availablePlantCodes = session.user.plantRoles.map((entry) => entry.plantCode).filter((code): code is string => Boolean(code));
-  const lastPlant = cookieStore.get(LAST_PLANT_COOKIE)?.value;
-  const primaryPlantCode =
-    lastPlant && availablePlantCodes.includes(lastPlant)
-      ? lastPlant
-      : session.user.plantRoles.find((entry) => entry.plantCode)?.plantCode;
-  const hasN0Role = session.user.plantRoles.some((entry) => entry.role === RoleCode.N0_ADMIN);
-  const hasN1Role = session.user.plantRoles.some((entry) => entry.role === RoleCode.N1_CORPORATE);
+  const { primaryPlantCode, hasN0Role, hasN1Role, homeHref } = resolveAppHome(
+    session.user.plantRoles,
+    cookieStore.get(LAST_PLANT_COOKIE)?.value,
+  );
   const fallbackGlobalPlant = !primaryPlantCode && (hasN0Role || hasN1Role)
     ? await prisma.plant.findFirst({
         where: { isActive: true },
@@ -64,13 +60,6 @@ export default async function SecureAppLayout({
       ? RoleCode.N1_CORPORATE
       : session.user.plantRoles.find((entry) => entry.plantCode === onboardingPlantCode)?.role
         ?? session.user.plantRoles[0]?.role;
-  const homeHref = lastPlant === ALL_PLANTS_SCOPE && availablePlantCodes.length > 1
-    ? "/app/all/communications"
-    : primaryPlantCode
-    ? `/app/${primaryPlantCode}/dashboards`
-    : session.user.plantRoles.some((entry) => entry.role === "N0_ADMIN")
-      ? "/app/settings"
-      : "/app/corporate";
   const uiLocale = await getServerUiLocale({ userLanguage: session.user.language });
   const ui = getUiDictionary(uiLocale);
   const theme = parseTheme(cookieStore.get(THEME_STORAGE_KEY)?.value);
@@ -78,6 +67,9 @@ export default async function SecureAppLayout({
   const hasProfileAlerts = ProfileAlertService.canUseAlerts(session.user);
   const profileAlertScopeLabel = ProfileAlertService.getScopeLabel(session.user);
   const unreadProfileAlertCount = hasProfileAlerts ? await ProfileAlertService.countUnreadForUser(session.user) : 0;
+  const sessionRoles = session.user.plantRoles.map((entry) => entry.role);
+  const demoTrainingScript = env.DEMO_MODE ? getDemoTrainingScript(sessionRoles) : null;
+  const demoScript = env.DEMO_MODE ? resolveDemoScript(cookieStore.get(DEMO_SCRIPT_COOKIE)?.value, sessionRoles) : null;
   const onboardingPermissions = [
     ...(onboardingPlantCode ? [ONBOARDING_PERMISSIONS.PLANT_CONTEXT] : []),
     ...(hasProfileAlerts ? [ONBOARDING_PERMISSIONS.PROFILE_ALERTS] : []),
@@ -87,7 +79,6 @@ export default async function SecureAppLayout({
   const appShell = (
     <div className="app-shell">
       <SkipLink label={ui.shell.skipToContent} />
-      <DemoBanner />
       <UiLanguageRuntime locale={uiLocale} />
       <header className="app-topbar" data-onboarding="topbar">
         <DashboardWidth className="mx-auto flex w-full flex-wrap items-center justify-between gap-3 px-6 py-4">
@@ -114,7 +105,12 @@ export default async function SecureAppLayout({
                 locale={uiLocale}
               />
             ) : null}
-            <UserMenu userName={session.user.name ?? "User"} locale={uiLocale} />
+            <UserMenu
+              userName={session.user.name ?? "User"}
+              locale={uiLocale}
+              demoMode={env.DEMO_MODE}
+              demoTrainingScript={demoTrainingScript}
+            />
           </div>
         </DashboardWidth>
       </header>
@@ -134,7 +130,7 @@ export default async function SecureAppLayout({
         plantCode: onboardingPlantCode,
         permissions: onboardingPermissions,
         locale: uiLocale,
-        demoScript: env.DEMO_MODE ? getDemoScriptForEmail(session.user.email) : null,
+        demoScript,
       }}
     >
       {appShell}

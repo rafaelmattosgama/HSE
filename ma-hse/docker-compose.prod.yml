@@ -56,13 +56,20 @@ services:
     depends_on:
       minio:
         condition: service_healthy
+    # app waits for this to complete successfully: only the production bucket steps decide the exit
+    # code; a failure on the demo buckets only logs a warning.
     entrypoint: >
       /bin/sh -c "
       mc alias set -- local http://minio:9000 \"$${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env.production}\" \"$${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env.production}\" &&
       (mc mb -p local/\"$${S3_BUCKET:-ehs-attachments}\" || true) &&
       mc anonymous set none local/\"$${S3_BUCKET:-ehs-attachments}\" &&
       (mc mb -p local/\"$${S3_BACKUP_BUCKET:-ehs-backups}\" || true) &&
-      mc anonymous set none local/\"$${S3_BACKUP_BUCKET:-ehs-backups}\"
+      mc anonymous set none local/\"$${S3_BACKUP_BUCKET:-ehs-backups}\" &&
+      ( (mc mb -p local/ehs-demo-attachments || true) &&
+      mc anonymous set none local/ehs-demo-attachments &&
+      (mc mb -p local/ehs-demo-backups || true) &&
+      mc anonymous set none local/ehs-demo-backups ||
+      echo 'AVISO: os buckets demo nao ficaram prontos; ver o erro acima. A producao continua.' )
       "
 
   app:
@@ -81,6 +88,7 @@ services:
       S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env.production}
       SMTP_HOST: posta2.it.ma.gruppocln.com
       SMTP_PORT: "587"
+      DEMO_UPSTREAM_URL: http://app-demo:3000
     ports:
       - "${APP_PORT:-3004}:3000"
     depends_on:
@@ -90,6 +98,10 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+      # Started with the app on every deploy (up -d app worker); if it fails, production still starts.
+      app-demo:
+        condition: service_started
+        required: false
     command: ["npm", "run", "start", "--", "-p", "3000", "-H", "0.0.0.0"]
     healthcheck:
       test:
@@ -124,7 +136,66 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+      worker-demo:
+        condition: service_started
+        required: false
     command: ["npm", "run", "worker"]
+
+  # Demo mode (docs/modo-demo.md): same image as production, started with the demo environment
+  # (ehs_demo, Redis db 1, demo buckets, no email or AI keys) by scripts/demo-instance.mjs.
+  # DEMO_MODE here is a second layer: started without the wrapper, the process refuses to start.
+  app-demo:
+    image: ma-hse-app
+    pull_policy: never
+    restart: unless-stopped
+    # The reset button runs the seed inside this container. Provisional value: calibrate it in
+    # Task 12 from docker stats during a reset. The limit keeps a seed spike from pushing the host
+    # OOM killer onto production app or postgres.
+    mem_limit: 1g
+    env_file:
+      - ${APP_ENV_FILE:-.env.production}
+    environment:
+      DEMO_MODE: "true"
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env.production}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env.production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    command: ["node", "scripts/demo-instance.mjs", "start"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health/live').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  worker-demo:
+    image: ma-hse-worker
+    pull_policy: never
+    restart: unless-stopped
+    # The nightly reset runs the seed here. Provisional value, like app-demo: calibrate in Task 12.
+    mem_limit: 1g
+    env_file:
+      - ${APP_ENV_FILE:-.env.production}
+    environment:
+      DEMO_MODE: "true"
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env.production}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env.production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    command: ["node", "scripts/demo-instance.mjs", "worker"]
 
   migrate:
     image: ma-hse-app
@@ -141,7 +212,8 @@ services:
       postgres:
         condition: service_healthy
     # The English default catalogs step is idempotent and must not block a deploy: on failure it only logs a warning.
-    command: ["sh", "-lc", "npm run db:repair:pgvector-migration && npm run db:migrate:deploy && npm run db:repair:encoding -- --apply && (npm run db:catalogs:english -- --apply || echo 'AVISO: catalogos base em ingles falharam; ver o erro acima.')"]
+    # The demo database step neither: a failure or a hang (timeout after 15 min) only logs a warning.
+    command: ["sh", "-lc", "npm run db:repair:pgvector-migration && npm run db:migrate:deploy && npm run db:repair:encoding -- --apply && (npm run db:catalogs:english -- --apply || echo 'AVISO: catalogos base em ingles falharam; ver o erro acima.') && (timeout 900 npm run db:demo:provision || echo 'AVISO: a base demo nao ficou pronta (erro ou mais de 15 min); ver o erro acima. A producao continua.')"]
 
   scheduler:
     image: ma-hse-app
