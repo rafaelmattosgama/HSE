@@ -16,6 +16,10 @@ ENV APP_ENV=${APP_ENV}
 ENV DEPLOY_VERSION=${DEPLOY_VERSION}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# The type check in `next build` needs a little over 2 GB of heap; on the 8 GB server Node's default
+# limit is about 2 GB, so the build aborted with "JavaScript heap out of memory". Builder stage only:
+# the runner stage (production containers) does not inherit this.
+ENV NODE_OPTIONS=--max-old-space-size=3072
 RUN npx prisma generate
 RUN npm run build
 
