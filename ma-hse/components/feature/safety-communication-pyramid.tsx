@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type CSSProperties } from "react";
-import { Pin, PinOff } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus, Pin, PinOff } from "lucide-react";
 import Link from "next/link";
 import { AppCard } from "@/components/ui/app-surface";
 import { HelpPopover } from "@/components/ui/help-popover";
@@ -25,6 +25,23 @@ const PYRAMID_LAYERS = [
   { key: "unsafeCondition", accent: "var(--safety-pyramid-unsafe-condition)", inset: 5 },
   { key: "unsafeAct", accent: "var(--safety-pyramid-unsafe-act)", inset: 1 },
 ] as const;
+
+// Injury levels improve when they fall; the preventive base of the pyramid improves when reporting rises.
+const INJURY_LEVELS = new Set<Level>(["fatal", "seriousInjury", "minorInjury", "firstAid"]);
+
+export type PyramidTrendTone = "favourable" | "unfavourable" | "neutral";
+
+export function pyramidTrendTone(level: Level, delta: number): PyramidTrendTone {
+  if (delta === 0) return "neutral";
+  const improved = INJURY_LEVELS.has(level) ? delta < 0 : delta > 0;
+  return improved ? "favourable" : "unfavourable";
+}
+
+const TREND_TONE_CLASS: Record<PyramidTrendTone, string> = {
+  favourable: "bg-[var(--success-soft)] text-[var(--success)]",
+  unfavourable: "bg-[var(--danger-soft)] text-[var(--danger)]",
+  neutral: "bg-slate-100 text-slate-600",
+};
 
 export function SafetyCommunicationPyramid({
   title, counts, text, labels = {}, locale = "en", scopeLabel, periodLabel,
@@ -127,10 +144,44 @@ export function SafetyCommunicationPyramid({
     <p className="mt-2 text-xs leading-5 text-slate-500">{hierarchyLabel ?? text.pyramidHierarchyNote}</p>
     {previousCounts ? <details className="mt-3 border-t border-slate-200 pt-3">
       <summary className="cursor-pointer text-xs font-semibold text-slate-600">{copy.trend} · {previousPeriodLabel ?? text.samePeriodLastYearShort}</summary>
-      <dl className="mt-2 space-y-2 text-xs">{PYRAMID_LAYERS.map(layer => {
-        const delta = counts[layer.key] - previousCounts[layer.key];
-        return <div key={layer.key} className="flex justify-between gap-3"><dt>{layerLabels[layer.key]}</dt><dd className="tabular-nums">{number(previousCounts[layer.key])} → {number(counts[layer.key])} ({delta > 0 ? "+" : ""}{number(delta)})</dd></div>;
-      })}</dl>
+      <table className="mt-3 w-full border-collapse text-xs">
+        <thead>
+          <tr className="text-[0.6875rem] uppercase tracking-wide text-slate-500">
+            <th scope="col" className="pb-1.5 pr-2 text-left font-semibold">{copy.trendLevel}</th>
+            <th scope="col" className="px-2 pb-1.5 text-right font-semibold">{copy.trendPrevious}</th>
+            <th scope="col" className="px-2 pb-1.5 text-right font-semibold">{copy.trendCurrent}</th>
+            <th scope="col" className="pb-1.5 pl-2 text-right font-semibold">{copy.trendChange}</th>
+          </tr>
+        </thead>
+        <tbody>{PYRAMID_LAYERS.map(layer => {
+          const previous = previousCounts[layer.key];
+          const current = counts[layer.key];
+          const delta = current - previous;
+          const tone = pyramidTrendTone(layer.key, delta);
+          const Icon = delta > 0 ? ArrowUp : delta < 0 ? ArrowDown : Minus;
+          const change = new Intl.NumberFormat(locale, { signDisplay: "exceptZero" }).format(delta);
+          const share = delta !== 0 && previous > 0
+            ? new Intl.NumberFormat(locale, { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(delta / previous)
+            : null;
+          const toneLabel = tone === "favourable" ? copy.trendFavourable : tone === "unfavourable" ? copy.trendUnfavourable : copy.trendUnchanged;
+          return <tr key={layer.key} data-testid={`pyramid-trend-${layer.key}`} className="border-t border-slate-100">
+            <th scope="row" className="py-1.5 pr-2 text-left font-medium text-slate-700">
+              <span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: layer.accent }} /><span className="min-w-0 break-words">{layerLabels[layer.key]}</span></span>
+            </th>
+            <td data-testid={`pyramid-trend-previous-${layer.key}`} className="px-2 py-1.5 text-right tabular-nums text-slate-500">{number(previous)}</td>
+            <td data-testid={`pyramid-trend-current-${layer.key}`} className="px-2 py-1.5 text-right font-semibold tabular-nums text-slate-950">{number(current)}</td>
+            <td className="py-1.5 pl-2 text-right">
+              <span data-testid={`pyramid-trend-change-${layer.key}`} data-tone={tone} title={toneLabel} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 font-semibold tabular-nums ${TREND_TONE_CLASS[tone]}`}>
+                <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
+                {change}
+                {share ? <span className="font-normal opacity-80">{share}</span> : null}
+                <span className="sr-only">, {toneLabel}</span>
+              </span>
+            </td>
+          </tr>;
+        })}</tbody>
+      </table>
+      <p className="mt-2 text-xs leading-5 text-slate-500">{copy.trendLegend}</p>
     </details> : null}
     {records && plantCode ? <dialog ref={dialog} aria-labelledby={`${id}-title`} className="m-auto max-h-[80vh] w-[min(38rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--text-strong)] shadow-xl backdrop:bg-black/40">
       <div className="flex items-start justify-between gap-4"><div><h3 id={`${id}-title`} className="text-base font-bold">{selected ? layerLabels[selected] : title} · {selectedRecords.length}</h3><p className="mt-1 text-xs text-slate-600">{scopeLabel} · {periodLabel}</p></div><button type="button" className="app-toolbar px-3" onClick={() => dialog.current?.close()}>{copy.close}</button></div>
