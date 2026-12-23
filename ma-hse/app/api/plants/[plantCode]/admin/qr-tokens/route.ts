@@ -1,4 +1,4 @@
-import { PlantAccessTokenType, Prisma, RoleCode } from "@prisma/client";
+import { PlantAccessTokenType, Prisma } from "@prisma/client";
 import { z } from "zod";
 import { fail, ok } from "@/lib/api";
 import { env } from "@/lib/env";
@@ -6,7 +6,9 @@ import { parseBody } from "@/lib/http";
 import { findPlantByCode } from "@/lib/plant";
 import { prisma } from "@/lib/prisma";
 import { requirePlantAccess } from "@/lib/rbac/guards";
-import { regeneratePlantToken, ReportQrRegenerationDisabledError } from "@/lib/auth/plant-token";
+import { PlantQrDemoDisabledError, PlantQrReplacementLockedError, regeneratePlantToken } from "@/lib/auth/plant-token";
+import { plantQrPath, QR_TOKEN_MANAGER_ROLES } from "@/lib/plant-qr";
+import { getPlantQrState } from "@/lib/services/plant-qr-service";
 
 const qrTokenSchema = z.object({
   type: z.nativeEnum(PlantAccessTokenType),
@@ -21,14 +23,14 @@ function isMissingDatabaseObjectError(error: unknown) {
     && (error.code === "P2021" || error.code === "P2022");
 }
 
+function migrationRequired() {
+  return fail("DATABASE_MIGRATION_REQUIRED", "QR token storage is not available.", 503);
+}
+
+/** The QR card's summary per type: active or not, creation date, the token once recovered, the replacement switch. */
 export async function GET(_request: Request, context: { params: Promise<{ plantCode: string }> }) {
   const { plantCode } = await context.params;
-  const auth = await requirePlantAccess(plantCode, [
-    RoleCode.N0_ADMIN,
-    RoleCode.N1_CORPORATE,
-    RoleCode.N2_PLANT_MANAGER,
-    RoleCode.N3_SAFETY,
-  ]);
+  const auth = await requirePlantAccess(plantCode, QR_TOKEN_MANAGER_ROLES);
   if ("error" in auth) return auth.error;
 
   const plant = await findPlantByCode(plantCode);
@@ -36,46 +38,21 @@ export async function GET(_request: Request, context: { params: Promise<{ plantC
     return fail("PLANT_NOT_FOUND", "Plant not found", 404);
   }
 
-  const tokens = await (async () => {
-    try {
-      return await prisma.plantAccessToken.findMany({
-        where: {
-          plantId: plant.id,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-      });
-    } catch (error) {
-      if (isMissingDatabaseObjectError(error)) {
-        return null;
-      }
-      throw error;
-    }
-  })();
-  if (!tokens) {
-    return fail("DATABASE_MIGRATION_REQUIRED", "QR token storage is not available.", 503);
+  try {
+    return ok(await getPlantQrState(plant.id));
+  } catch (error) {
+    if (isMissingDatabaseObjectError(error)) return migrationRequired();
+    throw error;
   }
-
-  return ok(tokens);
 }
 
 export async function POST(request: Request, context: { params: Promise<{ plantCode: string }> }) {
   const { plantCode } = await context.params;
-  const auth = await requirePlantAccess(plantCode, [
-    RoleCode.N0_ADMIN,
-    RoleCode.N1_CORPORATE,
-    RoleCode.N2_PLANT_MANAGER,
-    RoleCode.N3_SAFETY,
-  ]);
+  const auth = await requirePlantAccess(plantCode, QR_TOKEN_MANAGER_ROLES);
   if ("error" in auth) return auth.error;
 
   const parsed = await parseBody(request, qrTokenSchema);
   if ("error" in parsed) return parsed.error;
-
-  if (parsed.data.regenerate && parsed.data.type === PlantAccessTokenType.REPORT && !env.REPORT_QR_REGENERATION_ENABLED) {
-    return fail("REPORT_QR_REGENERATION_DISABLED", "Report QR token regeneration is disabled.", 403);
-  }
 
   const plant = await findPlantByCode(plantCode);
   if (!plant) {
@@ -97,43 +74,41 @@ export async function POST(request: Request, context: { params: Promise<{ plantC
         },
       });
     } catch (error) {
-      if (isMissingDatabaseObjectError(error)) {
-        return fail("DATABASE_MIGRATION_REQUIRED", "QR token storage is not available.", 503);
-      }
+      if (isMissingDatabaseObjectError(error)) return migrationRequired();
       throw error;
     }
 
     return ok({ revoked: true, type: parsed.data.type });
   }
 
-  let token: string;
+  let generated: Awaited<ReturnType<typeof regeneratePlantToken>>;
   try {
-    token = await regeneratePlantToken({
+    generated = await regeneratePlantToken({
       plantId: plant.id,
       type: parsed.data.type,
       actorUserId: auth.session.user.id,
     });
   } catch (error) {
-    if (error instanceof ReportQrRegenerationDisabledError) {
-      return fail("REPORT_QR_REGENERATION_DISABLED", error.message, 403);
+    if (error instanceof PlantQrReplacementLockedError) {
+      return fail("QR_REPLACEMENT_LOCKED", error.message, 403);
     }
-    if (isMissingDatabaseObjectError(error)) {
-      return fail("DATABASE_MIGRATION_REQUIRED", "QR token storage is not available.", 503);
+    if (error instanceof PlantQrDemoDisabledError) {
+      return fail("QR_DEMO_DISABLED", error.message, 403);
     }
+    if (isMissingDatabaseObjectError(error)) return migrationRequired();
     throw error;
   }
 
-  const path =
-    parsed.data.type === PlantAccessTokenType.REPORT
-      ? `/r/${plant.code}/report`
-      : `/r/${plant.code}/kiosk`;
+  const path = plantQrPath(plant.code, parsed.data.type);
   const publicUrl = new URL(path, env.APP_URL);
-  publicUrl.searchParams.set("t", token);
+  publicUrl.searchParams.set("t", generated.token);
 
   return ok({
     type: parsed.data.type,
-    token,
+    token: generated.token,
     path,
     publicUrl: publicUrl.toString(),
+    createdAt: generated.createdAt.toISOString(),
+    replaced: generated.replaced,
   });
 }

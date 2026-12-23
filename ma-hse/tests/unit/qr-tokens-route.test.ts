@@ -1,73 +1,110 @@
-import { PlantAccessTokenType } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({
-  env: { REPORT_QR_REGENERATION_ENABLED: false, APP_URL: "http://localhost:3000" },
-  requirePlantAccess: vi.fn(),
-  findPlantByCode: vi.fn(),
-  generateAccessTokenValue: vi.fn(),
-  hashAccessToken: vi.fn(),
-  tokens: { updateMany: vi.fn(), create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
-  auditLog: { create: vi.fn() },
-  transaction: vi.fn(),
-}));
+const mocks = vi.hoisted(() => {
+  class PlantQrReplacementLockedError extends Error {}
+  class PlantQrDemoDisabledError extends Error {}
+  return {
+    PlantQrReplacementLockedError,
+    PlantQrDemoDisabledError,
+    env: { APP_URL: "http://localhost:3000" },
+    requirePlantAccess: vi.fn(),
+    findPlantByCode: vi.fn(),
+    regeneratePlantToken: vi.fn(),
+    getPlantQrState: vi.fn(),
+    tokens: { updateMany: vi.fn() },
+  };
+});
 
 vi.mock("@/lib/env", () => ({ env: mocks.env }));
 vi.mock("@/lib/rbac/guards", () => ({ requirePlantAccess: mocks.requirePlantAccess }));
 vi.mock("@/lib/plant", () => ({ findPlantByCode: mocks.findPlantByCode }));
-vi.mock("@/lib/security", () => ({
-  generateAccessTokenValue: mocks.generateAccessTokenValue,
-  hashAccessToken: mocks.hashAccessToken,
+vi.mock("@/lib/prisma", () => ({ prisma: { plantAccessToken: mocks.tokens } }));
+vi.mock("@/lib/auth/plant-token", () => ({
+  regeneratePlantToken: mocks.regeneratePlantToken,
+  PlantQrReplacementLockedError: mocks.PlantQrReplacementLockedError,
+  PlantQrDemoDisabledError: mocks.PlantQrDemoDisabledError,
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { plantAccessToken: mocks.tokens, $transaction: mocks.transaction, auditLog: mocks.auditLog },
-}));
+vi.mock("@/lib/services/plant-qr-service", () => ({ getPlantQrState: mocks.getPlantQrState }));
 
-import { POST } from "@/app/api/plants/[plantCode]/admin/qr-tokens/route";
-import { regeneratePlantToken, verifyPlantToken } from "@/lib/auth/plant-token";
+import { GET, POST } from "@/app/api/plants/[plantCode]/admin/qr-tokens/route";
 
-function post(body: Record<string, unknown>) {
-  return POST(new Request("http://localhost/api/plants/pl01/admin/qr-tokens", {
+const QR_TOKENS_URL = "http://localhost/api/plants/pl01/admin/qr-tokens";
+
+function context() {
+  return { params: Promise.resolve({ plantCode: "pl01" }) };
+}
+
+async function post(body: Record<string, unknown>): Promise<Response> {
+  const response = await POST(new Request(QR_TOKENS_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
-  }), { params: Promise.resolve({ plantCode: "pl01" }) });
+  }), context());
+  if (!response) throw new Error("the route returned no response");
+  return response;
 }
 
-describe("report QR regeneration protection", () => {
+async function get(): Promise<Response> {
+  const response = await GET(new Request(QR_TOKENS_URL), context());
+  if (!response) throw new Error("the route returned no response");
+  return response;
+}
+
+describe("plant QR tokens route", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.env.REPORT_QR_REGENERATION_ENABLED = false;
     mocks.requirePlantAccess.mockResolvedValue({ session: { user: { id: "admin-1" } } });
     mocks.findPlantByCode.mockResolvedValue({ id: "plant-1", code: "pl01" });
-    mocks.generateAccessTokenValue.mockReturnValue("new-test-token");
-    mocks.hashAccessToken.mockReturnValue("test-hash");
-    mocks.tokens.create.mockResolvedValue({ id: "token-1" });
-    mocks.transaction.mockImplementation(async (callback) => callback({
-      plantAccessToken: mocks.tokens,
-      auditLog: mocks.auditLog,
-    }));
   });
 
-  function expectNoRotation() {
-    expect(mocks.generateAccessTokenValue).not.toHaveBeenCalled();
-    expect(mocks.transaction).not.toHaveBeenCalled();
-    expect(mocks.tokens.updateMany).not.toHaveBeenCalled();
-    expect(mocks.tokens.create).not.toHaveBeenCalled();
-  }
+  it("returns the plant's QR summary, never the stored rows", async () => {
+    const state = {
+      REPORT: { type: "REPORT", active: true, createdAt: "2026-12-01T10:00:00.000Z", token: "report-token", replacementAllowed: false },
+      KIOSK: { type: "KIOSK", active: false, createdAt: null, token: null, replacementAllowed: false },
+    };
+    mocks.getPlantQrState.mockResolvedValue(state);
+    const response = await get();
+    expect(await response.json()).toEqual({ ok: true, data: state });
+    expect(mocks.getPlantQrState).toHaveBeenCalledWith("plant-1");
+  });
 
-  it("rejects direct API regeneration without touching existing tokens", async () => {
+  it("only lets N0 to N3 manage QR codes", async () => {
+    mocks.requirePlantAccess.mockResolvedValue({ error: new Response(null, { status: 403 }) });
+    expect((await post({ type: "REPORT", regenerate: true })).status).toBe(403);
+    expect(mocks.requirePlantAccess).toHaveBeenCalledWith("pl01", ["N0_ADMIN", "N1_CORPORATE", "N2_PLANT_MANAGER", "N3_SAFETY"]);
+    expect(mocks.regeneratePlantToken).not.toHaveBeenCalled();
+  });
+
+  it("returns the new QR with its public link", async () => {
+    mocks.regeneratePlantToken.mockResolvedValue({
+      token: "new-token",
+      createdAt: new Date("2026-12-23T09:00:00.000Z"),
+      replaced: false,
+    });
+    const response = await post({ type: "KIOSK", regenerate: true });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      data: {
+        type: "KIOSK",
+        token: "new-token",
+        path: "/r/pl01/kiosk",
+        publicUrl: "http://localhost:3000/r/pl01/kiosk?t=new-token",
+        createdAt: "2026-12-23T09:00:00.000Z",
+        replaced: false,
+      },
+    });
+    expect(mocks.regeneratePlantToken).toHaveBeenCalledWith({ plantId: "plant-1", type: "KIOSK", actorUserId: "admin-1" });
+  });
+
+  it.each([
+    { error: new mocks.PlantQrReplacementLockedError("protected"), errorCode: "QR_REPLACEMENT_LOCKED" },
+    { error: new mocks.PlantQrDemoDisabledError("demo"), errorCode: "QR_DEMO_DISABLED" },
+  ])("answers 403 $errorCode", async ({ error, errorCode }) => {
+    mocks.regeneratePlantToken.mockRejectedValue(error);
     const response = await post({ type: "REPORT", regenerate: true });
-    expect(response?.status).toBe(403);
-    expect(await response?.json()).toMatchObject({ ok: false, errorCode: "REPORT_QR_REGENERATION_DISABLED" });
-    expectNoRotation();
-  });
-
-  it("also blocks callers that bypass the API", async () => {
-    await expect(regeneratePlantToken({
-      plantId: "plant-1", type: PlantAccessTokenType.REPORT, actorUserId: "admin-1",
-    })).rejects.toThrow("Report QR token regeneration is disabled.");
-    expectNoRotation();
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ ok: false, errorCode });
   });
 
   it.each([
@@ -75,61 +112,19 @@ describe("report QR regeneration protection", () => {
     { type: "REPORT", regenerate: false },
     { type: "REPORT", regenerate: true, revoke: true },
     { type: "KIOSK" },
-  ])("requires exactly one explicit action even when enabled: %j", async (body) => {
-    mocks.env.REPORT_QR_REGENERATION_ENABLED = true;
-    const response = await post(body);
-    expect(response?.status).toBe(422);
-    expectNoRotation();
+  ])("requires exactly one explicit action: %j", async (body) => {
+    expect((await post(body)).status).toBe(422);
+    expect(mocks.regeneratePlantToken).not.toHaveBeenCalled();
+    expect(mocks.tokens.updateMany).not.toHaveBeenCalled();
   });
 
-  it.each(["REPORT", "KIOSK"])("rotates %s only when allowed and records no plaintext token in the audit", async (type) => {
-    mocks.env.REPORT_QR_REGENERATION_ENABLED = type === "REPORT";
-    const response = await post({ type, regenerate: true });
-    expect(response?.status).toBe(200);
-    expect(await response?.json()).toMatchObject({ ok: true, data: { type, token: "new-test-token" } });
-    expect(mocks.transaction).toHaveBeenCalledTimes(1);
-    expect(mocks.tokens.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { plantId: "plant-1", type, isActive: true, revokedAt: null },
-    }));
-    expect(mocks.tokens.create).toHaveBeenCalledTimes(1);
-    expect(mocks.auditLog.create).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(mocks.auditLog.create.mock.calls)).not.toContain("new-test-token");
-  });
-
-  it("keeps validation of existing report tokens available while regeneration is disabled", async () => {
-    const existing = { id: "existing-token" };
-    mocks.tokens.findFirst.mockResolvedValue(existing);
-    expect(await verifyPlantToken({ plantId: "plant-1", type: PlantAccessTokenType.REPORT, token: "existing" })).toBe(existing);
-    expect(mocks.tokens.findFirst).toHaveBeenCalledWith({
-      where: { plantId: "plant-1", type: "REPORT", tokenHash: "test-hash", isActive: true, revokedAt: null },
-    });
-    expectNoRotation();
-  });
-
-  it("checks several token types in a single lookup", async () => {
-    mocks.tokens.findFirst.mockResolvedValue(null);
-    expect(await verifyPlantToken({
-      plantId: "plant-1",
-      type: [PlantAccessTokenType.REPORT, PlantAccessTokenType.KIOSK],
-      token: "any",
-    })).toBeNull();
-    expect(mocks.tokens.findFirst).toHaveBeenCalledWith({
-      where: { plantId: "plant-1", type: { in: ["REPORT", "KIOSK"] }, tokenHash: "test-hash", isActive: true, revokedAt: null },
-    });
-  });
-
-  it("preserves explicit emergency revocation without creating a token", async () => {
+  it("keeps emergency revocation without creating a token", async () => {
     const response = await post({ type: "REPORT", revoke: true });
-    expect(response?.status).toBe(200);
-    expect(mocks.tokens.updateMany).toHaveBeenCalledTimes(1);
-    expect(mocks.tokens.create).not.toHaveBeenCalled();
-    expect(mocks.generateAccessTokenValue).not.toHaveBeenCalled();
-  });
-
-  it("still requires authorization even when enabled", async () => {
-    mocks.env.REPORT_QR_REGENERATION_ENABLED = true;
-    mocks.requirePlantAccess.mockResolvedValue({ error: new Response(null, { status: 403 }) });
-    expect((await post({ type: "REPORT", regenerate: true }))?.status).toBe(403);
-    expectNoRotation();
+    expect(response.status).toBe(200);
+    expect(mocks.tokens.updateMany).toHaveBeenCalledWith({
+      where: { plantId: "plant-1", type: "REPORT", isActive: true, revokedAt: null },
+      data: { isActive: false, revokedAt: expect.any(Date) },
+    });
+    expect(mocks.regeneratePlantToken).not.toHaveBeenCalled();
   });
 });

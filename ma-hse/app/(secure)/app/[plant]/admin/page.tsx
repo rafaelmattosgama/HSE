@@ -23,10 +23,13 @@ import { getTrainingUi } from "@/lib/training-ui";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { findPlantByCode } from "@/lib/plant";
 import { prisma } from "@/lib/prisma";
+import { canManagePlantQr } from "@/lib/plant-qr";
+import { getPlantQrState } from "@/lib/services/plant-qr-service";
 import { env } from "@/lib/env";
 import { isAllPlantsScope } from "@/lib/plant-scope";
 import { canManageSafetyCommunicationAlertRecipients } from "@/lib/rbac/safety-communication-alerts";
 import { canManagePlantEquipment } from "@/lib/rbac/master-data";
+import { canOpenPlantAdmin } from "@/lib/rbac/plant-admin";
 import { getServerUiLocale } from "@/lib/server-ui-language";
 import { getAgentAuditUi } from "@/lib/agent-audit-ui";
 import { getUiDictionary } from "@/lib/ui-language";
@@ -57,6 +60,17 @@ export default async function AdminPage({
   if (!plantRow) {
     notFound();
   }
+
+  const actorRole = session?.user.plantRoles.some((entry) => entry.role === RoleCode.N0_ADMIN)
+    ? RoleCode.N0_ADMIN
+    : session?.user.plantRoles.some((entry) => entry.role === RoleCode.N1_CORPORATE)
+      ? RoleCode.N1_CORPORATE
+    : session?.user.plantRoles.find((entry) => entry.plantCode === plant)?.role;
+  // The menu hides Administration from N4–N6; a typed URL must not open it either, nor seed the plant's defaults.
+  if (!canOpenPlantAdmin(actorRole)) {
+    redirect(`/app/${plant}/dashboards`);
+  }
+
   await Promise.all([
     ensureDefaultNearMissTypes(plantRow.id),
     ensureDefaultUnsafeActTypes(plantRow.id),
@@ -68,12 +82,6 @@ export default async function AdminPage({
   });
   const ui = getUiDictionary(uiLocale);
   const masterDataUi = await getLocalizedN0MasterDataUi(uiLocale);
-
-  const actorRole = session?.user.plantRoles.some((entry) => entry.role === RoleCode.N0_ADMIN)
-    ? RoleCode.N0_ADMIN
-    : session?.user.plantRoles.some((entry) => entry.role === RoleCode.N1_CORPORATE)
-      ? RoleCode.N1_CORPORATE
-    : session?.user.plantRoles.find((entry) => entry.plantCode === plant)?.role;
 
   const canManageUsers =
     actorRole === RoleCode.N0_ADMIN ||
@@ -98,6 +106,8 @@ export default async function AdminPage({
     actorRole === RoleCode.N1_CORPORATE || actorRole === RoleCode.N3_SAFETY;
   const canViewCompetenceCatalog = actorRole === RoleCode.N0_ADMIN || canManageCompetenceCatalog;
   const canImportHistoricalSafetyKpis = actorRole === RoleCode.N0_ADMIN || actorRole === RoleCode.N1_CORPORATE || actorRole === RoleCode.N3_SAFETY;
+  // The QR card carries the plant's live QR links: only the profiles that manage them receive it.
+  const qrState = canManagePlantQr(actorRole) ? await getPlantQrState(plantRow.id) : null;
 
   const [
     sla,
@@ -282,7 +292,9 @@ export default async function AdminPage({
           initialHistoricalRecordStartDate={safetyDaysConfig.historicalRecordStartDate}
           labels={masterDataUi}
         />
-        <QrTokenManager labels={masterDataUi} reportRegenerationEnabled={env.REPORT_QR_REGENERATION_ENABLED} />
+        {qrState ? (
+          <QrTokenManager labels={masterDataUi} initialState={qrState} reportGenerationBlocked={env.DEMO_MODE} />
+        ) : null}
       </section>
 
       {canImportHistoricalSafetyKpis ? (

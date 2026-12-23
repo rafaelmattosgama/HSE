@@ -1,62 +1,36 @@
-# Regeneração do QR de reporte
+# QR de reporte e de quiosque
 
-A regeneração está desativada por defeito. A configuração do servidor é:
+Cada fábrica tem um QR de reporte e um QR de quiosque. São geridos no cartão "QR Token Manager" da Administração da fábrica, por N0, N1, N2 e N3. Desenho completo: `docs/superpowers/specs/2026-12-23-qr-por-fabrica-design.md`.
 
-```dotenv
-REPORT_QR_REGENERATION_ENABLED=false
-```
+## Regra
 
-Apenas o valor exato `true` permite regenerar. Uma variável ausente, vazia ou com
-outro valor mantém o bloqueio. Não usar o prefixo `NEXT_PUBLIC_`.
+- **Fábrica sem QR ativo de um tipo:** o botão "Gerar" cria o primeiro.
+- **Fábrica com QR ativo:** o QR está protegido. O botão fica bloqueado e o QR nunca é alterado.
+- **Para substituir:** ligar "Permitir substituir o QR" (por fábrica e por tipo). O botão passa a "Substituir" e pede confirmação. O QR anterior deixa de funcionar, incluindo os exemplares impressos. Depois da substituição, o interruptor desliga-se sozinho.
+- Gerar, substituir e ligar ou desligar o interruptor ficam na auditoria, sem o token.
+- No modo demo não se gera nem substitui o QR de reporte.
 
-## Comportamento
+## Ver e partilhar
 
-- O botão de regeneração de **reporte** fica desativado com uma mensagem explicativa.
-- A API e a função de regeneração bloqueiam a operação antes de alterar tokens.
-- A implantação e a alteração desta configuração não criam nem revogam tokens.
-  Os QR atuais continuam a ser validados normalmente.
-- Copiar, abrir, descarregar e imprimir o QR guardado no navegador continuam disponíveis.
-- A regeneração de **quiosque** mantém-se disponível. As operações de regeneração
-  requerem confirmação na interface e `regenerate: true` na API.
-- A revogação explícita pela API (`revoke: true`) continua disponível para incidentes.
-  Não cria outro token, mas invalida o QR desse tipo. Não é possível pedir revogação
-  e regeneração em simultâneo, nem omitir ambas as ações.
-- Quando permitida, a regeneração revoga os tokens anteriores do mesmo tipo e
-  cria o novo token numa transação, com registo de auditoria sem o token em claro.
+O servidor guarda uma cópia cifrada de cada token (AES-256-GCM, chave derivada do `TOKEN_PEPPER`). Qualquer admin da fábrica vê o QR, o link e o token em qualquer browser, e pode copiar, abrir, guardar a imagem e imprimir.
 
-## Reativar mais tarde
+Os QR criados antes da v.4.2.3 só tinham o *hash* na base de dados. São recuperados automaticamente:
 
-1. Conservar o QR/link atual e planear a substituição dos exemplares distribuídos.
-2. Definir `REPORT_QR_REGENERATION_ENABLED=true` no ambiente do servidor.
-3. Reiniciar a aplicação com o novo ambiente. Em Docker Compose, recriar o serviço
-   `app` para carregar o ficheiro de ambiente; um simples restart do contentor
-   não atualiza as variáveis. Exemplo, a partir da pasta do projeto:
+- na primeira vez que alguém abre o QR (um operador a reportar, ou um admin a lê-lo com o telemóvel);
+- ou quando um admin abre a Administração num browser que ainda tenha a cópia antiga.
 
-   ```sh
-   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --force-recreate app
-   ```
+Até lá, o cartão mostra: "Esta fábrica tem um QR ativo, mas ainda não foi lido desde a atualização."
 
-4. Abrir a administração da planta e confirmar a regeneração pretendida.
-   Ativar a configuração, por si só, não gera qualquer token.
-5. Guardar e distribuir o novo QR. Os anteriores desse tipo deixam de funcionar.
-6. Voltar a definir `false` e reiniciar/recriar a aplicação para bloquear novamente.
+## Fuga de um link
 
-Não é necessária migração da base de dados. Não alterar `TOKEN_PEPPER`: isso
-invalida os tokens existentes independentemente deste bloqueio.
+Não há botão de revogação. Com a sessão de um N0–N3 iniciada no browser, enviar:
 
-## Cópia do QR atual
+    POST /api/plants/{fábrica}/admin/qr-tokens
+    { "type": "REPORT", "revoke": true }
 
-A base de dados guarda apenas o hash do token. O QR, token e link originais são
-guardados no armazenamento local do navegador que os gerou. Noutro navegador,
-ou após limpar esse armazenamento, a aplicação pode não apresentar o QR atual.
-Conservar uma cópia do link ou da imagem; essa ausência não significa que o QR
-distribuído tenha deixado de funcionar.
+A revogação desliga todos os QR ativos desse tipo. A fábrica fica sem QR desse tipo e pode gerar um novo.
 
-## Dados de desenvolvimento e testes
+## Configuração
 
-O `prisma/seed.ts` ignora a criação/reativação de tokens **REPORT** enquanto a
-configuração estiver desativada, e também quando `NODE_ENV` ou `APP_ENV` forem
-`production`. O `scripts/prepare-e2e.mjs` termina antes de aceder à base de dados
-nessas condições. Para preparar estes tokens de demonstração, usar uma base de
-dados de testes isolada, ambiente de desenvolvimento/teste e ativação explícita
-da configuração. Nunca executar esses scripts contra a base de dados real.
+- Não alterar o `TOKEN_PEPPER`: invalida todos os QR e torna ilegíveis as cópias guardadas.
+- `REPORT_QR_REGENERATION_ENABLED` já não tem efeito na aplicação. Só `prisma/seed.ts` e `scripts/prepare-e2e.mjs` a leem, para criarem tokens de reporte de teste numa base isolada, fora de produção e só com o valor `true`. Nunca executar esses scripts contra a base de dados real.

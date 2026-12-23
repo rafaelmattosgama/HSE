@@ -175,15 +175,17 @@ model UserPlantRole {
 }
 
 model PlantAccessToken {
-  id        String               @id @default(uuid())
-  plantId   String
-  type      PlantAccessTokenType
-  tokenHash String
-  isActive  Boolean              @default(true)
-  createdAt DateTime             @default(now())
-  revokedAt DateTime?
-  createdBy String?
-  plant     Plant                @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  id              String               @id @default(uuid())
+  plantId         String
+  type            PlantAccessTokenType
+  tokenHash       String
+  /// Sealed copy of the token (lib/plant-token-crypto.ts), so admins of the plant can show and share the QR again.
+  tokenCiphertext String?
+  isActive        Boolean              @default(true)
+  createdAt       DateTime             @default(now())
+  revokedAt       DateTime?
+  createdBy       String?
+  plant           Plant                @relation(fields: [plantId], references: [id], onDelete: Cascade)
 
   @@unique([plantId, type, tokenHash])
   @@index([plantId, type, isActive])
