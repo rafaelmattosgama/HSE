@@ -422,10 +422,12 @@ describe("public report route", () => {
     tokenMock.verifyPlantToken.mockResolvedValueOnce(null);
     const opened = await GET(new NextRequest("http://localhost/r/maap/report?t=kiosk-token"), routeContext());
     expect(opened.status).toBe(401);
+    // Opening the form is the "first reading" that lets the server keep a copy of an older QR.
     expect(tokenMock.verifyPlantToken).toHaveBeenLastCalledWith({
       plantId: "plant-1",
       type: publicReportTokenTypes,
       token: "kiosk-token",
+      rememberValue: true,
     });
 
     const submitted = await POST(

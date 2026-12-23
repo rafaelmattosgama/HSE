@@ -57,5 +57,11 @@ describe("public kiosk route", () => {
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt; - Safety Kiosk");
     expect(html).toContain(`href="/r/lis/report?t=${encodeURIComponent(token)}"`);
+    expect(tokenMock.verifyPlantToken).toHaveBeenCalledWith({
+      plantId: "plant-1",
+      type: "KIOSK",
+      token,
+      rememberValue: true,
+    });
   });
 });

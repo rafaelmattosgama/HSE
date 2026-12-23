@@ -26,6 +26,7 @@ import { prisma } from "@/lib/prisma";
 import { getPlantByCode } from "@/lib/plant-by-code";
 import { getServerUiDictionary } from "@/lib/server-ui-language";
 import { SAFETY_DASHBOARD_VIEW_ROLES } from "@/lib/rbac/dashboard";
+import { PLANT_ADMIN_ROLES } from "@/lib/rbac/plant-admin";
 import { INCIDENT_KNOWLEDGE_READ_ROLES } from "@/lib/incident-knowledge-access";
 import { getUserRoleModules } from "@/lib/services/role-module-service";
 
@@ -47,7 +48,7 @@ const items: Array<{ href: string; label: string; roles: RoleCode[]; spotlight?:
   { href: "competences", label: "competences", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR, RoleCode.N5_OPERATOR, RoleCode.N6_HR] },
   { href: "fire-equipment", label: "fireEquipment", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR, RoleCode.N5_OPERATOR] },
   { href: "monthly-inputs", label: "monthlyInputs", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY] },
-  { href: "admin", label: "admin", roles: [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY] },
+  { href: "admin", label: "admin", roles: [...PLANT_ADMIN_ROLES] },
 ];
 const CORPORATE_ROLES: RoleCode[] = [RoleCode.N0_ADMIN, RoleCode.N1_CORPORATE, RoleCode.N2_PLANT_MANAGER, RoleCode.N3_SAFETY, RoleCode.N4_SUPERVISOR];
 export default async function PlantLayout({

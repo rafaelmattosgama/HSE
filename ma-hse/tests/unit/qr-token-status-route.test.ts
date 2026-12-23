@@ -36,16 +36,19 @@ describe("QR token status route", () => {
     const response = await post({ type: "REPORT", token: "saved-token" });
     expect(response?.status).toBe(200);
     expect(await response?.json()).toEqual({ ok: true, data: { active } });
+    // A valid copy from the admin's browser is kept by the server, so the QR becomes visible everywhere.
     expect(mocks.verifyPlantToken).toHaveBeenCalledWith({
       plantId: "plant-1",
       type: PlantAccessTokenType.REPORT,
       token: "saved-token",
+      rememberValue: true,
     });
   });
 
   it("requires the same admin access as the QR token manager", async () => {
     mocks.requirePlantAccess.mockResolvedValue({ error: new Response(null, { status: 403 }) });
     expect((await post({ type: "KIOSK", token: "saved-token" }))?.status).toBe(403);
+    expect(mocks.requirePlantAccess).toHaveBeenCalledWith("pl01", ["N0_ADMIN", "N1_CORPORATE", "N2_PLANT_MANAGER", "N3_SAFETY"]);
     expect(mocks.verifyPlantToken).not.toHaveBeenCalled();
   });
 

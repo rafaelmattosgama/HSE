@@ -59,6 +59,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pla
     plantId: plant.id,
     type: PlantAccessTokenType.KIOSK,
     token,
+    // First reading of a QR created before the server kept copies: keep one so admins can share it.
+    rememberValue: true,
   });
 
   if (!tokenRecord) {

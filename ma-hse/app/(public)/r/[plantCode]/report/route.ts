@@ -997,6 +997,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pla
         // The kiosk page links here with its own token, so it is accepted too.
         type: [PlantAccessTokenType.REPORT, PlantAccessTokenType.KIOSK],
         token,
+        // First reading of a QR created before the server kept copies: keep one so admins can share it.
+        rememberValue: true,
       });
     } catch (error) {
       if (isMissingDatabaseObjectError(error)) {

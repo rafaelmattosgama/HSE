@@ -1,164 +1,243 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { PlantAccessTokenType } from "@prisma/client";
 import { usePathname } from "next/navigation";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { formatMasterDataMessage, getStaticN0MasterDataUi, type N0MasterDataUi } from "@/lib/master-data-ui";
-import { FormMessage } from "@/components/ui/form-message";
+import { plantQrPath, type PlantQrState, type PlantQrStates } from "@/lib/plant-qr";
 
-type GeneratedQr = {
-  type: PlantAccessTokenType;
-  token: string;
-  publicUrl: string;
-  qrDataUrl: string;
-};
+const TOKEN_TYPES = [PlantAccessTokenType.REPORT, PlantAccessTokenType.KIOSK];
 
-function storageKey(plant: string, type: PlantAccessTokenType) {
+// Before v.4.2.3 the generated QR was kept only in the browser that made it.
+function legacyStorageKey(plant: string, type: PlantAccessTokenType) {
   return `ma-hse:qr:${plant}:${type}`;
 }
 
+function forgetLegacyToken(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Storage blocked: nothing to forget.
+  }
+}
+
+function readLegacyToken(key: string) {
+  let saved: string | null;
+  try {
+    saved = localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+  if (!saved) return null;
+  try {
+    const token = (JSON.parse(saved) as { token?: unknown }).token;
+    if (typeof token === "string" && token) return token;
+  } catch {
+    // Unreadable copy: dropped below.
+  }
+  forgetLegacyToken(key);
+  return null;
+}
+
+const subscribeToNothing = () => () => {};
+
 export function QrTokenManager({
+  initialState,
   labels = getStaticN0MasterDataUi("en"),
-  reportRegenerationEnabled = false,
+  reportGenerationBlocked = false,
 }: {
+  initialState: PlantQrStates;
   labels?: N0MasterDataUi;
-  reportRegenerationEnabled?: boolean;
+  /** Demo mode: the report QR can be viewed but not generated. */
+  reportGenerationBlocked?: boolean;
 }) {
   const pathname = usePathname();
   const plant = pathname.split("/")[2];
+  // Empty while rendering on the server, so the link only appears once the page runs in the browser.
+  const origin = useSyncExternalStore(subscribeToNothing, () => window.location.origin, () => "");
+  const [states, setStates] = useState<PlantQrStates>(initialState);
   const [tokenType, setTokenType] = useState<PlantAccessTokenType>(PlantAccessTokenType.REPORT);
-  const [generated, setGenerated] = useState<GeneratedQr | null>(null);
-  const [message, setMessage] = useState<string>("");
-  const [loading, setLoading] = useState(false);
-  const regenerationDisabled = tokenType === PlantAccessTokenType.REPORT && !reportRegenerationEnabled;
+  const [qrImage, setQrImage] = useState<{ url: string; dataUrl: string } | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const current = states[tokenType];
+  const title = tokenType === PlantAccessTokenType.REPORT ? labels.qr.reportToken : labels.qr.kioskToken;
+  const publicUrl = origin && current.token
+    ? `${origin}${plantQrPath(plant, tokenType)}?t=${encodeURIComponent(current.token)}`
+    : "";
+  const qrDataUrl = qrImage && qrImage.url === publicUrl ? qrImage.dataUrl : "";
+  const demoBlocked = reportGenerationBlocked && tokenType === PlantAccessTokenType.REPORT;
+  const isProtected = current.active && !current.replacementAllowed;
+  const generationDisabled = busy || demoBlocked || isProtected;
+
+  function updateState(type: PlantAccessTokenType, patch: Partial<PlantQrState>) {
+    setStates((previous) => ({ ...previous, [type]: { ...previous[type], ...patch } }));
+  }
 
   useEffect(() => {
-    setGenerated(null);
-    setMessage("");
-    const key = storageKey(plant, tokenType);
-    const saved = localStorage.getItem(key);
-    if (!saved) return;
-
-    let savedQr: GeneratedQr;
-    try {
-      savedQr = JSON.parse(saved) as GeneratedQr;
-    } catch {
-      localStorage.removeItem(key);
-      return;
-    }
-    setGenerated(savedQr);
-
-    // The saved link is only a copy kept in this browser: ask the server whether it was revoked or replaced since.
     let cancelled = false;
-    fetch(`/api/plants/${plant}/admin/qr-tokens/status`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type: tokenType, token: savedQr.token }),
+    for (const type of TOKEN_TYPES) {
+      const key = legacyStorageKey(plant, type);
+      const savedToken = readLegacyToken(key);
+      if (!savedToken) continue;
+      if (initialState[type].token) {
+        forgetLegacyToken(key);
+        continue;
+      }
+
+      // The server checks the copy and keeps it when it still matches the plant's active QR.
+      fetch(`/api/plants/${plant}/admin/qr-tokens/status`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type, token: savedToken }),
+      })
+        .then((response) => response.json())
+        .then((json) => {
+          if (cancelled || !json.ok) return;
+          forgetLegacyToken(key);
+          if (json.data?.active) {
+            setStates((previous) => ({ ...previous, [type]: { ...previous[type], active: true, token: savedToken } }));
+          } else {
+            setMessage(labels.qr.savedLinkRevoked);
+          }
+        })
+        .catch(() => {
+          // No answer: the copy stays for the next visit.
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialState, labels.qr.savedLinkRevoked, plant]);
+
+  useEffect(() => {
+    if (!publicUrl) return;
+    let cancelled = false;
+    QRCode.toDataURL(publicUrl, {
+      margin: 1,
+      width: 360,
+      errorCorrectionLevel: "M",
+      color: {
+        dark: "#0f172a",
+        light: "#ffffff",
+      },
     })
-      .then((response) => response.json())
-      .then((json) => {
-        if (cancelled || !json.ok || json.data?.active !== false) return;
-        localStorage.removeItem(key);
-        setGenerated(null);
-        setMessage(labels.qr.savedLinkRevoked);
+      .then((dataUrl) => {
+        if (!cancelled) setQrImage({ url: publicUrl, dataUrl });
       })
       .catch(() => {
-        // Without an answer the saved link stays visible, as before this check existed.
+        // Without an image the link and the token stay available.
       });
 
     return () => {
       cancelled = true;
     };
-  }, [labels.qr.savedLinkRevoked, plant, tokenType]);
+  }, [publicUrl]);
 
-  const title = useMemo(() => {
-    return tokenType === PlantAccessTokenType.REPORT ? labels.qr.reportToken : labels.qr.kioskToken;
-  }, [labels.qr.kioskToken, labels.qr.reportToken, tokenType]);
+  async function generate() {
+    if (generationDisabled) return;
+    const confirmation = current.active
+      ? labels.qr.confirmReplace
+      : formatMasterDataMessage(labels.qr.confirmGenerate, { token: title });
+    if (!window.confirm(confirmation)) return;
 
-  async function regenerate() {
-    if (loading || regenerationDisabled) return;
-    if (!window.confirm(formatMasterDataMessage(labels.qr.confirmRegenerate, { token: title }))) return;
-
-    setLoading(true);
+    const type = tokenType;
+    setBusy(true);
     setMessage("");
 
     try {
       const response = await fetch(`/api/plants/${plant}/admin/qr-tokens`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ type: tokenType, regenerate: true }),
+        body: JSON.stringify({ type, regenerate: true }),
       });
-
       const json = await response.json();
+
       if (!json.ok) {
-        setMessage(json.message ?? labels.qr.failedRegenerate);
+        if (json.errorCode === "QR_REPLACEMENT_LOCKED") {
+          // Someone switched replacement off (or used it) in the meantime: the QR stays protected.
+          updateState(type, { active: true, replacementAllowed: false });
+          setMessage(labels.qr.protectedNotice);
+        } else if (json.errorCode === "QR_DEMO_DISABLED") {
+          setMessage(labels.qr.demoDisabled);
+        } else {
+          setMessage(json.message ?? labels.qr.failedGenerate);
+        }
         return;
       }
 
-      const token = String(json.data.token ?? "");
-      const path = String(json.data.path ?? "");
-      const currentOrigin = typeof window !== "undefined" ? window.location.origin : "";
-      const publicUrl = currentOrigin
-        ? `${currentOrigin}${path}?t=${encodeURIComponent(token)}`
-        : String(json.data.publicUrl ?? "");
-
-      const qrDataUrl = await QRCode.toDataURL(publicUrl, {
-        margin: 1,
-        width: 360,
-        errorCorrectionLevel: "M",
-        color: {
-          dark: "#0f172a",
-          light: "#ffffff",
-        },
+      updateState(type, {
+        active: true,
+        token: String(json.data.token ?? ""),
+        createdAt: typeof json.data.createdAt === "string" ? json.data.createdAt : new Date().toISOString(),
+        replacementAllowed: false,
       });
-
-      const qr: GeneratedQr = {
-        type: json.data.type as PlantAccessTokenType,
-        token,
-        publicUrl,
-        qrDataUrl,
-      };
-      setGenerated(qr);
-      localStorage.setItem(storageKey(plant, qr.type), JSON.stringify(qr));
-      setMessage(labels.qr.regenerated);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : labels.qr.failedRegenerate);
+      setMessage(json.data.replaced ? labels.qr.replaced : labels.qr.generated);
+    } catch {
+      setMessage(labels.qr.failedGenerate);
     } finally {
-      setLoading(false);
+      setBusy(false);
+    }
+  }
+
+  async function toggleReplacement(enabled: boolean) {
+    const type = tokenType;
+    setBusy(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(`/api/plants/${plant}/admin/qr-tokens/replacement`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type, enabled }),
+      });
+      const json = await response.json();
+      if (!json.ok) {
+        setMessage(json.message ?? labels.qr.failedSwitch);
+        return;
+      }
+      updateState(type, { replacementAllowed: Boolean(json.data?.replacementAllowed) });
+    } catch {
+      setMessage(labels.qr.failedSwitch);
+    } finally {
+      setBusy(false);
     }
   }
 
   function openLink() {
-    if (!generated) return;
-    window.open(generated.publicUrl, "_blank", "noopener,noreferrer");
+    if (!publicUrl) return;
+    window.open(publicUrl, "_blank", "noopener,noreferrer");
   }
 
   async function copyLink() {
-    if (!generated) return;
-    await navigator.clipboard.writeText(generated.publicUrl);
+    if (!publicUrl) return;
+    await navigator.clipboard.writeText(publicUrl);
     setMessage(labels.qr.linkCopied);
   }
 
   function downloadImage() {
-    if (!generated) return;
+    if (!qrDataUrl) return;
     const anchor = document.createElement("a");
-    anchor.href = generated.qrDataUrl;
-    anchor.download = `qr-${plant}-${generated.type.toLowerCase()}.png`;
+    anchor.href = qrDataUrl;
+    anchor.download = `qr-${plant}-${tokenType.toLowerCase()}.png`;
     anchor.click();
   }
 
   function printQr() {
-    if (!generated) return;
+    if (!qrDataUrl) return;
     const win = window.open("", "_blank", "width=900,height=700");
     if (!win) {
       setMessage(labels.qr.printBlocked);
       return;
     }
 
-    const escapedUrl = generated.publicUrl
+    const escapedUrl = publicUrl
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");
@@ -180,8 +259,8 @@ export function QrTokenManager({
   </head>
   <body>
     <main class="wrap">
-      <h1>${generated.type} - ${plant.toUpperCase()}</h1>
-      <img src="${generated.qrDataUrl}" alt="QR code" />
+      <h1>${tokenType} - ${plant.toUpperCase()}</h1>
+      <img src="${qrDataUrl}" alt="QR code" />
       <p class="meta">${escapedUrl}</p>
       <div class="actions">
         <button type="button" onclick="window.print()">${labels.qr.print}</button>
@@ -215,8 +294,11 @@ export function QrTokenManager({
 
       <select
         value={tokenType}
-        disabled={loading}
-        onChange={(event) => setTokenType(event.target.value as PlantAccessTokenType)}
+        disabled={busy}
+        onChange={(event) => {
+          setTokenType(event.target.value as PlantAccessTokenType);
+          setMessage("");
+        }}
         aria-label={labels.qr.tokenType}
         className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
       >
@@ -224,41 +306,74 @@ export function QrTokenManager({
         <option value={PlantAccessTokenType.KIOSK}>{labels.qr.kioskToken}</option>
       </select>
 
-      <Button type="button" size="sm" onClick={regenerate} disabled={loading || regenerationDisabled}>
-        {loading ? labels.qr.regenerating : formatMasterDataMessage(labels.qr.regenerate, { token: title })}
+      {!current.active ? (
+        <p className="text-xs text-slate-700">{formatMasterDataMessage(labels.qr.noActive, { token: title })}</p>
+      ) : null}
+      {current.active && !current.token ? <p className="text-xs text-slate-700">{labels.qr.notRecovered}</p> : null}
+
+      {current.active ? (
+        <label className="flex items-center gap-2 text-sm text-slate-800">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={current.replacementAllowed}
+            disabled={busy || demoBlocked}
+            onChange={(event) => toggleReplacement(event.target.checked)}
+            className="h-4 w-4"
+          />
+          {labels.qr.allowReplace}
+        </label>
+      ) : null}
+
+      <Button type="button" size="sm" onClick={generate} disabled={generationDisabled}>
+        {busy
+          ? labels.qr.working
+          : formatMasterDataMessage(current.active ? labels.qr.replace : labels.qr.generate, { token: title })}
       </Button>
 
-      {regenerationDisabled ? <p className="text-xs text-slate-700">{labels.qr.reportRegenerationDisabled}</p> : null}
+      {demoBlocked ? (
+        <p className="text-xs text-slate-700">{labels.qr.demoDisabled}</p>
+      ) : isProtected ? (
+        <p className="text-xs text-slate-700">{labels.qr.protectedNotice}</p>
+      ) : null}
 
       {message ? <FormMessage className="text-xs text-slate-700">{message}</FormMessage> : null}
 
-      {generated ? (
+      {publicUrl && current.token ? (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div className="flex justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={generated.qrDataUrl}
-              alt={formatMasterDataMessage(labels.qr.qrAlt, { type: generated.type })}
-              className="h-56 w-56 rounded-lg border border-slate-300 bg-white p-2"
-            />
-          </div>
+          {qrDataUrl ? (
+            <div className="flex justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qrDataUrl}
+                alt={formatMasterDataMessage(labels.qr.qrAlt, { type: tokenType })}
+                className="h-56 w-56 rounded-lg border border-slate-300 bg-white p-2"
+              />
+            </div>
+          ) : null}
+
+          {current.createdAt ? (
+            <p className="text-xs text-slate-500">
+              {formatMasterDataMessage(labels.qr.createdAt, { date: current.createdAt.slice(0, 10) })}
+            </p>
+          ) : null}
 
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{labels.qr.publicLink}</p>
             <a
-              href={generated.publicUrl}
+              href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="block break-all text-xs text-teal-700 hover:underline"
             >
-              {generated.publicUrl}
+              {publicUrl}
             </a>
           </div>
 
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{labels.qr.rawToken}</p>
             <code className="block break-all rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700">
-              {generated.token}
+              {current.token}
             </code>
           </div>
 
